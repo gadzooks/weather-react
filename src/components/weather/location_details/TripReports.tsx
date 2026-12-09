@@ -6,6 +6,7 @@ import type {
   TripReportResponse,
 } from '../../../interfaces/TripReportInterface';
 import './TripReports.scss';
+import apiFetch from '../../../api/apiFetch';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
 
@@ -115,8 +116,9 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
           params.append('subregion', wtaSubRegion);
         }
 
-        const response = await fetch(
+        const response = await apiFetch(
           `${WEATHER_API}/api/wta/reports?${params.toString()}`,
+          { maxRetries: 0 },
         );
 
         if (!response.ok) {

@@ -6,7 +6,7 @@
 // All hourly data is included in the main forecast API response and stored in Redux.
 // There should be NO additional API calls for hourly data after the main forecast loads.
 
-import fetchWithRetries from './retry';
+import apiFetch from './apiFetch';
 import type {
   HourlyForecastInterface,
   HourlyForecastResponse,
@@ -15,7 +15,6 @@ import type {
 import { extractHourlyFromMainCache } from '../utils/extractHourlyFromCache';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const WEATHER_JWT_TOKEN = import.meta.env.VITE_WEATHER_JWT_TOKEN;
 
 /**
  * @deprecated DO NOT USE - Use extractHourlyFromRedux() instead
@@ -64,11 +63,10 @@ export const fetchHourlyForecast = async (
   const url = `${WEATHER_API}/forecasts/hourly/real?${params.toString()}`;
 
   try {
-    const response = await fetchWithRetries(url, {
+    const response = await apiFetch(url, {
       timeout: 10000,
       maxRetries: 6,
       headers: {
-        Authorization: `Bearer ${WEATHER_JWT_TOKEN}`,
         'Content-Type': 'application/json',
       },
     });

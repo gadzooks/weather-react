@@ -17,7 +17,7 @@ import {
   setRefreshError,
 } from '../../../features/forecast/forecastSlice';
 import type { ForecastResponseStatus } from '../../../interfaces/ForecastResponseInterface';
-import fetchWithRetries from '../../../api/retry';
+import apiFetch from '../../../api/apiFetch';
 import {
   loadForecastFromCache,
   saveForecastToCache,
@@ -33,7 +33,6 @@ import './SummaryTableLoader.scss';
 // Allow override via env var, otherwise use 'real' by default
 const dataSource = import.meta.env.VITE_DATA_SOURCE || 'real';
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const WEATHER_JWT_TOKEN = import.meta.env.VITE_WEATHER_JWT_TOKEN;
 const url = `${WEATHER_API}/forecasts/${dataSource}`;
 
 // 3 hours in milliseconds
@@ -129,9 +128,8 @@ export function SummaryTableLoader() {
 
     try {
       // Fetch fresh data (same logic as useEffect)
-      const response = await fetchWithRetries(`${url}`, {
+      const response = await apiFetch(`${url}`, {
         headers: {
-          Authorization: `Bearer ${WEATHER_JWT_TOKEN}`,
           'Content-Type': 'application/json',
         },
       });

@@ -19,13 +19,12 @@ import HourlyMetricCharts from './HourlyMetricCharts';
 import { useAppSelector, useAppDispatch } from '../../../app/hooks';
 import { fromSlugById } from '../../../utils/slug';
 import { mergeForecast } from '../../../features/forecast/forecastSlice';
-import fetchWithRetries from '../../../api/retry';
+import apiFetch from '../../../api/apiFetch';
 import type { ForecastResponseStatus } from '../../../interfaces/ForecastResponseInterface';
 import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
 import { extractHourlyFromRedux } from '../../../utils/extractHourlyFromRedux';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const WEATHER_JWT_TOKEN = import.meta.env.VITE_WEATHER_JWT_TOKEN;
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 
 interface DayStats {
@@ -370,9 +369,8 @@ function HourlyForecastPage() {
           locationSlug,
         });
 
-        const response = await fetchWithRetries(url, {
+        const response = await apiFetch(url, {
           headers: {
-            Authorization: `Bearer ${WEATHER_JWT_TOKEN}`,
             'Content-Type': 'application/json',
           },
         });

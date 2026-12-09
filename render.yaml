@@ -14,3 +14,7 @@ services:
         sync: false
       - key: VITE_WEATHER_JWT_TOKEN
         sync: false
+      # Cloudflare Turnstile site key; set only when VITE_WEATHER_API points
+      # at the Cloudflare Worker (enables session auth, see src/api/session.ts)
+      - key: VITE_TURNSTILE_SITE_KEY
+        sync: false
