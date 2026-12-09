@@ -10,14 +10,13 @@ import { serializeLocationData } from '../../../interfaces/LocationInterface';
 import type { ForecastDates } from '../../../interfaces/ForecastResponseInterface';
 import { calculateWeekends } from '../../../utils/date';
 import { mergeForecast } from '../../../features/forecast/forecastSlice';
-import fetchWithRetries from '../../../api/retry';
+import apiFetch from '../../../api/apiFetch';
 import type { ForecastResponseStatus } from '../../../interfaces/ForecastResponseInterface';
 import LocationDetail from './LocationDetail';
 import OutdatedDateBanner from './OutdatedDateBanner';
 import weatherLoading from '../../../images/weather-loading.gif';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const WEATHER_JWT_TOKEN = import.meta.env.VITE_WEATHER_JWT_TOKEN;
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 
 function LocationDetailWrapper() {
@@ -45,9 +44,8 @@ function LocationDetailWrapper() {
           locationSlug,
         });
 
-        const response = await fetchWithRetries(url, {
+        const response = await apiFetch(url, {
           headers: {
-            Authorization: `Bearer ${WEATHER_JWT_TOKEN}`,
             'Content-Type': 'application/json',
           },
         });

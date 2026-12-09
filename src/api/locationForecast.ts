@@ -1,10 +1,9 @@
 // Location forecast API
 
-import fetchWithRetries from './retry';
+import apiFetch from './apiFetch';
 import type { DailyForecastInterface } from '../interfaces/DailyForecastInterface';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const WEATHER_JWT_TOKEN = import.meta.env.VITE_WEATHER_JWT_TOKEN;
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 
 /**
@@ -45,11 +44,10 @@ export const fetchLocationForecast = async (
     DATA_SOURCE,
   });
 
-  const response = await fetchWithRetries(url, {
+  const response = await apiFetch(url, {
     timeout: 10000,
     maxRetries: 6,
     headers: {
-      Authorization: `Bearer ${WEATHER_JWT_TOKEN}`,
       'Content-Type': 'application/json',
     },
   });
