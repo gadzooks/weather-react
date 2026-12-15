@@ -13,7 +13,7 @@ import {
   hikeScoreTooltip,
   type HikeScoreResult,
 } from '../../../utils/hikeScore';
-import './LocationDayTable.scss';
+import '../common/DayTable.scss';
 
 /** Chance of rain worth drawing the eye to, as on the home grid */
 const RAIN_HIGHLIGHT = 30;
@@ -40,7 +40,7 @@ function LocationDayTable({
   const bestScore = Math.max(...scores.map((sc) => sc.score));
 
   return (
-    <div className='location-details-div'>
+    <div className='day-table-wrap'>
       <table className='day-table'>
         <thead>
           <tr>
@@ -55,7 +55,7 @@ function LocationDayTable({
             <th scope='col' className='num'>
               Hike
             </th>
-            <th scope='col' className='col-moon'>
+            <th scope='col' className='moon col-wide'>
               Moon
             </th>
           </tr>
@@ -147,7 +147,7 @@ function LocationDayTable({
                   </span>
                 </td>
                 <td
-                  className={`col-moon ${cellClass ?? ''}`}
+                  className={`moon col-wide ${cellClass ?? ''}`}
                   title={`Moon phase: ${Math.round(row.moonphase * 100)}%`}
                 >
                   <i className={moonPhaseIcon(row.moonphase)} />

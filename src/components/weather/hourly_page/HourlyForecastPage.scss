@@ -370,126 +370,6 @@
 }
 
 // ============================================
-// Day change: the content follows a swipe (inline transform), then the new
-// day slides in from the side it came from
-// ============================================
-
-.day-content {
-  transition:
-    transform 180ms ease-out,
-    opacity 180ms ease-out;
-  will-change: transform;
-
-  &--from-next {
-    animation: dayInFromRight 220ms ease-out;
-  }
-
-  &--from-prev {
-    animation: dayInFromLeft 220ms ease-out;
-  }
-}
-
-@keyframes dayInFromRight {
-  from {
-    transform: translateX(48px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes dayInFromLeft {
-  from {
-    transform: translateX(-48px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .day-content--from-next,
-  .day-content--from-prev {
-    animation: none;
-  }
-}
-
-// ============================================
-// Day header: ‹ location / date ›
-// ============================================
-
-.day-header {
-  display: grid;
-  grid-template-columns: 44px 44px 1fr 44px;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 10px;
-}
-
-.day-header__home,
-.day-header__nav {
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  border: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.12));
-  background: var(--color-bg-surface, #242831);
-  color: var(--color-accent-primary, #6b9bd1);
-  font-size: 1.6rem;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.94);
-  }
-}
-
-.day-header__home {
-  font-size: 1.35rem;
-}
-
-.day-header__title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  text-align: center;
-}
-
-.day-header__location {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #e8eaf0);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent-primary, #6b9bd1);
-  text-underline-offset: 3px;
-  padding: 4px 0;
-}
-
-.day-header__chevron {
-  margin-left: 4px;
-  color: var(--color-accent-primary, #6b9bd1);
-}
-
-.day-header__date {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary, #b4b9c9);
-}
-
-// ============================================
 // Charts disclosure
 // ============================================
 
@@ -534,14 +414,8 @@
 }
 
 [data-theme='light'] {
-  .day-header__home,
-  .day-header__nav,
   .more-details {
     background: #ffffff;
     border-color: rgba(0, 0, 0, 0.1);
-  }
-
-  .day-header__location {
-    color: #1a1a1a;
   }
 }

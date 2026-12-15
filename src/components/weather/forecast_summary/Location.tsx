@@ -5,6 +5,7 @@ import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
 import { getAlertIconFromAlerts } from '../../../model/alert';
+import { FROM_HOME } from '../../../utils/useDayNavigation';
 import { alertDayFlags } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import DayCell from './DayCell';
@@ -36,8 +37,6 @@ function Location({
     forecasts.map((d) => d.datetime),
   );
   const slug = toSlug(location.description);
-  // The day page's Home button returns here with history back
-  const fromHome = { state: { from: 'home' } };
 
   return (
     <tr className='weather-cell'>
@@ -54,7 +53,7 @@ function Location({
         <button
           type='button'
           className='forecast-button'
-          onClick={() => navigate(`/location/${slug}`, fromHome)}
+          onClick={() => navigate(`/location/${slug}`, FROM_HOME)}
         >
           {location.description}
         </button>
@@ -67,7 +66,7 @@ function Location({
           isWeekend={!!isWeekend[index]}
           hasAlert={alertDays[index]}
           match={matches ? !!matches[index] : undefined}
-          onClick={() => navigate(`/location/${slug}/${d.datetime}`, fromHome)}
+          onClick={() => navigate(`/location/${slug}/${d.datetime}`, FROM_HOME)}
         />
       ))}
     </tr>

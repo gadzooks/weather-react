@@ -66,6 +66,14 @@ button.alert-summary {
   transform: rotate(90deg);
 }
 
+.alert-group__list {
+  padding: 0 10px 2px;
+
+  div.alert {
+    background: transparent;
+  }
+}
+
 .alert-body {
   padding: 0 14px 14px;
   font-size: 1rem;

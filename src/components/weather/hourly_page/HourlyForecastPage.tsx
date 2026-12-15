@@ -5,7 +5,6 @@ import {
   useParams,
   useNavigate,
   useOutletContext,
-  useLocation,
   Link,
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
@@ -22,7 +21,9 @@ import {
 import classify from '../../../utils/dayCondition';
 import DaySummaryCard from './DaySummaryCard';
 import AlertDetail from '../alerts/AlertDetail';
-import DayStrip from './DayStrip';
+import DayStrip from '../common/DayStrip';
+import DayNavHeader from '../common/DayNavHeader';
+import { useDayNavigation, useDaySwipe } from '../../../utils/useDayNavigation';
 import {
   alertDayFlags,
   alertsForDate,
@@ -33,16 +34,7 @@ import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
 import { fromSlugById } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
-import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
 import { extractHourlyFromRedux } from '../../../utils/extractHourlyFromRedux';
-
-/** Navigation state carried by links into and between day pages */
-interface DayPageState {
-  /** 'home' when opened from the home grid: Home then goes back in history */
-  from?: string;
-  /** Which way the last day change went, for the slide-in */
-  dir?: 'next' | 'prev';
-}
 
 // Hour cards only show a metric when it is worth reading
 const HOUR_PRECIP_SHOWN = 20;
@@ -186,39 +178,12 @@ function formatHourShort(datetime: string): string {
   return hour < 12 ? `${hour}a` : `${hour - 12}p`;
 }
 
-/**
- * Get the index of current date in the dates array
- */
-function getCurrentDateIndex(dates: string[], currentDate: string): number {
-  return dates.findIndex((d) => d === currentDate);
-}
-
-/**
- * Get previous/next date from dates array
- */
-function getAdjacentDate(
-  dates: string[],
-  currentDate: string,
-  direction: 'prev' | 'next',
-): string | null {
-  const currentIndex = getCurrentDateIndex(dates, currentDate);
-  if (currentIndex === -1) return null;
-
-  const targetIndex =
-    direction === 'prev' ? currentIndex - 1 : currentIndex + 1;
-  if (targetIndex < 0 || targetIndex >= dates.length) return null;
-
-  return dates[targetIndex];
-}
-
 function HourlyForecastPage() {
   const { locationSlug, date } = useParams<{
     locationSlug: string;
     date: string;
   }>();
   const navigate = useNavigate();
-  const routerLocation = useLocation();
-  const navState = (routerLocation.state || {}) as DayPageState;
   const { refreshForecast } = useOutletContext<OutletContextType>();
   const appState = useAppSelector((state) => state.forecast);
 
@@ -256,8 +221,11 @@ function HourlyForecastPage() {
       firstUpcomingIndex(dates.map((d) => parse(d, 'YYYY-MM-DD'))),
     );
   }, [appState.forecast?.dates]);
-  const prevDate = getAdjacentDate(forecastDates, date || '', 'prev');
-  const nextDate = getAdjacentDate(forecastDates, date || '', 'next');
+  const { prevDate, nextDate, goToDay, goHome, dir } = useDayNavigation(
+    forecastDates,
+    date,
+    (day) => `/location/${locationSlug}/${day}`,
+  );
 
   const alertsById = appState.forecast?.alertsById;
   const alertIds = useMemo(
@@ -270,43 +238,12 @@ function HourlyForecastPage() {
     [alertIds, alertsById, forecastDates],
   );
 
-  // Changing day replaces the history entry, so browser back leaves the day
-  // page (to wherever you came from) instead of stepping back through days
-  const goToDay = (target: string | null) => {
-    if (!target || !locationSlug || !date) return;
-    const dir: DayPageState['dir'] = target > date ? 'next' : 'prev';
-    navigate(`/location/${locationSlug}/${target}`, {
-      replace: true,
-      state: { ...navState, dir },
-    });
-  };
-
-  // Opened from the home grid: go back, so the grid keeps its scroll position
-  const goHome = () => {
-    if (navState.from === 'home') navigate(-1);
-    else navigate('/');
-  };
-
-  const swipeHandlers = useSwipeNavigation({
-    // Swipe left = next day (forward in time, like turning a page)
-    onSwipeLeft: () => goToDay(nextDate),
-    // Swipe right = previous day
-    onSwipeRight: () => goToDay(prevDate),
-    disabled: refreshing || loading,
-    minSwipeDistance: 75,
-  });
-
-  // While swiping the day follows the finger; with no day that way it resists
-  const { offsetX } = swipeHandlers;
-  const hasTarget = offsetX < 0 ? !!nextDate : !!prevDate;
-  const dragX = hasTarget ? offsetX * 0.6 : offsetX * 0.15;
-  const dragStyle = offsetX
-    ? {
-        transform: `translateX(${dragX}px)`,
-        opacity: 1 - Math.min(Math.abs(dragX) / 400, 0.4),
-        transition: 'none',
-      }
-    : undefined;
+  const { swipe: swipeHandlers, dragStyle } = useDaySwipe(
+    prevDate,
+    nextDate,
+    goToDay,
+    refreshing || loading,
+  );
 
   // Memoize computed values
   const dayStats = useMemo(() => calculateDayStats(hours), [hours]);
@@ -494,50 +431,25 @@ function HourlyForecastPage() {
         </div>
       )}
 
-      {/* Header: home · prev day · location / date · next day */}
-      <header className='day-header'>
-        <button
-          type='button'
-          className='day-header__home'
-          onClick={goHome}
-          aria-label='Home: all locations'
-        >
-          <span aria-hidden='true'>⌂</span>
-        </button>
-        <button
-          type='button'
-          className='day-header__nav'
-          onClick={() => goToDay(prevDate)}
-          disabled={!prevDate}
-          aria-label={
-            prevDate ? `Previous day: ${prevDate}` : 'No previous day'
-          }
-        >
-          ‹
-        </button>
-        <div className='day-header__title'>
+      <DayNavHeader
+        title={
           <Link
-            className='day-header__location'
             to={`/location/${locationSlug}`}
             title='Forecast, chart and trip reports for this location'
           >
             {locationDescription || locationName || locationSlug}
-            <span className='day-header__chevron' aria-hidden='true'>
+            <span className='day-nav-header__chevron' aria-hidden='true'>
               ›
             </span>
           </Link>
-          <span className='day-header__date'>{formattedDate}</span>
-        </div>
-        <button
-          type='button'
-          className='day-header__nav'
-          onClick={() => goToDay(nextDate)}
-          disabled={!nextDate}
-          aria-label={nextDate ? `Next day: ${nextDate}` : 'No next day'}
-        >
-          ›
-        </button>
-      </header>
+        }
+        subtitle={formattedDate}
+        prevDate={prevDate}
+        nextDate={nextDate}
+        onPrev={() => goToDay(prevDate)}
+        onNext={() => goToDay(nextDate)}
+        onHome={goHome}
+      />
 
       <DayStrip
         dates={forecastDates}
@@ -549,7 +461,7 @@ function HourlyForecastPage() {
       {/* The day's content: follows a swipe, then the new day slides in */}
       <div
         key={date}
-        className={`day-content${navState.dir ? ` day-content--from-${navState.dir}` : ''}`}
+        className={`day-content${dir ? ` day-content--from-${dir}` : ''}`}
         style={dragStyle}
       >
         <AlertDetail

@@ -1,8 +1,10 @@
-// LocationDayTable.scss
-// Readability first: full width, 1rem body text, high-contrast numbers,
-// 56px rows (comfortable tap targets), secondary values stacked underneath.
+// DayTable.scss
+// Shared by the location table (one row per day) and the date table (one row
+// per location). Readability first: full width, 1rem body text,
+// high-contrast numbers, 56px rows, secondary values stacked underneath.
+// `.col-wide` columns only show on screens wider than a phone.
 
-.location-details-div {
+.day-table-wrap {
   margin: 8px 0 16px;
 }
 
@@ -162,7 +164,7 @@ table.day-table {
 }
 
 // Moon
-.day-table .col-moon {
+.day-table .moon {
   text-align: center;
 
   .wi {
@@ -187,9 +189,9 @@ table.day-table {
   box-shadow: inset 4px 0 0 #4caf50;
 }
 
-// Phones: edge to edge, and the moon column gives way to the numbers
+// Phones: edge to edge, and wide-only columns give way to the numbers
 @media (max-width: 480px) {
-  .location-details-div {
+  .day-table-wrap {
     margin-left: -12px;
     margin-right: -12px;
   }
@@ -203,7 +205,7 @@ table.day-table {
     }
   }
 
-  .day-table .col-moon {
+  .day-table .col-wide {
     display: none;
   }
 }

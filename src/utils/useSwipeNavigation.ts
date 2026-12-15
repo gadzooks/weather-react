@@ -60,9 +60,7 @@ export function useSwipeNavigation(
       const target = e.target as HTMLElement;
 
       // Skip if touching scrollable areas
-      if (
-        target.closest('.hourly-timeline, .location-details-div, .day-strip')
-      ) {
+      if (target.closest('.hourly-timeline, .day-table-wrap, .day-strip')) {
         return;
       }
 
