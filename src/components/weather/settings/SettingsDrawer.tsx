@@ -6,6 +6,7 @@ import {
   FONT_SIZE_MAX,
 } from '../Constants';
 import { getCacheAge } from '../../../utils/forecastCache';
+import { MyLocationSetting } from '../my_location/MyLocation';
 import './SettingsDrawer.scss';
 
 interface SettingsDrawerProps {
@@ -144,7 +145,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           </div>
 
           <div className='setting-group'>
-            <label className='setting-label checkbox-label' htmlFor='show-aqi-checkbox'>
+            <label
+              className='setting-label checkbox-label'
+              htmlFor='show-aqi-checkbox'
+            >
               <input
                 id='show-aqi-checkbox'
                 type='checkbox'
@@ -154,6 +158,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               />
               <span>Show Air Quality Index (AQI)</span>
             </label>
+          </div>
+
+          <div className='setting-group'>
+            <MyLocationSetting />
           </div>
 
           {/* AQI Legend */}

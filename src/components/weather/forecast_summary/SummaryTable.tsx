@@ -21,6 +21,7 @@ import {
 import FilterBar from './FilterBar';
 import { FROM_HOME } from '../../../utils/useDayNavigation';
 import FilterSheet from './FilterSheet';
+import { MyLocationButton, MyLocationStatus } from '../my_location/MyLocation';
 
 // The grid scrolls inside its own box, so the router's window scroll
 // restoration doesn't cover it: remember it here for history back.
@@ -134,7 +135,9 @@ function SummaryTable({
         matchingLocations={matches.matchingLocations}
         onOpen={() => setIsFilterOpen(true)}
         onClear={clearFilter}
+        extra={<MyLocationButton />}
       />
+      <MyLocationStatus />
       <FilterSheet
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}

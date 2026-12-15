@@ -2,6 +2,10 @@ import type { LocationInterface } from './LocationInterface';
 import type { RegionInterface } from './RegionInterface';
 import type { DailyForecastInterface } from './DailyForecastInterface';
 import type { AlertInterface } from './AlertInterface';
+import type { PointForecast } from '../features/forecast/pointForecast';
+
+/** Where the "My location" forecast is in its update */
+export type PointStatus = 'idle' | 'locating' | 'loading' | 'error';
 
 export interface RegionById {
   [key: string]: RegionInterface;
@@ -64,6 +68,11 @@ export interface ForecastResponseStatus {
   isRefreshing?: boolean;
   lastUpdateTime?: number;
   refreshError?: Error | null;
+  /** "My location": opted in, its last forecast, and its update status */
+  pointEnabled?: boolean;
+  point?: PointForecast | null;
+  pointStatus?: PointStatus;
+  pointError?: string | null;
 }
 
 export const DefaultForecastResponseStatus: ForecastResponseStatus = {
@@ -72,6 +81,10 @@ export const DefaultForecastResponseStatus: ForecastResponseStatus = {
   forecast: null,
   isRefreshing: false,
   refreshError: null,
+  pointEnabled: false,
+  point: null,
+  pointStatus: 'idle',
+  pointError: null,
 };
 
 // dates: [

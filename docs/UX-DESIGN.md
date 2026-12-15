@@ -157,6 +157,12 @@ tinted. A one-line filter bar ("Filter by weather") opens a sheet;
 non-matching cells fade. Tap a cell for that location's day; a date header
 for that date; a location name for the location.
 
+**My location**: opt-in, never asked for before the user taps "📍 My
+location". It is a normal grid row under "Near you", at the top. It updates
+quietly; a status line shows only while finding the position or when an
+update fails, and the last forecast stays visible with its age ("Showing the
+forecast from 2 h ago").
+
 **Date page** (`/:date`): one day, every location. Header, day strip, a
 sunrise/sunset/moon line, alerts, then a compact table: location, weather
 (icon + high over low), rain (chance over cloud), wind, hike score. Tap a row

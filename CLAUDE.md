@@ -80,6 +80,22 @@ refresh-error banners also live in `App`, so they show on every page.
 Past days: the API returns a day or two of history. Every view slices dates
 and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
 
+### My location (current position)
+
+Opt-in ("📍 My location" beside the filter, or Settings). On every refresh
+(app open if older than 15 min, pull to refresh, Refresh) it takes one
+coarse, low-power position (`utils/geolocation.ts`: no GPS, 15-min-old fix
+OK, rounded to ~1 km) and fetches
+`{VITE_WEATHER_API}/forecasts/point/real?lat=&lon=` (`api/pointForecast.ts`,
+~12 KB gzipped, alerts included) alongside the main forecast, so it can land
+even when the 5 MB main request fails. `app/usePointForecast.ts` runs it;
+the forecast slice keeps it in `point` and merges it into `forecast` as the
+first region "Near you" with location `my_location` (slug `my-location`) via
+`features/forecast/pointForecast.ts`, so every view handles it like any other
+location. It is cached in localStorage (`pointForecast`) for offline use and
+never written into the main forecast cache. A failed update keeps the last
+forecast and shows a Retry line (`my_location/MyLocation.tsx`).
+
 ### State Management
 
 **Redux Store** (`src/app/store.ts`):

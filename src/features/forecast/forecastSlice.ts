@@ -7,6 +7,8 @@ import {
   type ForecastResponse,
 } from '../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../interfaces/DailyForecastInterface';
+import type { PointStatus } from '../../interfaces/ForecastResponseInterface';
+import { injectPointForecast, type PointForecast } from './pointForecast';
 
 const initialState: ForecastResponseStatus = DefaultForecastResponseStatus;
 
@@ -15,9 +17,11 @@ export const forecastSlice = createSlice({
   initialState,
   reducers: {
     mergeForecast(state, action: PayloadAction<ForecastResponseStatus>) {
+      const { forecast } = action.payload;
       return {
         ...state,
-        forecast: action.payload.forecast,
+        // "My location" stays at the top whatever the main forecast does
+        forecast: forecast ? injectPointForecast(forecast, state.point) : null,
         error: action.payload.error,
         isLoaded: action.payload.isLoaded,
         isFromCache: action.payload.isFromCache,
@@ -38,7 +42,7 @@ export const forecastSlice = createSlice({
     ) {
       return {
         ...state,
-        forecast: action.payload.forecast,
+        forecast: injectPointForecast(action.payload.forecast, state.point),
         error: null,
         isLoaded: true,
         isFromCache: true,
@@ -69,6 +73,33 @@ export const forecastSlice = createSlice({
       state.refreshError = action.payload;
       state.isRefreshing = false;
     },
+    /** Turn "My location" on or off (off also drops its forecast) */
+    setPointEnabled(state, action: PayloadAction<boolean>) {
+      state.pointEnabled = action.payload;
+      if (!action.payload) {
+        state.point = null;
+        state.pointStatus = 'idle';
+        state.pointError = null;
+        if (state.forecast) {
+          state.forecast = injectPointForecast(state.forecast, null);
+        }
+      }
+    },
+    setPointForecast(state, action: PayloadAction<PointForecast | null>) {
+      state.point = action.payload;
+      state.pointStatus = 'idle';
+      state.pointError = null;
+      if (state.forecast) {
+        state.forecast = injectPointForecast(state.forecast, action.payload);
+      }
+    },
+    setPointStatus(
+      state,
+      action: PayloadAction<{ status: PointStatus; error?: string | null }>,
+    ) {
+      state.pointStatus = action.payload.status;
+      state.pointError = action.payload.error ?? null;
+    },
   },
 });
 
@@ -78,5 +109,8 @@ export const {
   updateLocationForecast,
   setRefreshing,
   setRefreshError,
+  setPointEnabled,
+  setPointForecast,
+  setPointStatus,
 } = forecastSlice.actions;
 export default forecastSlice.reducer;

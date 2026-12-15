@@ -1,5 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import forecastReducer from '../../../features/forecast/forecastSlice';
 import mockWeatherForecastNormalized from '../../../api/mockData';
 import type { ForecastResponse } from '../../../interfaces/ForecastResponseInterface';
 import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
@@ -31,10 +34,13 @@ function props(criteria: WeatherCriteria = {}): SummaryTableProps {
 }
 
 function renderTable(criteria: WeatherCriteria = {}) {
+  const store = configureStore({ reducer: { forecast: forecastReducer } });
   return render(
-    <MemoryRouter>
-      <SummaryTable {...props(criteria)} />
-    </MemoryRouter>,
+    <Provider store={store}>
+      <MemoryRouter>
+        <SummaryTable {...props(criteria)} />
+      </MemoryRouter>
+    </Provider>,
   );
 }
 

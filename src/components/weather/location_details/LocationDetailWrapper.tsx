@@ -13,6 +13,8 @@ import type { ForecastDates } from '../../../interfaces/ForecastResponseInterfac
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
 import { usePageNavigation } from '../../../utils/useDayNavigation';
 import LocationDetail from './LocationDetail';
+import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
+import { ageText } from '../my_location/MyLocation';
 import OutdatedDateBanner from './OutdatedDateBanner';
 
 function LocationDetailWrapper() {
@@ -96,9 +98,15 @@ function LocationDetailWrapper() {
     navigate(`/location/${toSlug(location.description)}/${clickedDate}`);
   };
 
-  const regionName = regionEntry
+  // My location says how fresh it is: it follows you, the others don't
+  const { point } = appState;
+  const regionDescription = regionEntry
     ? regions.byId[regionEntry[0]]?.description
     : undefined;
+  const regionName =
+    location.name === POINT_LOCATION && point
+      ? `${regionDescription} · updated ${ageText(Date.now() - point.fetchedAt)}`
+      : regionDescription;
 
   return (
     <>

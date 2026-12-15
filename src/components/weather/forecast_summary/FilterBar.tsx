@@ -1,6 +1,7 @@
 // FilterBar.tsx
 // Slim bar above the grid: opens the filter sheet and shows the active filter.
 
+import type { ReactNode } from 'react';
 import {
   summarizeCriteria,
   type WeatherCriteria,
@@ -14,6 +15,8 @@ interface FilterBarProps {
   matchingLocations: number;
   onOpen: () => void;
   onClear: () => void;
+  /** More compact actions beside "Filter by weather" (e.g. My location) */
+  extra?: ReactNode;
 }
 
 function FilterBar({
@@ -23,6 +26,7 @@ function FilterBar({
   matchingLocations,
   onOpen,
   onClear,
+  extra,
 }: FilterBarProps) {
   if (!isActive) {
     return (
@@ -31,6 +35,7 @@ function FilterBar({
           <i className='wi wi-thermometer' aria-hidden='true' /> Filter by
           weather
         </button>
+        {extra}
       </div>
     );
   }
