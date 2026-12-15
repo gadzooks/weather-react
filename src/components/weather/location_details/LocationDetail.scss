@@ -2,7 +2,12 @@
 
 .location-details-page {
   max-width: 600px;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 1rem;
+  // The next location slides in from the side: never let that scroll the page
+  overflow-x: clip;
+  // Sideways moves are ours (swipe between locations); the page only scrolls
+  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 
   .heading {
     display: flex;
@@ -342,34 +347,5 @@ td.weekend {
     &:active:not(:disabled) {
       background: rgba(25, 118, 210, 0.15);
     }
-  }
-}
-
-// ============================================
-// Swipe Navigation Animation
-// ============================================
-
-.location-details-page {
-  &.swiping {
-    transition: none;
-  }
-
-  &.swipe-right {
-    animation: swipeRightToMain 0.3s ease-out;
-  }
-}
-
-@keyframes swipeRightToMain {
-  0% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  50% {
-    transform: translateX(30px);
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateX(0);
-    opacity: 1;
   }
 }

@@ -15,6 +15,17 @@ exports[`renders a snapshot 1`] = `
       />
        Filter by weather
     </button>
+    <button
+      class="my-location-add"
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+      >
+        📍
+      </span>
+       My location
+    </button>
   </div>
   <div
     class="table-wrapper summary-grid-wrapper"

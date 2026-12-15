@@ -24,6 +24,46 @@ interface TouchPoint {
   time: number;
 }
 
+/**
+ * Whether a touch belongs to something with its own sideways gesture: a strip
+ * that scrolls sideways (only when it actually overflows), a chart (its
+ * tooltip follows the finger) or a form control. Rows, buttons and links are
+ * fine: a moving finger never taps them.
+ */
+function startsInOwnGesture(
+  target: HTMLElement | null,
+  container: EventTarget,
+): boolean {
+  for (let el = target; el && el !== container; el = el.parentElement) {
+    if (
+      el.matches('input, select, textarea, .recharts-wrapper, [data-no-swipe]')
+    ) {
+      return true;
+    }
+    const { overflowX } = window.getComputedStyle(el);
+    if (
+      (overflowX === 'auto' || overflowX === 'scroll') &&
+      el.scrollWidth > el.clientWidth + 1
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** A swipe that ended on a row or button must not also tap it */
+function swallowNextClick() {
+  const swallow = (e: MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  window.setTimeout(
+    () => window.removeEventListener('click', swallow, { capture: true }),
+    400,
+  );
+}
+
 export function useSwipeNavigation(
   config: SwipeNavigationConfig,
 ): SwipeNavigationHandlers {
@@ -56,16 +96,7 @@ export function useSwipeNavigation(
     (e: React.TouchEvent) => {
       if (disabled) return;
 
-      // Check if touch is on a scrollable element or interactive element
-      const target = e.target as HTMLElement;
-
-      // Skip if touching scrollable areas
-      if (target.closest('.hourly-timeline, .day-table-wrap, .day-strip')) {
-        return;
-      }
-
-      // Don't interfere with button/link touches
-      if (target.closest('button, a, input, select, textarea')) {
+      if (startsInOwnGesture(e.target as HTMLElement, e.currentTarget)) {
         return;
       }
 
@@ -95,8 +126,8 @@ export function useSwipeNavigation(
       if (isHorizontal && significantMove) {
         setIsSwipping(true);
         setSwipeDirection(deltaX > 0 ? 'right' : 'left');
-        // Prevent default to stop scrolling during swipe
-        e.preventDefault();
+        // React's touch listeners are passive, so preventDefault() can't stop
+        // scrolling here: swipe containers set `touch-action: pan-y` instead
       }
 
       setCurrentTouch({ x: touch.clientX, y: touch.clientY });
@@ -121,6 +152,7 @@ export function useSwipeNavigation(
       const meetsVelocity = velocity >= swipeVelocityThreshold;
 
       if (isHorizontal && (meetsDistance || meetsVelocity)) {
+        swallowNextClick();
         // Execute swipe action
         if (deltaX < 0 && onSwipeLeft) {
           onSwipeLeft();

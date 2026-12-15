@@ -23,7 +23,11 @@ import DaySummaryCard from './DaySummaryCard';
 import AlertDetail from '../alerts/AlertDetail';
 import DayStrip from '../common/DayStrip';
 import DayNavHeader from '../common/DayNavHeader';
-import { useDayNavigation, useDaySwipe } from '../../../utils/useDayNavigation';
+import {
+  dayLabel,
+  useDayNavigation,
+  useDaySwipe,
+} from '../../../utils/useDayNavigation';
 import {
   alertDayFlags,
   alertsForDate,
@@ -444,8 +448,8 @@ function HourlyForecastPage() {
           </Link>
         }
         subtitle={formattedDate}
-        prevDate={prevDate}
-        nextDate={nextDate}
+        prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
+        nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
         onPrev={() => goToDay(prevDate)}
         onNext={() => goToDay(nextDate)}
         onHome={goHome}

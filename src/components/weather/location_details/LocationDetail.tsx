@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import '../../../css/weather-icons.css';
 import './LocationDetail.scss';
-import Breadcrumbs from '../common/Breadcrumbs';
+import DayNavHeader from '../common/DayNavHeader';
 import {
   deserializeLocationData,
   type LocationDetailData,
@@ -21,34 +21,69 @@ import AlertDetail from '../alerts/AlertDetail';
 import { alertDayFlags } from '../../../utils/alertDays';
 import LocationDayTable from './LocationDayTable';
 import { hikeScore } from '../../../utils/hikeScore';
-import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
+import { usePageSwipe } from '../../../utils/useDayNavigation';
 
 type TabType = 'forecast' | 'tripreports';
+
+/** Previous/next location (home-grid order) and Home */
+export interface LocationNav {
+  /** Screen-reader label for ‹; null when this is the first location */
+  prevLabel: string | null;
+  nextLabel: string | null;
+  onPrev: () => void;
+  onNext: () => void;
+  onHome: () => void;
+  /** Which way the last step went, for the slide-in */
+  dir?: 'next' | 'prev';
+}
+
+const NO_NAV: LocationNav = {
+  prevLabel: null,
+  nextLabel: null,
+  onPrev: () => {},
+  onNext: () => {},
+  onHome: () => {},
+};
 
 export interface LocationDetailProps {
   /** This location's days, starting today (past days already removed) */
   forecast: DailyForecastInterface[];
   forecastDetailsForLocation: string | undefined;
-  setForecastDetailsForLocation: any;
   forecastDates: ForecastDates;
   alertsById: AlertsById | undefined;
   allAlertIds: string[] | undefined;
   onDayClick?: (date: string) => void;
   locationSlug?: string;
   showAqi: boolean;
+  regionName?: string;
+  nav?: LocationNav;
 }
 
 function LocationDetail(props: LocationDetailProps) {
-  const { forecastDetailsForLocation, onDayClick, showAqi } = props;
+  const {
+    forecastDetailsForLocation,
+    onDayClick,
+    showAqi,
+    regionName,
+    locationSlug,
+    nav = NO_NAV,
+  } = props;
   const [activeTab, setActiveTab] = useState<TabType>('forecast');
+
+  // Swipe left/right for the next/previous location
+  const { swipe, dragStyle } = usePageSwipe({
+    hasPrev: !!nav.prevLabel,
+    hasNext: !!nav.nextLabel,
+    onPrev: nav.onPrev,
+    onNext: nav.onNext,
+  });
 
   if (!forecastDetailsForLocation) return null;
 
   const location: LocationDetailData = deserializeLocationData(
     forecastDetailsForLocation,
   );
-  const { forecast, setForecastDetailsForLocation, forecastDates, alertsById } =
-    props;
+  const { forecast, forecastDates, alertsById } = props;
 
   const { description, alertIds } = location;
   const { weekends } = forecastDates;
@@ -65,70 +100,72 @@ function LocationDetail(props: LocationDetailProps) {
     forecastDates,
   };
 
-  // Swipe navigation for going back to main page
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeRight: () => {
-      // Swipe right = back to main page (consistent with "back" gesture)
-      setForecastDetailsForLocation(null);
-    },
-    disabled: false,
-    minSwipeDistance: 100,
-  });
-
   return (
     <div
-      className={`location-details-page ${swipeHandlers.isSwipping ? 'swiping' : ''} ${swipeHandlers.swipeDirection ? `swipe-${swipeHandlers.swipeDirection}` : ''}`}
-      onTouchStart={swipeHandlers.onTouchStart}
-      onTouchMove={swipeHandlers.onTouchMove}
-      onTouchEnd={swipeHandlers.onTouchEnd}
+      className='location-details-page'
+      onTouchStart={swipe.onTouchStart}
+      onTouchMove={swipe.onTouchMove}
+      onTouchEnd={swipe.onTouchEnd}
     >
-      {/* Breadcrumbs */}
-      <Breadcrumbs
-        items={[{ label: 'Home', to: '/' }, { label: description }]}
+      <DayNavHeader
+        title={description}
+        subtitle={regionName}
+        prevLabel={nav.prevLabel}
+        nextLabel={nav.nextLabel}
+        onPrev={nav.onPrev}
+        onNext={nav.onNext}
+        onHome={nav.onHome}
       />
 
-      {/* Alerts first, one line each; tap for the full text */}
-      <AlertDetail alertsById={alertsById} allAlertIds={alertIds} />
+      {/* The location's content: follows a swipe, then the next one slides in */}
+      <div
+        key={locationSlug}
+        className={`day-content${nav.dir ? ` day-content--from-${nav.dir}` : ''}`}
+        style={dragStyle}
+      >
+        {/* Alerts first, one line each; tap for the full text */}
+        <AlertDetail alertsById={alertsById} allAlertIds={alertIds} />
 
-      <div className='tabs'>
-        <button
-          type='button'
-          className={`tab ${activeTab === 'forecast' ? 'active' : ''}`}
-          onClick={() => setActiveTab('forecast')}
-        >
-          Forecast
-        </button>
-        <button
-          type='button'
-          className={`tab ${activeTab === 'tripreports' ? 'active' : ''}`}
-          onClick={() => setActiveTab('tripreports')}
-        >
-          Trip Reports
-        </button>
-      </div>
+        <div className='tabs'>
+          <button
+            type='button'
+            className={`tab ${activeTab === 'forecast' ? 'active' : ''}`}
+            onClick={() => setActiveTab('forecast')}
+          >
+            Forecast
+          </button>
+          <button
+            type='button'
+            className={`tab ${activeTab === 'tripreports' ? 'active' : ''}`}
+            onClick={() => setActiveTab('tripreports')}
+          >
+            Trip Reports
+          </button>
+        </div>
 
-      {activeTab === 'forecast' && (
-        <>
-          <LocationDetailChart {...locProps} />
-          <LocationDayTable
-            forecast={forecast}
-            parsedDates={parsedDates}
-            weekends={weekends}
-            alertDays={alertDays}
-            scores={scores}
-            showAqi={showAqi}
-            onDayClick={onDayClick}
+        {activeTab === 'forecast' && (
+          <>
+            <LocationDetailChart {...locProps} />
+            <LocationDayTable
+              forecast={forecast}
+              parsedDates={parsedDates}
+              weekends={weekends}
+              alertDays={alertDays}
+              scores={scores}
+              showAqi={showAqi}
+              onDayClick={onDayClick}
+            />
+          </>
+        )}
+
+        {activeTab === 'tripreports' && (
+          <TripReports
+            wtaRegion={location.wtaRegionKey}
+            wtaSubRegion={location.sub_region}
+            isActive={activeTab === 'tripreports'}
           />
-        </>
-      )}
-
-      {activeTab === 'tripreports' && (
-        <TripReports
-          wtaRegion={location.wtaRegionKey}
-          wtaSubRegion={location.sub_region}
-          isActive={activeTab === 'tripreports'}
-        />
-      )}
+        )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // DayNavHeader.tsx
-// Header for one-day pages: Home · ‹ · title / subtitle · ›.
-// Navigation itself comes from useDayNavigation.
+// Header for pages you step through (one-day pages, location pages):
+// Home · ‹ · title / subtitle · ›. Navigation comes from usePageNavigation.
 
 import type { ReactNode } from 'react';
 import './DayNavHeader.scss';
@@ -8,8 +8,10 @@ import './DayNavHeader.scss';
 interface DayNavHeaderProps {
   title: ReactNode;
   subtitle?: ReactNode;
-  prevDate: string | null;
-  nextDate: string | null;
+  /** Screen-reader label for ‹, e.g. "Previous day: Tue Dec 15"; null = none */
+  prevLabel: string | null;
+  /** Screen-reader label for ›; null = none */
+  nextLabel: string | null;
   onPrev: () => void;
   onNext: () => void;
   onHome: () => void;
@@ -18,8 +20,8 @@ interface DayNavHeaderProps {
 function DayNavHeader({
   title,
   subtitle,
-  prevDate,
-  nextDate,
+  prevLabel,
+  nextLabel,
   onPrev,
   onNext,
   onHome,
@@ -38,8 +40,8 @@ function DayNavHeader({
         type='button'
         className='day-nav-header__btn'
         onClick={onPrev}
-        disabled={!prevDate}
-        aria-label={prevDate ? `Previous day: ${prevDate}` : 'No previous day'}
+        disabled={!prevLabel}
+        aria-label={prevLabel || 'Nothing before this'}
       >
         ‹
       </button>
@@ -51,8 +53,8 @@ function DayNavHeader({
         type='button'
         className='day-nav-header__btn'
         onClick={onNext}
-        disabled={!nextDate}
-        aria-label={nextDate ? `Next day: ${nextDate}` : 'No next day'}
+        disabled={!nextLabel}
+        aria-label={nextLabel || 'Nothing after this'}
       >
         ›
       </button>

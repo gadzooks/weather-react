@@ -24,6 +24,7 @@ import {
 } from '../utils/forecastCache';
 import { firstUpcomingIndex } from '../utils/date';
 import type { ForecastResponse } from '../interfaces/ForecastResponseInterface';
+import { restorePointForecast, updatePointForecast } from './usePointForecast';
 
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 const FORECAST_URL = `${import.meta.env.VITE_WEATHER_API}/forecasts/${DATA_SOURCE}`;
@@ -61,12 +62,18 @@ export function useForecastLoader() {
   const inFlight = useRef(false);
   const hasForecastRef = useRef(hasForecast);
   hasForecastRef.current = hasForecast;
+  const pointEnabled = useAppSelector((state) => !!state.forecast.pointEnabled);
+  const pointEnabledRef = useRef(pointEnabled);
+  pointEnabledRef.current = pointEnabled;
 
   const refresh = useCallback(async () => {
     if (inFlight.current) return;
     inFlight.current = true;
     const scrollY = window.scrollY;
     dispatch(setRefreshing(true));
+    // "My location" is one small request: start it too, so it can land even
+    // when the big one fails on a weak signal
+    if (pointEnabledRef.current) updatePointForecast(dispatch);
 
     try {
       const json = await fetchForecastJson();
@@ -107,6 +114,7 @@ export function useForecastLoader() {
   // First load: cache if there is one, otherwise the API
   useEffect(() => {
     if (hasForecastRef.current) return;
+    restorePointForecast(dispatch);
     const cached = loadForecastFromCache();
     // A cache whose days are all past would show an empty grid
     if (cached && hasUpcomingDays(cached.forecast)) {
