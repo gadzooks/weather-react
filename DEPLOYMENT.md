@@ -57,7 +57,7 @@ The following environment variables must be set in the Render.com dashboard for 
 
 ### Dev Environment
 
-**URL:** https://weather-react-dev.onrender.com
+**URL:** https://dev-weather-react.onrender.com
 
 **Trigger:** Automatic deployment when code is pushed to the `dev` branch
 
@@ -74,7 +74,7 @@ Can also trigger manual deploys in Render.com dashboard.
 
 ### QA Environment
 
-**URL:** https://weather-react-qa.onrender.com
+**URL:** https://qa-weather-react.onrender.com
 
 **Trigger:** Automatic deployment when PR is merged to `qa` branch
 
