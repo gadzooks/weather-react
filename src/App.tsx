@@ -1,6 +1,6 @@
 // App.tsx
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import './reset.css';
 import './App.scss';
@@ -9,12 +9,26 @@ import { useFontSize } from './utils/useFontSize';
 import { useShowAqi } from './utils/useShowAqi';
 import { useOfflineStatus } from './utils/useOfflineStatus';
 import { useAppSelector } from './app/hooks';
+import { useForecastLoader } from './app/useForecastLoader';
+import { ErrorState } from './components/ui/ErrorState';
+import { StaleDataBanner } from './components/weather/forecast_summary/StaleDataBanner';
+import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
+import weatherLoading from './images/weather-loading.gif';
 import { FloatingActionButton } from './components/weather/fab/FloatingActionButton';
 import { SettingsDrawer } from './components/weather/settings/SettingsDrawer';
 import { OfflineStatusBanner } from './components/weather/forecast_summary/OfflineStatusBanner';
 import { RefreshSpinner } from './components/weather/forecast_summary/RefreshSpinner';
 import { UpdateToast } from './components/weather/forecast_summary/UpdateToast';
 import './components/weather/forecast_summary/SummaryTableLoader.scss';
+
+// Forecast older than this gets the "may be outdated" banner
+const STALE_THRESHOLD_MS = 3 * 60 * 60 * 1000;
+
+export interface OutletContextType {
+  showAqi: boolean;
+  /** Fetch fresh forecast data (pull-to-refresh, retry buttons) */
+  refreshForecast: () => Promise<void>;
+}
 
 export function App() {
   const { theme, setTheme } = useTheme();
@@ -28,10 +42,63 @@ export function App() {
   // Access Redux forecast state for cache status
   const appState = useAppSelector((state) => state.forecast);
 
-  // Handle refresh from settings drawer
-  const handleRefreshFromSettings = () => {
-    window.dispatchEvent(new CustomEvent('manual-refresh-requested'));
+  // One loader for every route, so deep links have data too
+  const { refresh } = useForecastLoader();
+
+  const [isStaleDismissed, setIsStaleDismissed] = useState(false);
+  const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);
+  // A new refresh brings the banners back if it is still stale or fails again
+  useEffect(() => {
+    if (appState.isRefreshing) {
+      setIsStaleDismissed(false);
+      setIsRefreshErrorDismissed(false);
+    }
+  }, [appState.isRefreshing]);
+
+  const isDataStale =
+    !!appState.cacheTimestamp &&
+    Date.now() - appState.cacheTimestamp > STALE_THRESHOLD_MS;
+
+  const outletContext: OutletContextType = {
+    showAqi,
+    refreshForecast: refresh,
   };
+
+  let page;
+  if (appState.forecast) {
+    page = (
+      <>
+        {!isRefreshErrorDismissed && (
+          <RefreshErrorBanner
+            onRetry={refresh}
+            onDismiss={() => setIsRefreshErrorDismissed(true)}
+          />
+        )}
+        {isDataStale && !isStaleDismissed && (
+          <StaleDataBanner
+            onRefresh={refresh}
+            onDismiss={() => setIsStaleDismissed(true)}
+          />
+        )}
+        <Outlet context={outletContext} />
+      </>
+    );
+  } else if (appState.error) {
+    page = (
+      <ErrorState
+        title='Could not load the forecast'
+        message={appState.error.message}
+        onRetry={refresh}
+      />
+    );
+  } else {
+    page = (
+      <div className='loading'>
+        <h2>Weather loading...</h2>
+        <img src={weatherLoading} alt='' />
+      </div>
+    );
+  }
 
   return (
     <div className='theme font-loader'>
@@ -47,7 +114,7 @@ export function App() {
           />
         )}
 
-        <Outlet context={{ showAqi }} />
+        {page}
       </div>
       <FloatingActionButton
         isOpen={isSettingsOpen}
@@ -63,7 +130,7 @@ export function App() {
         showAqi={showAqi}
         onShowAqiChange={setShowAqi}
         cacheTimestamp={appState.cacheTimestamp}
-        onRefresh={handleRefreshFromSettings}
+        onRefresh={refresh}
         isRefreshing={appState.isRefreshing || false}
       />
     </div>

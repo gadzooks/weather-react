@@ -3,6 +3,7 @@
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { format, parse } from 'fecha';
 import { useAppSelector } from '../../../app/hooks';
+import type { OutletContextType } from '../../../App';
 import type { RegionInterface } from '../../../interfaces/RegionInterface';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
@@ -12,6 +13,7 @@ import DateNavigation from './DateNavigation';
 import AlertDetail from '../alerts/AlertDetail';
 import Breadcrumbs from '../common/Breadcrumbs';
 import { toSlug } from '../../../utils/slug';
+import { firstUpcomingIndex } from '../../../utils/date';
 import { getAlertIconFromAlerts } from '../../../model/alert';
 import {
   WindIndicator,
@@ -28,7 +30,7 @@ import './Region.scss'; // For region-name-button styles
 function DateDetail() {
   const { date } = useParams<{ date: string }>();
   const navigate = useNavigate();
-  const { showAqi } = useOutletContext<{ showAqi: boolean }>();
+  const { showAqi } = useOutletContext<OutletContextType>();
   const appState = useAppSelector((state) => state.forecast);
 
   const forecastResponse = appState.forecast;
@@ -42,14 +44,17 @@ function DateDetail() {
     );
   }
 
-  const allDates = forecastResponse.dates || [];
+  // Only today and later; past days are hidden everywhere
+  const forecastDates = forecastResponse.dates || [];
+  const allDates = forecastDates.slice(
+    firstUpcomingIndex(forecastDates.map((d) => parse(d, 'YYYY-MM-DD'))),
+  );
   const selectedDateIndex = allDates.indexOf(date);
 
-  // Check if date is valid
   if (selectedDateIndex === -1) {
     return (
       <div className='date-detail-error'>
-        <p>Invalid date: {date}</p>
+        <p>No forecast for {date}</p>
         <p>
           Available dates: {allDates[0]} to {allDates[allDates.length - 1]}
         </p>
@@ -296,12 +301,7 @@ function DateDetailRow({
 
       {/* Hike Score */}
       <td className='detail-cell hike-cell'>
-        <HikeScore
-          precip={Number(dayForecast.precipprob) || 0}
-          wind={Number(dayForecast.windspeed) || 0}
-          visibility={Number(dayForecast.visibility) || 10}
-          uv={Number(dayForecast.uvindex) || 0}
-        />
+        <HikeScore day={dayForecast} />
       </td>
     </tr>
   );

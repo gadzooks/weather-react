@@ -1,8 +1,13 @@
 // HourlyForecastPage.tsx
 // Standalone hourly forecast page with detailed metrics and charts
 import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { format } from 'fecha';
+import {
+  useParams,
+  useNavigate,
+  useOutletContext,
+  Link,
+} from 'react-router-dom';
+import { format, parse } from 'fecha';
 import './HourlyForecastPage.scss';
 import type {
   HourlyForecastInterface,
@@ -16,16 +21,12 @@ import {
 import classify from '../../../utils/dayCondition';
 import DaySummaryCard from './DaySummaryCard';
 import HourlyMetricCharts from './HourlyMetricCharts';
-import { useAppSelector, useAppDispatch } from '../../../app/hooks';
+import { useAppSelector } from '../../../app/hooks';
+import type { OutletContextType } from '../../../App';
 import { fromSlugById } from '../../../utils/slug';
-import { mergeForecast } from '../../../features/forecast/forecastSlice';
-import apiFetch from '../../../api/apiFetch';
-import type { ForecastResponseStatus } from '../../../interfaces/ForecastResponseInterface';
+import { firstUpcomingIndex } from '../../../utils/date';
 import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
 import { extractHourlyFromRedux } from '../../../utils/extractHourlyFromRedux';
-
-const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 
 // Hour cards only show a metric when it is worth reading
 const HOUR_PRECIP_SHOWN = 20;
@@ -200,7 +201,7 @@ function HourlyForecastPage() {
     date: string;
   }>();
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
+  const { refreshForecast } = useOutletContext<OutletContextType>();
   const appState = useAppSelector((state) => state.forecast);
 
   const [hours, setHours] = useState<HourlyForecastInterface[]>([]);
@@ -214,7 +215,6 @@ function HourlyForecastPage() {
   const [locationDescription, setLocationDescription] = useState<string>('');
   const [sunrise, setSunrise] = useState<string | null>(null);
   const [sunset, setSunset] = useState<string | null>(null);
-  const [isLoadingForecast, setIsLoadingForecast] = useState(false);
 
   // Look up the location from Redux store using the slug
   const location =
@@ -230,8 +230,13 @@ function HourlyForecastPage() {
         )
       : undefined;
 
-  // Date navigation state and swipe handlers
-  const forecastDates = appState.forecast?.dates || [];
+  // Date navigation covers today onward; past days are hidden everywhere
+  const forecastDates = useMemo(() => {
+    const dates = appState.forecast?.dates || [];
+    return dates.slice(
+      firstUpcomingIndex(dates.map((d) => parse(d, 'YYYY-MM-DD'))),
+    );
+  }, [appState.forecast?.dates]);
   const currentDateIndex = getCurrentDateIndex(forecastDates, date || '');
   const prevDate = getAdjacentDate(forecastDates, date || '', 'prev');
   const nextDate = getAdjacentDate(forecastDates, date || '', 'next');
@@ -254,7 +259,7 @@ function HourlyForecastPage() {
         navigate(`/location/${locationSlug}/${prevDate}`);
       }
     },
-    disabled: refreshing || loading || isLoadingForecast,
+    disabled: refreshing || loading,
     minSwipeDistance: 75,
   });
 
@@ -295,202 +300,49 @@ function HourlyForecastPage() {
       ? format(parsedDate, 'ddd, MMM D')
       : date || '';
 
-  // Fetch full forecast data if Redux store is empty (e.g., on direct navigation)
+  // Hourly data comes from the forecast already in Redux, so this re-runs
+  // after a refresh too
   useEffect(() => {
-    const fetchFullForecast = async () => {
-      setIsLoadingForecast(true);
-
-      try {
-        const url = `${WEATHER_API}/forecasts/${DATA_SOURCE}`;
-        console.log('[HourlyForecastPage] Fetching forecast data:', {
-          url,
-          WEATHER_API,
-          DATA_SOURCE,
-          locationSlug,
-        });
-
-        const response = await apiFetch(url, {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `HTTP ${response.status}: Failed to fetch forecast data`,
-          );
-        }
-
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          throw new Error(`Expected JSON response, got ${contentType}`);
-        }
-
-        const json = await response.json();
-        console.log('[HourlyForecastPage] Forecast data received:', {
-          hasData: !!json.data,
-          datesCount: json.data?.dates?.length,
-          locationsCount: json.data?.locations?.allIds?.length,
-        });
-
-        const newAppState: ForecastResponseStatus = {
-          isLoaded: true,
-          forecast: json.data,
-          error: null,
-        };
-        dispatch(mergeForecast(newAppState));
-      } catch (err) {
-        console.error('[HourlyForecastPage] Failed to fetch forecast:', err);
-        setError(
-          err instanceof Error ? err.message : 'Failed to load forecast data',
-        );
-        dispatch(
-          mergeForecast({
-            isLoaded: true,
-            forecast: null,
-            error:
-              err instanceof Error ? err : new Error('Failed to load forecast'),
-          }),
-        );
-      } finally {
-        setIsLoadingForecast(false);
-      }
-    };
-
-    // Only fetch if Redux store doesn't have data
-    if (!appState.isLoaded || !appState.forecast) {
-      fetchFullForecast();
-    }
-  }, [appState.isLoaded, appState.forecast, dispatch, locationSlug]);
-
-  useEffect(() => {
-    const loadHourlyData = async () => {
-      if (!location || !date) return;
-
-      // Check if the requested date is in the available forecast dates
-      // This handles cases where the user navigates to an old/expired date
-      if (appState.forecast?.dates && appState.forecast.dates.length > 0) {
-        if (!appState.forecast.dates.includes(date)) {
-          console.warn(
-            `[HourlyForecastPage] Date ${date} not in available forecast dates, redirecting to location page`,
-          );
-          console.log(
-            '[HourlyForecastPage] Available dates:',
-            appState.forecast.dates,
-          );
-
-          // Redirect to location detail page with query param to show notification
-          navigate(`/location/${locationSlug}?outdated_date=${date}`);
-          return;
-        }
-      }
-
-      setLoading(true);
-      setError(null);
-
-      // Extract hourly data directly from Redux - no API calls needed
-      try {
-        const response = extractHourlyFromRedux(
-          appState.forecast,
-          location.name,
-          date,
-        );
-
-        if (!response) {
-          throw new Error(
-            'Hourly data not found in Redux. Please refresh the main forecast.',
-          );
-        }
-
-        setHours(response.hours || []);
-        setLocationName(response.location);
-        setLocationDescription(response.locationDescription);
-        setSunrise(response.sunrise || null);
-        setSunset(response.sunset || null);
-        console.log('[HourlyForecastPage] Loaded hourly data from Redux');
-      } catch (err) {
-        console.error('[HourlyForecastPage] Failed to load hourly data:', err);
-
-        // If we failed to load hourly data and date is invalid, redirect to location page
-        if (
-          appState.forecast?.dates &&
-          !appState.forecast.dates.includes(date)
-        ) {
-          console.log(
-            '[HourlyForecastPage] Date not available, redirecting to location page',
-          );
-          navigate(`/location/${locationSlug}?outdated_date=${date}`);
-          return;
-        }
-
-        setError(
-          err instanceof Error ? err.message : 'Failed to load hourly data',
-        );
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    };
-
-    loadHourlyData();
-  }, [location, date, appState.forecast, locationSlug, navigate]);
-
-  const handleRefresh = async () => {
     if (!location || !date) return;
 
-    // Check if the date is still valid before refreshing
-    if (appState.forecast?.dates && appState.forecast.dates.length > 0) {
-      if (!appState.forecast.dates.includes(date)) {
-        console.warn(
-          `[HourlyForecastPage] Refresh requested for outdated date ${date}, redirecting to location page`,
-        );
-        navigate(`/location/${locationSlug}?outdated_date=${date}`);
-        return;
-      }
+    // A past or unknown day: go to the location page, which explains why
+    if (!forecastDates.includes(date)) {
+      navigate(`/location/${locationSlug}?outdated_date=${date}`, {
+        replace: true,
+      });
+      return;
     }
 
-    setRefreshing(true);
-    setError(null);
-
-    try {
-      const response = extractHourlyFromRedux(
-        appState.forecast,
-        location.name,
-        date,
-      );
-
-      if (!response) {
-        throw new Error(
-          'Hourly data not found in Redux. Please refresh the main forecast.',
-        );
-      }
-
+    const response = extractHourlyFromRedux(
+      appState.forecast,
+      location.name,
+      date,
+    );
+    if (response) {
       setHours(response.hours || []);
       setLocationName(response.location);
       setLocationDescription(response.locationDescription);
       setSunrise(response.sunrise || null);
       setSunset(response.sunset || null);
-    } catch (err) {
-      console.error('[HourlyForecastPage] Failed to refresh hourly data:', err);
-
-      // If refresh fails and date is no longer available, redirect to location page
-      if (appState.forecast?.dates && !appState.forecast.dates.includes(date)) {
-        console.log(
-          '[HourlyForecastPage] Date not available after refresh, redirecting',
-        );
-        navigate(`/location/${locationSlug}?outdated_date=${date}`);
-        return;
-      }
-
-      // Don't show error if we already have data displayed - just keep showing it
-      if (hours.length === 0) {
-        setError(
-          err instanceof Error ? err.message : 'Failed to load hourly data',
-        );
-      }
-    } finally {
-      setRefreshing(false);
+      setError(null);
+    } else {
+      setError('No hourly data for this day. Pull down to refresh.');
     }
+    setLoading(false);
+  }, [
+    location,
+    date,
+    appState.forecast,
+    forecastDates,
+    locationSlug,
+    navigate,
+  ]);
+
+  // Pull-to-refresh fetches a fresh forecast for the whole app
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refreshForecast();
+    setRefreshing(false);
   };
 
   // Pull-to-refresh handlers
@@ -530,15 +382,6 @@ function HourlyForecastPage() {
       navigate('/');
     }
   };
-
-  // Show loading while fetching forecast data
-  if (isLoadingForecast || !appState.isLoaded || !appState.forecast) {
-    return (
-      <div className='hourly-forecast-page loading'>
-        <div className='loading-spinner'>Loading forecast data...</div>
-      </div>
-    );
-  }
 
   // If location not found, show error
   if (!location && appState.isLoaded) {

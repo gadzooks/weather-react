@@ -11,7 +11,7 @@ import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
 import alertsFound from '../../../utils/count';
 import AlertDetail from '../alerts/AlertDetail';
 import type { AlertProps } from '../../../interfaces/AlertProps';
-import { calculateWeekends } from '../../../utils/date';
+import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
 import {
   computeMatches,
   EMPTY_CRITERIA,
@@ -27,14 +27,6 @@ export interface SummaryTableProps {
   criteria: WeatherCriteria;
   onCriteriaChange: (criteria: WeatherCriteria) => void;
   showAqi: boolean;
-}
-
-/** Index of the first date that is today or later (past days are hidden) */
-function firstUpcomingIndex(dates: (Date | null)[]): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const i = dates.findIndex((date) => date !== null && date >= today);
-  return i === -1 ? dates.length : i;
 }
 
 function SummaryTable({

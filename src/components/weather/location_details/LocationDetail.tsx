@@ -13,8 +13,8 @@ import WeatherIcon from '../main_page/WeatherIcon';
 import type {
   AlertsById,
   ForecastDates,
-  ForecastResponseStatus,
 } from '../../../interfaces/ForecastResponseInterface';
+import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import LocationDetailChart, {
   type LocationDetailChartProps,
 } from './LocationDetailChart';
@@ -22,18 +22,20 @@ import TripReports from './TripReports';
 import AlertDetail from '../alerts/AlertDetail';
 import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { dateDifferenceInDays } from '../../../utils/date';
+import { moonPhaseIcon } from '../../../utils/icon';
 import {
-  moonPhaseIcon,
-  trailScore,
-  trailScoreColor,
-} from '../../../utils/icon';
+  FAIR_SCORE,
+  hikeScore,
+  hikeScoreTooltip,
+} from '../../../utils/hikeScore';
 import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
 import classify from '../../../utils/dayCondition';
 
 type TabType = 'forecast' | 'tripreports';
 
 export interface LocationDetailProps {
-  appState: ForecastResponseStatus;
+  /** This location's days, starting today (past days already removed) */
+  forecast: DailyForecastInterface[];
   forecastDetailsForLocation: string | undefined;
   setForecastDetailsForLocation: any;
   forecastDates: ForecastDates;
@@ -62,55 +64,6 @@ function maxAlertDays(
   );
 }
 
-// interface TrailScoreCardProps {
-//   forecast: import('../../../interfaces/DailyForecastInterface').DailyForecastInterface[];
-//   parsedDates: (Date | null)[];
-// }
-
-// function TrailScoreCard({ forecast, parsedDates }: TrailScoreCardProps) {
-//   // Calculate scores for all days and find the best one
-//   const scores = forecast.map((day) =>
-//     trailScore(day.tempmax, day.tempmin, day.precipprob),
-//   );
-//   const maxScore = Math.max(...scores);
-//   const bestDayIndex = scores.indexOf(maxScore);
-//   const bestDay = parsedDates[bestDayIndex] ?? null;
-//   const bestDayLabel = bestDay ? format(bestDay, 'ddd Do') : '';
-
-//   // Average score for overall assessment
-//   const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-
-//   return (
-//     <div className={`trail-score-card ${trailScoreColor(avgScore)}`}>
-//       <div className='score-header'>
-//         <span className='score-label'>TRAIL SCORE</span>
-//         {bestDayLabel && (
-//           <span className='best-day-badge'>
-//             <i className='wi wi-day-sunny' /> Best: {bestDayLabel}
-//           </span>
-//         )}
-//       </div>
-//       <div className='score-display'>
-//         <div className='score-bar'>
-//           <div
-//             className='score-fill'
-//             style={{ width: `${avgScore}%` }}
-//           />
-//         </div>
-//         <span className='score-value'>{avgScore}</span>
-//       </div>
-//       <div className='score-details'>
-//         <span className='detail-item'>
-//           <i className='wi wi-thermometer' /> 45-70°F ideal
-//         </span>
-//         <span className='detail-item'>
-//           <i className='wi wi-raindrop' /> Low precip = better
-//         </span>
-//       </div>
-//     </div>
-//   );
-// }
-
 function LocationDetail(props: LocationDetailProps) {
   const { forecastDetailsForLocation, onDayClick, showAqi } = props;
   const [activeTab, setActiveTab] = useState<TabType>('forecast');
@@ -120,7 +73,7 @@ function LocationDetail(props: LocationDetailProps) {
   const location: LocationDetailData = deserializeLocationData(
     forecastDetailsForLocation,
   );
-  const { appState, setForecastDetailsForLocation, forecastDates, alertsById } =
+  const { forecast, setForecastDetailsForLocation, forecastDates, alertsById } =
     props;
 
   // Handler for day row clicks - navigates to hourly page
@@ -131,8 +84,6 @@ function LocationDetail(props: LocationDetailProps) {
   };
 
   const { description, alertIds } = location;
-  const forecastsByLocation = appState.forecast?.forecasts.byId || {};
-  const forecast = forecastsByLocation[location.name];
   const { weekends } = forecastDates;
   const { parsedDates } = forecastDates;
 
@@ -143,7 +94,9 @@ function LocationDetail(props: LocationDetailProps) {
   // Filter alerts to only show those relevant to this location
   const locationAlertIds = locationHasAlerts ? alertIds : [];
 
-  if (!forecast) return null;
+  // One hiking score per day; highlight the best day if it is at least fair
+  const scores = forecast.map((day) => hikeScore(day));
+  const bestScore = Math.max(...scores.map((sc) => sc.score));
   const locProps: LocationDetailChartProps = {
     forecast,
     forecastDates,
@@ -190,7 +143,6 @@ function LocationDetail(props: LocationDetailProps) {
 
       {activeTab === 'forecast' && (
         <>
-          {/* <TrailScoreCard forecast={forecast} parsedDates={parsedDates} /> */}
           <LocationDetailChart {...locProps} />
           <div id={location.name} className='location-details-div'>
             <table className='location-details table'>
@@ -212,7 +164,7 @@ function LocationDetail(props: LocationDetailProps) {
                   </td>
                   <td
                     className='center border-right score-col'
-                    title='Trail Score'
+                    title='Hiking score'
                   >
                     <i className='wi wi-stars' />
                   </td>
@@ -232,18 +184,9 @@ function LocationDetail(props: LocationDetailProps) {
                     const alertClassName = hasAlertForDate
                       ? 'alert-for-this-day'
                       : '';
-                    const dayScore = trailScore(
-                      row.tempmax,
-                      row.tempmin,
-                      row.precipprob,
-                    );
+                    const dayScore = scores[id];
                     const isBestDay =
-                      dayScore ===
-                      Math.max(
-                        ...forecast.map((f) =>
-                          trailScore(f.tempmax, f.tempmin, f.precipprob),
-                        ),
-                      );
+                      dayScore.score === bestScore && bestScore >= FAIR_SCORE;
                     const rowClasses = [
                       isBestDay ? 'best-day-row' : '',
                       onDayClick ? 'clickable-row' : '',
@@ -323,12 +266,12 @@ function LocationDetail(props: LocationDetailProps) {
                           </td>
                           <td
                             className={`score-cell border-right ${weekendClassName} ${alertClassName}`}
-                            title={`Trail Score: ${dayScore}`}
+                            title={hikeScoreTooltip(dayScore)}
                           >
                             <span
-                              className={`score-dot ${trailScoreColor(dayScore)}`}
+                              className={`score-dot score-${dayScore.rating}`}
                             >
-                              {dayScore}
+                              {dayScore.score}
                             </span>
                           </td>
                           <td

@@ -488,135 +488,6 @@ td.weekend {
 }
 
 // ============================================
-// Trail Score Card
-// ============================================
-
-.trail-score-card {
-  background: var(--color-bg-surface, #2a2f3a);
-  border-radius: 12px;
-  padding: 12px 16px;
-  margin-bottom: 16px;
-  border-left: 4px solid #6b9bd1;
-
-  &.score-excellent {
-    border-left-color: #4caf50;
-    .score-fill {
-      background: linear-gradient(90deg, #4caf50, #81c784);
-    }
-    .score-value {
-      color: #81c784;
-    }
-  }
-
-  &.score-good {
-    border-left-color: #ffca28;
-    .score-fill {
-      background: linear-gradient(90deg, #ffca28, #ffd54f);
-    }
-    .score-value {
-      color: #ffd54f;
-    }
-  }
-
-  &.score-fair {
-    border-left-color: #ff9800;
-    .score-fill {
-      background: linear-gradient(90deg, #ff9800, #ffb74d);
-    }
-    .score-value {
-      color: #ffb74d;
-    }
-  }
-
-  &.score-poor {
-    border-left-color: #f44336;
-    .score-fill {
-      background: linear-gradient(90deg, #f44336, #e57373);
-    }
-    .score-value {
-      color: #e57373;
-    }
-  }
-
-  .score-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .score-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-text-secondary, #9fa5b8);
-    letter-spacing: 0.5px;
-  }
-
-  .best-day-badge {
-    font-size: 0.7rem;
-    color: #81c784;
-    background: rgba(76, 175, 80, 0.15);
-    padding: 3px 8px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    .wi {
-      font-size: 0.85rem;
-      color: #ffd54f;
-    }
-  }
-
-  .score-display {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-
-  .score-bar {
-    flex: 1;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  .score-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.3s ease;
-  }
-
-  .score-value {
-    font-size: 1.5rem;
-    font-weight: 700;
-    min-width: 36px;
-    text-align: right;
-  }
-
-  .score-details {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .detail-item {
-    font-size: 0.7rem;
-    color: var(--color-text-secondary, #9fa5b8);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    .wi {
-      font-size: 0.85rem;
-      opacity: 0.7;
-    }
-  }
-}
-
-// ============================================
 // Moon Phase Column
 // ============================================
 
@@ -698,14 +569,9 @@ thead .score-col .wi {
   text-align: center;
   font-variant-numeric: tabular-nums;
 
-  &.score-excellent {
+  &.score-great {
     background: rgba(76, 175, 80, 0.2);
     color: #81c784;
-  }
-
-  &.score-good {
-    background: rgba(255, 202, 40, 0.2);
-    color: #ffd54f;
   }
 
   &.score-fair {
@@ -768,53 +634,6 @@ tr.best-day-row {
 // ============================================
 
 [data-theme='light'] {
-  .trail-score-card {
-    background: #f5f5f5;
-    border-color: #1976d2;
-
-    .score-bar {
-      background: rgba(0, 0, 0, 0.1);
-    }
-
-    .score-label,
-    .detail-item {
-      color: #666;
-    }
-
-    &.score-excellent {
-      border-left-color: #2e7d32;
-      .score-value {
-        color: #2e7d32;
-      }
-    }
-
-    &.score-good {
-      border-left-color: #f9a825;
-      .score-value {
-        color: #f57f17;
-      }
-    }
-
-    &.score-fair {
-      border-left-color: #ef6c00;
-      .score-value {
-        color: #e65100;
-      }
-    }
-
-    &.score-poor {
-      border-left-color: #c62828;
-      .score-value {
-        color: #c62828;
-      }
-    }
-
-    .best-day-badge {
-      background: rgba(46, 125, 50, 0.1);
-      color: #2e7d32;
-    }
-  }
-
   .moon-cell .wi {
     color: #444;
     filter: none;
@@ -844,14 +663,9 @@ tr.best-day-row {
   }
 
   .score-dot {
-    &.score-excellent {
+    &.score-great {
       background: rgba(46, 125, 50, 0.15);
       color: #2e7d32;
-    }
-
-    &.score-good {
-      background: rgba(249, 168, 37, 0.15);
-      color: #f57f17;
     }
 
     &.score-fair {

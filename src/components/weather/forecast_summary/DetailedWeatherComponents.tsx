@@ -1,5 +1,12 @@
 // DetailedWeatherComponents.tsx
 
+import {
+  hikeScore,
+  hikeScoreTooltip,
+  RATING_LABEL,
+  type HikeScoreInput,
+} from '../../../utils/hikeScore';
+
 // ============================================
 // Wind Direction Indicator
 // ============================================
@@ -39,74 +46,18 @@ export function WindIndicator({ speed, direction }: WindIndicatorProps) {
 // ============================================
 
 interface HikeScoreProps {
-  precip: number;
-  wind: number;
-  visibility: number;
-  uv: number;
+  day: HikeScoreInput;
 }
 
-export function HikeScore({ precip, wind, visibility, uv }: HikeScoreProps) {
-  let score = 100;
-  const penalties: string[] = [];
-
-  // Calculate penalties and build explanation
-  if (precip > 50) {
-    score -= 35;
-    penalties.push(`High precipitation (${Math.round(precip)}%): -35 pts`);
-  } else if (precip > 30) {
-    score -= 25;
-    penalties.push(`Moderate precipitation (${Math.round(precip)}%): -25 pts`);
-  } else if (precip > 10) {
-    score -= 10;
-    penalties.push(`Light precipitation (${Math.round(precip)}%): -10 pts`);
-  }
-
-  if (wind > 25) {
-    score -= 30;
-    penalties.push(`Strong winds (${Math.round(wind)} mph): -30 pts`);
-  } else if (wind > 15) {
-    score -= 15;
-    penalties.push(`Moderate winds (${Math.round(wind)} mph): -15 pts`);
-  } else if (wind > 10) {
-    score -= 5;
-    penalties.push(`Breezy (${Math.round(wind)} mph): -5 pts`);
-  }
-
-  if (visibility < 3) {
-    score -= 25;
-    penalties.push(`Poor visibility (${visibility} mi): -25 pts`);
-  } else if (visibility < 6) {
-    score -= 10;
-    penalties.push(`Reduced visibility (${visibility} mi): -10 pts`);
-  }
-
-  if (uv > 10) {
-    score -= 15;
-    penalties.push(`Extreme UV index (${Math.round(uv)}): -15 pts`);
-  } else if (uv > 7) {
-    score -= 5;
-    penalties.push(`High UV index (${Math.round(uv)}): -5 pts`);
-  }
-
-  const rating = score >= 75 ? 'great' : score >= 50 ? 'fair' : 'poor';
-  const label = rating.charAt(0).toUpperCase() + rating.slice(1);
-
-  // Build tooltip text
-  const tooltipLines = [
-    `Hiking Conditions: ${label} (Score: ${score}/100)`,
-    '',
-    penalties.length > 0
-      ? 'Factors affecting score:'
-      : 'Perfect conditions - no penalties!',
-    ...penalties,
-  ];
-
-  const tooltip = tooltipLines.join('\n');
-
+export function HikeScore({ day }: HikeScoreProps) {
+  const result = hikeScore(day);
   return (
-    <div className={`hike-score hike-score--${rating}`} title={tooltip}>
+    <div
+      className={`hike-score hike-score--${result.rating}`}
+      title={hikeScoreTooltip(result)}
+    >
       <div className='hike-score__dot' />
-      <span className='hike-score__label'>{label}</span>
+      <span className='hike-score__label'>{RATING_LABEL[result.rating]}</span>
     </div>
   );
 }
