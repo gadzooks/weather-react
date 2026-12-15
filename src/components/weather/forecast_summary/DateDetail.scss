@@ -44,7 +44,7 @@
 
 // Sunrise / sunset / moon, under the day strip
 .date-sun-line {
-  margin: 0 0 10px;
+  margin: 0 0 4px;
   font-size: 0.95rem;
   color: var(--color-text-secondary, #b4b9c9);
   text-align: center;
@@ -55,9 +55,43 @@
   }
 }
 
+// Compact rows: one location per row, many rows, so less scrolling. Two
+// short lines per row; tap targets stay 44px.
+.date-detail-page .day-table-wrap {
+  margin: 4px 0 12px;
+}
+
+table.day-table.date-table {
+  line-height: 1.15;
+
+  td,
+  tbody th {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  tbody tr {
+    height: 44px;
+  }
+
+  .stack {
+    gap: 0;
+  }
+
+  // "2% ☁" on one line, or the row grows a third line
+  .secondary {
+    white-space: nowrap;
+  }
+
+  .score-dot,
+  .aqi-badge {
+    height: 26px;
+  }
+}
+
 // Region heading rows
 .date-table tr.region-row th {
-  padding: 14px 12px 6px;
+  padding: 8px 12px 4px;
   background: var(--color-bg-primary, #1a1d24);
   font-size: 0.95rem;
   font-weight: 700;
@@ -85,16 +119,14 @@
   }
 }
 
-.date-table .alerts-col {
-  width: 22px;
-  padding-left: 8px;
-  padding-right: 0;
+// Red bolt on rows with an alert today (styles/alerts.scss)
+table.day-table.date-table .alerts-col {
+  width: 28px;
+  padding: 0 0 0 6px;
   text-align: center;
 
-  .alert-icon {
-    display: block;
-    margin: 0;
-    font-size: 0.85rem;
+  .wi-lightning {
+    color: var(--alert-bolt-color, #ff5a4a);
   }
 }
 
@@ -171,7 +203,10 @@
 .date-detail-page {
   max-width: 900px;
   margin: 0 auto;
-  padding: 0.5rem 12px;
+  padding: 0.25rem 12px;
   // The day slides in from the side: never let that scroll the page
   overflow-x: clip;
+  // Sideways moves are ours (swipe between days); the page only scrolls
+  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }

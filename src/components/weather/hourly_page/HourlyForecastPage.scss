@@ -6,6 +6,9 @@
   margin: 0 auto;
   padding: 0.5rem 0.75rem;
   position: relative;
+  /* Sideways moves are ours (swipe between days); the page only scrolls */
+  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 
   /* Loading, error, and empty states */
   &.loading,

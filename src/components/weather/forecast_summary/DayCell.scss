@@ -21,8 +21,10 @@
     filter: grayscale(1);
   }
 
+  // An outline, so it stacks with the alert flash (an inset shadow)
   &.match {
-    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.75) !important;
+    outline: 1.5px solid rgba(74, 222, 128, 0.75);
+    outline-offset: -1.5px;
   }
 }
 
@@ -92,81 +94,154 @@
   }
 
   .styled-table td.day-cell.match {
-    box-shadow: inset 0 0 0 1.5px rgba(22, 163, 74, 0.8) !important;
+    outline-color: rgba(22, 163, 74, 0.8);
   }
 }
 
 // ============================================
 // Phone layout: alerts | location | days
-// Day columns snap against the sticky columns when scrolled sideways.
+// Readable first (docs/UX-DESIGN.md): high temps and names at 1rem, precip
+// and labels at 0.8rem+, in rem so the font-size setting scales them. About
+// five days fit on a 390px screen; the rest scroll sideways and snap against
+// the sticky columns. This block is the authority for the grid on phones:
+// it overrides the older em-based sizes in SummaryTable.scss and Region.scss.
 // ============================================
 
 @media (max-width: 768px) {
   .summary-grid-wrapper {
     --alerts-col: 0px;
-    --location-col: 88px;
+    --location-col: 100px;
     scroll-snap-type: x mandatory;
     scroll-padding-left: calc(var(--alerts-col) + var(--location-col));
 
     &.has-alerts {
-      --alerts-col: 22px;
+      --alerts-col: 26px;
     }
   }
 
   .styled-table.summary-grid {
+    white-space: normal;
+
+    // Day headers: weekday over a date button
     thead td.date-head {
       scroll-snap-align: start;
+      padding: 6px 2px;
+
+      .day-of-week {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+
+      .button-2 {
+        min-width: 40px;
+        min-height: 36px;
+        padding: 4px 2px;
+        font-size: 0.95rem;
+        font-variant-numeric: tabular-nums;
+      }
     }
 
+    // Day cells
     td.day-cell {
-      min-width: 46px;
-      padding: 5px 1px;
+      min-width: 54px;
+      padding: 6px 1px;
+    }
+
+    .day-cell__inner {
+      gap: 4px;
+    }
+
+    .day-cell .wi {
+      font-size: 1.3rem;
+    }
+
+    .day-cell__high {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .day-cell__precip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 0.8rem;
+
+      &--snow .wi {
+        font-size: 0.75rem;
+      }
     }
 
     // Alerts column
     thead tr td.alerts-header,
     td.alerts-cell,
     tr.region-details td.region-alerts-cell {
-      width: 22px;
-      min-width: 22px;
-      max-width: 22px;
+      width: 26px;
+      min-width: 26px;
+      max-width: 26px;
       padding: 2px 0;
       text-align: center;
+    }
+
+    thead tr td.alerts-header {
+      font-size: 1rem;
     }
 
     td.alerts-cell .alert-icon {
       display: block;
       margin: 0;
-      font-size: 11px;
-      line-height: 1.3;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.4;
     }
 
-    // Location column
+    // Location column: names wrap onto two lines rather than shrink
     td.location-name,
     thead tr td.location-header {
-      min-width: 88px;
-      width: 88px;
-      max-width: 88px;
+      min-width: 100px;
+      width: 100px;
+      max-width: 100px;
       white-space: normal;
     }
 
+    thead tr td.location-header {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 4px 4px 8px;
+    }
+
     td.location-name {
-      font-size: 12px;
-      line-height: 1.25;
+      font-size: 1rem;
+      line-height: 1.2;
       text-overflow: clip;
-      padding: 4px 4px 4px 6px;
+      padding: 4px 4px 4px 8px;
     }
 
     .forecast-button {
       text-align: left;
       overflow-wrap: anywhere;
+      font-size: 1rem;
+      min-height: 44px;
+    }
+
+    // Region rows: sentence case, not small capitals
+    tr.region-details td.region-name-cell {
+      font-size: 0.95rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .region-name-button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      font-weight: 700;
     }
 
     // Sticky offsets when the alerts column is present
     thead tr td.alerts-header ~ td.location-header,
     &[data-has-alerts] td.location-name,
     tr.region-details td.region-alerts-cell ~ td.region-name-cell {
-      left: 22px;
+      left: 26px;
     }
   }
 }

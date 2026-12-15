@@ -1,0 +1,193 @@
+# UX design
+
+How this app should look and behave. Every UI change follows it; CLAUDE.md
+imports this file. When code and this document disagree, fix one of them.
+
+## Who it is for
+
+One question: **where and when should I go outside this week?** The app is
+read on a phone, often outdoors in sun or at a trailhead, at arm's length, in
+a hurry, sometimes offline. Desktop works, but the phone is the design target
+(390 × 844, iPhone).
+
+## The three goals
+
+1. **Mobile first.** Design at 390px wide, then let wider screens add
+   columns. Thumbs, not cursors: big targets, swipes, nothing on hover.
+2. **Easy to read.** Ease of reading always wins over fitting more in. Large
+   type, strong contrast, numbers that line up, words instead of icons
+   where the meaning isn't obvious.
+3. **Dense but not overwhelming.** Show many places and days on one screen,
+   but give each cell one answer. Density comes from removing things
+   (borders, glow, repeated labels, values that don't matter today), never
+   from shrinking the text.
+
+## Hard rules
+
+These apply to every change. A change that breaks one needs a reason written
+in the code.
+
+| Area        | Rule                                                                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Text size   | Body text and table values ≥ 1rem (16px). Secondary text ≥ 0.85rem. Nothing a user needs to read below 0.8rem. Use rem so the font-size setting scales it.                                                                           |
+| Contrast    | WCAG AA: 4.5:1 for text, 3:1 for icons and large text. Muted text no darker than `#b4b9c9` on the dark surfaces. Check the light theme too.                                                                                          |
+| Width       | Tables, charts and lists fill the screen on phones (edge to edge is fine). No fixed pixel widths over 360px, no horizontal page scroll. If columns don't fit, combine values or drop the least useful column; don't shrink the text. |
+| Tap targets | ≥ 44 × 44px. A whole row or summary line can be the target.                                                                                                                                                                          |
+| Disclosure  | The answer first, the detail one tap away. Buttons with `aria-expanded`, not hover.                                                                                                                                                  |
+| Semantics   | Real `<button>`s and links, `<th scope>` in tables, words in column headers, `aria-label` on any icon that stands alone.                                                                                                             |
+| Numbers     | `font-variant-numeric: tabular-nums`, right-aligned in columns, always with units (°, %, ", mph, mi).                                                                                                                                |
+| Motion      | Only to explain a change (a day sliding in) or to flag an alert. Respect `prefers-reduced-motion` for all of it.                                                                                                                     |
+| One truth   | The condition (icon, label) comes from `utils/dayCondition.ts`, the hiking score from `utils/hikeScore.ts`, alert days from `utils/alertDays.ts`. A view never works these out on its own.                                           |
+
+## How to be dense without overwhelming
+
+Tools, roughly in the order to reach for them:
+
+- **Show a value only when it matters.** The grid shows rain chance only from
+  30% (`PRECIP_CHANCE_SHOWN`), snow only when it adds up, feels-like only
+  when it differs from the temperature. An empty spot reads faster than "0%".
+- **A main value with a quieter one under it.** High over low, rain chance
+  over cloud cover, condition over cloud %. The main value is 1.05rem
+  semibold in the primary text colour; the second is 0.9rem in
+  `--color-text-secondary`. One table column then carries two facts.
+- **One icon per cell.** The condition icon says snow, rain, showers or sun.
+  No extra badges, glows or second icons in the same cell.
+- **Drop columns on narrow screens, not text size.** Columns marked
+  `.col-wide` (UV, visibility, moon) only show above 480px.
+- **Group, don't box.** Region heading rows and thin row dividers
+  (`rgba(255,255,255,0.07)`) instead of cards, borders and shadows around
+  everything.
+- **Colour means something, or it isn't there.** See the colour table below.
+  Plain values use the plain text colour.
+- **Collapse the long tail.** Many alerts collapse into one "5 weather
+  alerts" line; charts sit behind "More details"; trip reports are a tab.
+
+Signs a screen has become overwhelming: glow or drop shadows on icons, more
+than two text colours in one row, ALL-CAPS small labels, badges on badges,
+anything animating that isn't an alert, a row that needs reading twice.
+
+## Colour
+
+Dark theme first; every colour has a light-theme counterpart.
+
+| Meaning             | Dark                                    | Light                            | Used for                                      |
+| ------------------- | --------------------------------------- | -------------------------------- | --------------------------------------------- |
+| Text                | `#e8eaf0`                               | `#1a1a1a`                        | Values, names                                 |
+| Muted text          | `#b4b9c9` (darkest allowed)             | `#555`                           | Second values, labels                         |
+| Accent / link       | `#6b9bd1`                               | `#1976d2`                        | Links, current day chip, header buttons       |
+| Rain worth noticing | `#6fb1ff`                               | `#1565c0`                        | Rain chance ≥ 30%                             |
+| Weekend             | `#5fd3e6` (day pages), orange (grid)    | `#00838f`                        | Saturday and Sunday labels                    |
+| Alert               | `#ff5a4a`, flash `rgba(255,69,58,.42)`  | `#c62828`, `rgba(229,57,53,.26)` | Alerts only. Red means "alert", nothing else. |
+| Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                           |
+| Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter         |
+| Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                 |
+
+Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
+headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
+
+## Type
+
+- System sans for text; numbers always tabular.
+- Page title 1.2rem bold (wraps, never truncated); subtitle 0.95rem muted.
+- Table body 1rem; main values 1.05rem semibold; second values 0.9rem;
+  column headers 0.85rem semibold in words ("Rain", "Wind", "Hike").
+- Line height 1.15–1.25 in tables, 1.5 in paragraphs (alert text).
+
+## Layout and spacing
+
+- Page padding 12px on phones (`0.75rem`); tables run edge to edge below
+  480px.
+- Row heights: 44px minimum. Dense lists (date page, one row per location)
+  aim for two short lines, about 44–52px. Per-day tables (location page)
+  use 56px.
+- Vertical gaps between page blocks 4–8px; avoid stacked margins of 16px+
+  above the first useful content.
+- Sticky table headers and, on the grid, sticky location column.
+- Mobile shell: `viewport-fit=cover` with safe-area padding, no overscroll
+  bounce, no tap flash, no text selection on controls.
+
+## Navigation and gestures
+
+- **Page header** (`common/DayNavHeader`): Home ⌂ · ‹ · title / subtitle · ›,
+  all 44px. Used by the date, location and location-day pages.
+- **Day strip** (`common/DayStrip`): every forecast day as a 44px chip; the
+  current day is filled with the accent colour and kept centred; alert days
+  flash.
+- **Swipe** left = next, right = previous, like turning a page: days on the
+  day pages, locations (home-grid order) on the location page. The content
+  follows the finger and the next page slides in from that side. A swipe
+  can start on rows and buttons, but not on things with their own sideways
+  movement (a scrolling strip, a chart, a form control). Swipe pages set
+  `touch-action: pan-y`.
+- **History:** stepping (‹ ›, swipe, day strip) replaces the history entry,
+  so browser back leaves the page instead of walking back through days.
+  Home returns to the grid at its scroll position when you came from it.
+- New pages open at the top (`<ScrollRestoration />`); the grid restores its
+  own scroll position.
+- Don't add swipe where horizontal scrolling already lives (the home grid).
+
+## Alerts
+
+Alerts are the one thing allowed to shout. Each view marks them in the way
+that fits it:
+
+| View              | Alert days / rows                                         | Alert text                                 |
+| ----------------- | --------------------------------------------------------- | ------------------------------------------ |
+| Home grid         | Whole cell flashes red; letter in the alerts column       | Alert list under the grid                  |
+| Date page         | Red ⚡ in the first column of rows with an alert that day | One-line summaries at the top, tap to open |
+| Location page     | Table cells for covered days flash                        | One-line summaries at the top, tap to open |
+| Location-day page | Day-strip chips flash                                     | That day's alerts at the top               |
+
+- The flash is a tint over the cell's own background (an inset shadow), so
+  weekends and the current day still read through it. All flashes run in
+  step (`utils/syncAlertBlink.ts`).
+- Reduced motion: a steady light-red tint instead of a flash; the bolt stays
+  still.
+- One-line summary: event name and "until Tue 1pm". Full text opens in
+  place; an alert letter or bolt links to it (`#alert-id`).
+
+## The views
+
+**Home grid** (`/`): rows of locations by region, columns of days. On a
+phone: high temperature and names 1rem, rain chance 0.8rem, about five days
+on screen with the rest a sideways scroll away (phone sizes live in one block
+at the end of `DayCell.scss`). Each cell is one answer: condition icon, high temperature, and rain chance or snow only
+when it matters. Lows live on the day pages and in the filter. Weekends
+tinted. A one-line filter bar ("Filter by weather") opens a sheet;
+non-matching cells fade. Tap a cell for that location's day; a date header
+for that date; a location name for the location.
+
+**Date page** (`/:date`): one day, every location. Header, day strip, a
+sunrise/sunset/moon line, alerts, then a compact table: location, weather
+(icon + high over low), rain (chance over cloud), wind, hike score. Tap a row
+for that location's day.
+
+**Location page** (`/location/:slug`): header with ‹ › between locations,
+alerts first, then Forecast / Trip Reports tabs. Forecast: the chart, then a
+table with one row per day (day, condition over cloud, high over low, rain,
+hike). Tap a day for the hourly page.
+
+**Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
+a day summary card (the answer: condition, temps, best window, rain
+windows), daylight hours as cards, charts behind "More details".
+
+## Light theme
+
+Every rule holds in the light theme. Amber and light blue fail on white, so
+use their darker forms (wind amber `#92400e`, rain `#1565c0`). Check both
+themes before shipping.
+
+## Before shipping a UI change
+
+- [ ] Look at it at 390px wide, dark and light, with real-looking data
+      (long location names, an alert, rain, a weekend).
+- [ ] No horizontal page scroll; nothing truncated that a user needs.
+- [ ] Text sizes and contrast meet the hard rules.
+- [ ] Every target ≥ 44px; every icon-only control has a label.
+- [ ] Reduced motion turns animation off.
+- [ ] The view uses `dayCondition`, `hikeScore` and `alertDays`, not its own
+      logic.
+
+## Known gaps
+
+- Weekend colour differs between the grid (orange) and the day pages (cyan).

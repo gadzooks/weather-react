@@ -5,7 +5,7 @@
   grid-template-columns: 44px 44px 1fr 44px;
   align-items: center;
   gap: 4px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .day-nav-header__btn {
@@ -44,9 +44,9 @@
 
 .day-nav-header__main {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  // Long location names wrap rather than being cut off
+  overflow-wrap: anywhere;
+  line-height: 1.2;
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--color-text-primary, #e8eaf0);

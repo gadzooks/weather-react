@@ -1,6 +1,7 @@
 // LocationDetailWrapper.tsx
 // Route-aware wrapper that reads URL params and renders LocationDetail
 
+import { useMemo } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { parse } from 'fecha';
 import { useAppSelector } from '../../../app/hooks';
@@ -10,6 +11,7 @@ import { locationAlertIds } from '../../../utils/alertDays';
 import { serializeLocationData } from '../../../interfaces/LocationInterface';
 import type { ForecastDates } from '../../../interfaces/ForecastResponseInterface';
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
+import { usePageNavigation } from '../../../utils/useDayNavigation';
 import LocationDetail from './LocationDetail';
 import OutdatedDateBanner from './OutdatedDateBanner';
 
@@ -19,6 +21,24 @@ function LocationDetailWrapper() {
   const { showAqi } = useOutletContext<OutletContextType>();
 
   const appState = useAppSelector((state) => state.forecast);
+
+  // Locations in home-grid order (region by region), for previous/next
+  const regionsState = appState.forecast?.regions;
+  const { slugs, names } = useMemo(() => {
+    const bySlug = new Map<string, string>();
+    (regionsState?.allIds || []).forEach((id) =>
+      regionsState?.byId[id]?.locations?.forEach((loc) => {
+        const slug = toSlug(loc.description);
+        if (!bySlug.has(slug)) bySlug.set(slug, loc.description);
+      }),
+    );
+    return { slugs: [...bySlug.keys()], names: bySlug };
+  }, [regionsState]);
+  const nav = usePageNavigation(
+    slugs,
+    locationSlug,
+    (slug) => `/location/${slug}`,
+  );
 
   // App loads the forecast before rendering any route
   if (!appState.forecast) return null;
@@ -71,20 +91,14 @@ function LocationDetailWrapper() {
     appState.forecast.forecasts.byId[location.name] || []
   ).slice(startIndex);
 
-  // Navigation handler that updates URL instead of state
-  const setForecastDetailsForLocation = (value: string | null) => {
-    if (value === null) {
-      // Back to summary
-      navigate('/');
-    }
-    // Note: We don't need to handle setting a new location here
-    // since navigation to other locations happens via Location.tsx
-  };
-
   // Handler for navigating to hourly forecast page
   const handleDayClick = (clickedDate: string) => {
     navigate(`/location/${toSlug(location.description)}/${clickedDate}`);
   };
+
+  const regionName = regionEntry
+    ? regions.byId[regionEntry[0]]?.description
+    : undefined;
 
   return (
     <>
@@ -92,13 +106,21 @@ function LocationDetailWrapper() {
       <LocationDetail
         forecast={upcomingForecast}
         forecastDetailsForLocation={forecastDetailsForLocation}
-        setForecastDetailsForLocation={setForecastDetailsForLocation}
         forecastDates={forecastDates}
         alertsById={appState.forecast.alertsById}
         allAlertIds={appState.forecast.allAlertIds}
         onDayClick={handleDayClick}
         locationSlug={locationSlug}
         showAqi={showAqi}
+        regionName={regionName}
+        nav={{
+          prevLabel: nav.prev && `Previous location: ${names.get(nav.prev)}`,
+          nextLabel: nav.next && `Next location: ${names.get(nav.next)}`,
+          onPrev: () => nav.goTo(nav.prev),
+          onNext: () => nav.goTo(nav.next),
+          onHome: nav.goHome,
+          dir: nav.dir,
+        }}
       />
     </>
   );

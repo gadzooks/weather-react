@@ -20,11 +20,14 @@ import DayStrip from '../common/DayStrip';
 import WeatherIcon from '../main_page/WeatherIcon';
 import { WindIndicator, AQIBadge } from './DetailedWeatherComponents';
 import { alertsForDate } from '../../../utils/alertDays';
-import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { toSlug } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
 import { hikeScore, hikeScoreTooltip } from '../../../utils/hikeScore';
-import { useDayNavigation, useDaySwipe } from '../../../utils/useDayNavigation';
+import {
+  dayLabel,
+  useDayNavigation,
+  useDaySwipe,
+} from '../../../utils/useDayNavigation';
 import classify from '../../../utils/dayCondition';
 import '../common/DayTable.scss';
 import './DateDetail.scss';
@@ -107,8 +110,11 @@ function DateDetail() {
   const todaysAlertIds = alertsForDate(allAlertIds, alertsById, date).map(
     (a) => a.id,
   );
+  // The bolt column only shows when some location has an alert this day
   const hasAlertColumn = regions.some((r) =>
-    r.locations?.some((l) => l.alertIds?.length),
+    r.locations?.some(
+      (l) => alertsForDate(l.alertIds || [], alertsById, date).length > 0,
+    ),
   );
 
   const parsed = parse(date, 'YYYY-MM-DD');
@@ -124,8 +130,8 @@ function DateDetail() {
       <DayNavHeader
         title={parsed ? format(parsed, 'dddd') : date}
         subtitle={parsed ? format(parsed, 'MMMM D') : undefined}
-        prevDate={prevDate}
-        nextDate={nextDate}
+        prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
+        nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
         onPrev={() => goToDay(prevDate)}
         onNext={() => goToDay(nextDate)}
         onHome={goHome}
@@ -245,11 +251,8 @@ function DateRow({
 }: DateRowProps) {
   const navigate = useNavigate();
   const slug = toSlug(location.description);
-  const alertIds = location.alertIds || [];
-  const cellClass =
-    alertsForDate(alertIds, alertsById, date).length > 0
-      ? 'alert-for-this-day'
-      : '';
+  // Alerts in effect here today get a red bolt that opens them
+  const dayAlerts = alertsForDate(location.alertIds || [], alertsById, date);
   const score = hikeScore(day);
   const rain = Math.round(day.precipprob);
 
@@ -260,20 +263,22 @@ function DateRow({
       onClick={() => navigate(`/location/${slug}/${date}`)}
     >
       {hasAlertColumn && (
-        <td className={`alerts-col ${cellClass}`}>
-          {alertIds.map((id) => (
+        <td className='alerts-col'>
+          {dayAlerts.length > 0 && (
             <a
-              key={id}
-              href={`#${id}`}
-              className='alert-icon'
+              href={`#${dayAlerts[0].id}`}
+              className='alert-bolt'
+              aria-label={`Weather alert: ${dayAlerts
+                .map((a) => a.event)
+                .join(', ')}`}
               onClick={(e) => e.stopPropagation()}
             >
-              {getAlertIconFromAllAlerts(alertIds, id)}
+              <i className='wi wi-lightning' aria-hidden='true' />
             </a>
-          ))}
+          )}
         </td>
       )}
-      <th scope='row' className={`location-cell ${cellClass}`}>
+      <th scope='row' className='location-cell'>
         <Link to={`/location/${slug}`} onClick={(e) => e.stopPropagation()}>
           {/* Let "Methow/Sawtooth" wrap after the slash */}
           {location.description.split('/').map((part, i) => (
@@ -288,7 +293,7 @@ function DateRow({
           ))}
         </Link>
       </th>
-      <td className={cellClass} title={classify(day).label}>
+      <td title={classify(day).label}>
         <span className='weather-wrap'>
           <WeatherIcon {...day} showAqi={false} />
           <span className='stack stack--left'>
@@ -297,7 +302,7 @@ function DateRow({
           </span>
         </span>
       </td>
-      <td className={`num ${cellClass}`}>
+      <td className='num'>
         <span className='stack'>
           <span
             className={`primary${rain >= RAIN_HIGHLIGHT ? ' rain-likely' : ''}`}
@@ -310,7 +315,7 @@ function DateRow({
         </span>
       </td>
       <td
-        className={`num ${cellClass}`}
+        className='num'
         title={
           day.windgust ? `Gusts to ${Math.round(day.windgust)} mph` : undefined
         }
@@ -324,17 +329,15 @@ function DateRow({
         </span>
       </td>
       {showAqi && (
-        <td className={`num ${cellClass}`}>
+        <td className='num'>
           <AQIBadge aqi={day.aqius} />
         </td>
       )}
-      <td className={`num col-wide ${cellClass}`}>
-        {Math.round(Number(day.uvindex) || 0)}
-      </td>
-      <td className={`num col-wide ${cellClass}`}>
+      <td className='num col-wide'>{Math.round(Number(day.uvindex) || 0)}</td>
+      <td className='num col-wide'>
         {Math.round(Number(day.visibility) || 0)} mi
       </td>
-      <td className={`num ${cellClass}`} title={hikeScoreTooltip(score)}>
+      <td className='num' title={hikeScoreTooltip(score)}>
         <span className={`score-dot score-${score.rating}`}>{score.score}</span>
       </td>
     </tr>

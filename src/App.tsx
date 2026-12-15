@@ -19,6 +19,7 @@ import { SettingsDrawer } from './components/weather/settings/SettingsDrawer';
 import { OfflineStatusBanner } from './components/weather/forecast_summary/OfflineStatusBanner';
 import { RefreshSpinner } from './components/weather/forecast_summary/RefreshSpinner';
 import { UpdateToast } from './components/weather/forecast_summary/UpdateToast';
+import { syncAlertBlink } from './utils/syncAlertBlink';
 import './components/weather/forecast_summary/SummaryTableLoader.scss';
 
 // Forecast older than this gets the "may be outdated" banner
@@ -44,6 +45,9 @@ export function App() {
 
   // One loader for every route, so deep links have data too
   const { refresh } = useForecastLoader();
+
+  // Alert days flash in step on every page
+  useEffect(() => syncAlertBlink(), []);
 
   const [isStaleDismissed, setIsStaleDismissed] = useState(false);
   const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);

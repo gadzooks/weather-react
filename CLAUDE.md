@@ -4,6 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Documentation Index
 
+- **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
@@ -156,31 +157,13 @@ App (loads forecast, banners, settings)
 
 **Global styles:** `src/index.css` (dark mode base, scrollbar, iOS-specific fixes)
 
-### Readability and accessibility (required for every UI change)
+### UX design (required for every UI change)
 
-The app is read on a phone, outdoors, at arm's length, often in a hurry.
-Ease of reading wins over fitting more in.
+Mobile first, easy to read, dense but not overwhelming. The rules, colours,
+navigation, alert treatment per view and a pre-ship checklist are in
+docs/UX-DESIGN.md, imported here:
 
-- **Text size:** body text and table values ≥ 1rem (16px). Secondary text
-  ≥ 0.85rem. Nothing a user needs to read below 0.8rem. Use rem so the
-  font-size setting scales it.
-- **Contrast:** WCAG AA. 4.5:1 for text, 3:1 for icons and large text. Muted
-  text no darker than `#b4b9c9` on the dark surfaces. Check the light theme too.
-- **Use the full width:** tables, charts and lists fill the screen on phones
-  (edge to edge is fine). No fixed pixel widths wider than 360px, and no
-  horizontal page scroll. If columns don't fit, combine values (a main value
-  with a quieter one under it) or drop the least useful column. Don't shrink
-  the text.
-- **Tap targets:** ≥ 44×44px. A whole row or summary line can be the target.
-- **Progressive disclosure:** show the answer first and put the detail one tap
-  away (alerts open from a one-line summary, charts behind "More details").
-  Use buttons with `aria-expanded`, not hover.
-- **Semantics:** real `<button>`s and links, `<th scope>` in tables, words in
-  column headers rather than icon-only headers, `aria-label` where an icon
-  stands alone. Respect `prefers-reduced-motion` for any animation
-  (the alert blink included).
-- **Numbers:** `font-variant-numeric: tabular-nums` and right-aligned in
-  columns, with units (°, %, ").
+@docs/UX-DESIGN.md
 
 ## Testing
 
@@ -231,14 +214,21 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
 - **`src/utils/alertDays.ts`** – which days an alert covers (onset day, or
   today, through its end day) and `locationAlertIds`: the API puts a
   location's `alertIds` on the location entries inside `regions`, not on
-  `locations.byId`. Covered days get the global `.alert-for-this-day` blink
-  (`src/styles/alerts.scss`) in every view.
+  `locations.byId`. Covered days get the global `.alert-for-this-day` red
+  flash (`src/styles/alerts.scss`) on grid cells, location-table cells and
+  day-strip chips; the date page marks alert rows with a red bolt
+  (`.alert-bolt`) instead. `utils/syncAlertBlink.ts` keeps every flash in step.
 
-### Day page navigation
+### Day and location page navigation
 
-`/location/:slug/:date`: changing day (arrows, swipe, day strip) uses
-`navigate(..., { replace: true })`, so browser back leaves the day page
-instead of stepping through days. Links from the home grid pass
+`/:date` and `/location/:slug/:date` step through days, `/location/:slug`
+through locations in home-grid order (`usePageNavigation` and `usePageSwipe`
+in `src/utils/useDayNavigation.ts`, header in `common/DayNavHeader`). Swipe
+left = next, right = previous; a swipe may start on rows and buttons, but not
+on a strip that scrolls sideways, a chart or a form control
+(`useSwipeNavigation`). Swipe pages set `touch-action: pan-y`. A step
+(arrows, swipe, day strip) uses `navigate(..., { replace: true })`, so browser
+back leaves the page instead of stepping through days. Links from the home grid pass
 `state: { from: 'home' }`; the day page's Home button then calls
 `navigate(-1)`, so the grid comes back at its scroll position (saved in
 sessionStorage by `SummaryTable`). `<ScrollRestoration />` in `App` opens new

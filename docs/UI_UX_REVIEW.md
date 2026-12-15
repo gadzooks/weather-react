@@ -1,4 +1,7 @@
 # UI/UX Review - Weather Forecast App
+
+> Historical review from January 2026. Current design rules: [UX-DESIGN.md](UX-DESIGN.md).
+
 **Date:** 2026-01-13
 **Overall Grade:** B+ (Good foundation, needs refinement)
 

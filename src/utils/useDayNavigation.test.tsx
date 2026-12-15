@@ -1,11 +1,16 @@
-import { act, render } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
 import {
   createMemoryRouter,
   RouterProvider,
   useParams,
 } from 'react-router-dom';
-import { FROM_HOME, useDayNavigation } from './useDayNavigation';
+import {
+  FROM_HOME,
+  useDayNavigation,
+  usePageNavigation,
+  usePageSwipe,
+} from './useDayNavigation';
 
 const DATES = ['2026-12-15', '2026-12-16', '2026-12-17'];
 let nav: ReturnType<typeof useDayNavigation>;
@@ -55,4 +60,66 @@ it('goes to the home page when not opened from it', async () => {
   await act(async () => nav.goHome());
   expect(router.state.location.pathname).toBe('/');
   expect(router.state.historyAction).toBe('PUSH');
+});
+
+it('steps through any ordered list, e.g. locations, by position', async () => {
+  const SLUGS = ['seattle', 'leavenworth', 'mazama'];
+  let loc: ReturnType<typeof usePageNavigation>;
+  function LocationPage() {
+    const { slug } = useParams();
+    loc = usePageNavigation(SLUGS, slug, (s) => `/location/${s}`);
+    return <p>{slug}</p>;
+  }
+  const router = createMemoryRouter(
+    [{ path: '/location/:slug', element: <LocationPage /> }],
+    { initialEntries: ['/location/leavenworth'] },
+  );
+  render(<RouterProvider router={router} />);
+  expect(loc!.prev).toBe('seattle');
+  expect(loc!.next).toBe('mazama');
+
+  // 'mazama' < 'leavenworth' alphabetically, but it comes next in the list
+  await act(async () => loc.goTo(loc.next));
+  expect(router.state.location.pathname).toBe('/location/mazama');
+  expect(loc!.dir).toBe('next');
+  expect(router.state.historyAction).toBe('REPLACE');
+});
+
+function SwipeArea({ onNext }: { onNext: () => void }) {
+  const { swipe } = usePageSwipe({
+    hasPrev: false,
+    hasNext: true,
+    onPrev: () => {},
+    onNext,
+  });
+  return (
+    <div
+      onTouchStart={swipe.onTouchStart}
+      onTouchMove={swipe.onTouchMove}
+      onTouchEnd={swipe.onTouchEnd}
+    >
+      <button type='button'>row</button>
+      <input aria-label='slider' />
+    </div>
+  );
+}
+
+function swipeLeft(el: Element) {
+  fireEvent.touchStart(el, { touches: [{ clientX: 300, clientY: 100 }] });
+  fireEvent.touchMove(el, { touches: [{ clientX: 150, clientY: 105 }] });
+  fireEvent.touchEnd(el, { touches: [] });
+}
+
+it('swipes even when the finger starts on a row or button', () => {
+  const onNext = vi.fn();
+  const { getByRole } = render(<SwipeArea onNext={onNext} />);
+  swipeLeft(getByRole('button'));
+  expect(onNext).toHaveBeenCalledTimes(1);
+});
+
+it('leaves form controls their own gestures', () => {
+  const onNext = vi.fn();
+  const { getByLabelText } = render(<SwipeArea onNext={onNext} />);
+  swipeLeft(getByLabelText('slider'));
+  expect(onNext).not.toHaveBeenCalled();
 });
