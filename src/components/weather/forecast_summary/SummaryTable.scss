@@ -534,7 +534,7 @@ table.table {
 }
 
 // ============================================
-// Weather Icons - Enhanced with Glow Effects - DENSE
+// Weather Icons - crisp, no glow - DENSE
 // ============================================
 
 .weather-icon {
@@ -542,9 +542,7 @@ table.table {
   line-height: 1;
   transition: all var(--transition-normal);
   display: inline-block;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
 
-  // Glow effects for different weather
   &:hover {
     transform: scale(1.05); // Reduced from 1.1
   }
@@ -737,12 +735,6 @@ thead td.weekend-header {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.alert-for-this-day {
-  border-bottom: 2px solid var(--color-alert-warning);
-  padding-bottom: var(--spacing-sm);
-  animation: alertPulse 2s ease-in-out infinite;
-}
-
 .wta-link {
   padding-right: var(--spacing-sm);
   color: var(--color-accent-primary);
@@ -764,16 +756,6 @@ thead td.weekend-header {
   }
   50% {
     opacity: 1;
-  }
-}
-
-@keyframes alertPulse {
-  0%,
-  100% {
-    border-color: var(--color-alert-warning);
-  }
-  50% {
-    border-color: rgba(255, 66, 39, 0.4);
   }
 }
 
@@ -1562,7 +1544,6 @@ a.freepik {
 .weather-icon-large {
   font-size: 32px;
   line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .icon-cell {

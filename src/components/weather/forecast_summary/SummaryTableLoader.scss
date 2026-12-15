@@ -29,12 +29,14 @@
   margin: 0;
   max-height: 100vh;
   height: 100vh;
+  // The grid fills the screen below the filter bar, like an app screen
+  max-height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
   background: var(--color-bg-primary);
 
   // iOS-native scrolling behavior
   overscroll-behavior: contain; // Prevent scroll chaining to parent
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity; // Subtle snap to columns
 
   // Desktop: rounded corners and subtle border
   @media (min-width: 1024px) {
@@ -103,7 +105,9 @@
     font-size: 0.75rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.1s ease;
+    transition:
+      background-color 0.15s ease,
+      transform 0.1s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 

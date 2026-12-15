@@ -5,7 +5,7 @@ import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
 import { getAlertIconFromAlerts } from '../../../model/alert';
-import { dateDifferenceInDays } from '../../../utils/date';
+import { alertDayFlags } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import DayCell from './DayCell';
 
@@ -20,29 +20,6 @@ interface LocationProps {
   matches?: boolean[];
 }
 
-function maxAlertDays(
-  alertProps: AlertProps,
-  locationAlerts: string[] | undefined,
-): number {
-  const { alertsById } = alertProps;
-  if (
-    !alertProps.foundAlerts ||
-    alertsById === null ||
-    locationAlerts === undefined ||
-    locationAlerts.length === 0
-  )
-    return -1;
-  return Math.max(
-    ...locationAlerts.map((alertId) => {
-      const alert = alertsById[alertId];
-      if (alert !== undefined) {
-        return dateDifferenceInDays(alert.endsEpoch) || -1;
-      }
-      return -1;
-    }),
-  );
-}
-
 function Location({
   location,
   isWeekend,
@@ -53,25 +30,31 @@ function Location({
 }: LocationProps) {
   const navigate = useNavigate();
   const { alertIds } = location;
-  const maxDaysWithAlerts = maxAlertDays(alertProps, alertIds);
+  const alertDays = alertDayFlags(
+    alertIds,
+    alertProps.alertsById,
+    forecasts.map((d) => d.datetime),
+  );
   const slug = toSlug(location.description);
+  // The day page's Home button returns here with history back
+  const fromHome = { state: { from: 'home' } };
 
   return (
     <tr className='weather-cell'>
+      {alertProps.foundAlerts && (
+        <td className='alerts-cell'>
+          {alertIds?.map((alert) => (
+            <a href={`#${alert}`} className='alert-icon' key={alert}>
+              {getAlertIconFromAlerts(alertProps, alert)}
+            </a>
+          ))}
+        </td>
+      )}
       <td className='location-name'>
-        {alertProps.foundAlerts && alertIds && alertIds.length > 0 && (
-          <span className='alert-badges'>
-            {alertIds.map((alert) => (
-              <a href={`#${alert}`} className='alert-icon' key={alert}>
-                {getAlertIconFromAlerts(alertProps, alert)}
-              </a>
-            ))}
-          </span>
-        )}
         <button
           type='button'
           className='forecast-button'
-          onClick={() => navigate(`/location/${slug}`)}
+          onClick={() => navigate(`/location/${slug}`, fromHome)}
         >
           {location.description}
         </button>
@@ -82,9 +65,9 @@ function Location({
           day={d}
           showAqi={showAqi}
           isWeekend={!!isWeekend[index]}
-          hasAlert={index <= maxDaysWithAlerts}
+          hasAlert={alertDays[index]}
           match={matches ? !!matches[index] : undefined}
-          onClick={() => navigate(`/location/${slug}/${d.datetime}`)}
+          onClick={() => navigate(`/location/${slug}/${d.datetime}`, fromHome)}
         />
       ))}
     </tr>

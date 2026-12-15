@@ -1,9 +1,9 @@
 // SummaryTable.tsx
 
 import './SummaryTable.scss';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { format, parse } from 'fecha';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useNavigationType } from 'react-router-dom';
 import type { ForecastResponse } from '../../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import Region from './Region';
@@ -20,6 +20,39 @@ import {
 } from '../../../utils/weatherFilter';
 import FilterBar from './FilterBar';
 import FilterSheet from './FilterSheet';
+
+// The grid scrolls inside its own box, so the router's window scroll
+// restoration doesn't cover it: remember it here for history back.
+const GRID_SCROLL_KEY = 'homeGridScroll';
+
+function useGridScrollRestoration() {
+  const ref = useRef<HTMLDivElement>(null);
+  const navigationType = useNavigationType();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (navigationType === 'POP') {
+      try {
+        const saved = JSON.parse(
+          sessionStorage.getItem(GRID_SCROLL_KEY) || 'null',
+        );
+        if (saved) el.scrollTo(saved.left, saved.top);
+      } catch {
+        // ignore a bad saved value
+      }
+    }
+    const save = () =>
+      sessionStorage.setItem(
+        GRID_SCROLL_KEY,
+        JSON.stringify({ left: el.scrollLeft, top: el.scrollTop }),
+      );
+    el.addEventListener('scroll', save, { passive: true });
+    return () => el.removeEventListener('scroll', save);
+  }, [navigationType]);
+
+  return ref;
+}
 
 export interface SummaryTableProps {
   forecastResponse: ForecastResponse | null;
@@ -38,6 +71,7 @@ function SummaryTable({
 }: SummaryTableProps) {
   const navigate = useNavigate();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const gridRef = useGridScrollRestoration();
 
   const allParsedDates = useMemo(
     () => (forecastResponse?.dates || []).map((d) => parse(d, 'YYYY-MM-DD')),
@@ -121,10 +155,21 @@ function SummaryTable({
           </button>
         </div>
       ) : (
-        <div className='table-wrapper'>
-          <table className='table styled-table summary-grid'>
+        <div
+          ref={gridRef}
+          className={`table-wrapper summary-grid-wrapper${foundAlerts ? ' has-alerts' : ''}`}
+        >
+          <table
+            className='table styled-table summary-grid'
+            data-has-alerts={foundAlerts || undefined}
+          >
             <thead className='table-heading'>
               <tr>
+                {foundAlerts && (
+                  <td className='alerts-header'>
+                    <i className='wi wi-lightning' title='Weather alerts' />
+                  </td>
+                )}
                 <td className='location-header'>Location</td>
                 {parsedDates.map((date, index) => {
                   if (date === null) return null;
@@ -132,6 +177,7 @@ function SummaryTable({
                   const dimmed = filterActive && !matches.byDay[index];
                   const dateKey = format(date, 'YYYY-MM-DD');
                   const classes = [
+                    'date-head',
                     isWeekendDate ? 'weekend-header' : '',
                     dimmed ? 'no-match-day' : '',
                   ]

@@ -17,7 +17,7 @@ exports[`renders a snapshot 1`] = `
     </button>
   </div>
   <div
-    class="table-wrapper"
+    class="table-wrapper summary-grid-wrapper"
   >
     <table
       class="table styled-table summary-grid"
@@ -33,7 +33,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class="weekend-header"
+            class="date-head weekend-header"
           >
             <div
               class="day-of-week"
@@ -49,7 +49,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class="weekend-header"
+            class="date-head weekend-header"
           >
             <div
               class="day-of-week"
@@ -65,7 +65,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -81,7 +81,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -97,7 +97,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -113,7 +113,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -129,7 +129,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -145,7 +145,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class="weekend-header"
+            class="date-head weekend-header"
           >
             <div
               class="day-of-week"
@@ -161,7 +161,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class="weekend-header"
+            class="date-head weekend-header"
           >
             <div
               class="day-of-week"
@@ -177,7 +177,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -193,7 +193,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -209,7 +209,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -225,7 +225,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -241,7 +241,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class=""
+            class="date-head"
           >
             <div
               class="day-of-week"
@@ -257,7 +257,7 @@ exports[`renders a snapshot 1`] = `
           </td>
           <td
             align="center"
-            class="weekend-header"
+            class="date-head weekend-header"
           >
             <div
               class="day-of-week"
@@ -351,18 +351,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 75° / low 47°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  75°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  47°
-                </span>
+                75°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -386,18 +378,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 73° / low 52°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  73°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  52°
-                </span>
+                73°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -421,18 +405,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 70° / low 52°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  70°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  52°
-                </span>
+                70°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -456,18 +432,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 66° / low 51°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  66°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  51°
-                </span>
+                66°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -491,18 +459,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 65° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  65°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                65°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -526,18 +486,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 61° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  61°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                61°
               </span>
               <span
                 class="day-cell__precip"
@@ -561,18 +513,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 59° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  59°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                59°
               </span>
               <span
                 class="day-cell__precip"
@@ -596,18 +540,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 66° / low 50°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  66°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  50°
-                </span>
+                66°
               </span>
               <span
                 class="day-cell__precip"
@@ -631,18 +567,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 56° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  56°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                56°
               </span>
               <span
                 class="day-cell__precip"
@@ -666,18 +594,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 56° / low 46°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  56°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  46°
-                </span>
+                56°
               </span>
               <span
                 class="day-cell__precip"
@@ -701,18 +621,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 58° / low 43°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  58°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  43°
-                </span>
+                58°
               </span>
               <span
                 class="day-cell__precip"
@@ -736,18 +648,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 51° / low 47°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  51°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  47°
-                </span>
+                51°
               </span>
               <span
                 class="day-cell__precip"
@@ -771,23 +675,15 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 62° / low 50°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  62°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  50°
-                </span>
+                62°
               </span>
               <span
-                class="day-cell__precip"
+                class="day-cell__precip day-cell__precip--none"
               >
-                29%
+                 
               </span>
             </div>
           </td>
@@ -806,23 +702,15 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 60° / low 51°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  60°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  51°
-                </span>
+                60°
               </span>
               <span
-                class="day-cell__precip"
+                class="day-cell__precip day-cell__precip--none"
               >
-                24%
+                 
               </span>
             </div>
           </td>
@@ -841,23 +729,15 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 56° / low 46°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  56°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  46°
-                </span>
+                56°
               </span>
               <span
-                class="day-cell__precip"
+                class="day-cell__precip day-cell__precip--none"
               >
-                29%
+                 
               </span>
             </div>
           </td>
@@ -890,18 +770,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 77° / low 46°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  77°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  46°
-                </span>
+                77°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -925,18 +797,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 76° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  76°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                76°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -960,18 +824,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 70° / low 48°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  70°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  48°
-                </span>
+                70°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -995,18 +851,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 66° / low 46°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  66°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  46°
-                </span>
+                66°
               </span>
               <span
                 class="day-cell__precip"
@@ -1030,18 +878,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 65° / low 45°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  65°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  45°
-                </span>
+                65°
               </span>
               <span
                 class="day-cell__precip day-cell__precip--none"
@@ -1065,18 +905,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 61° / low 44°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  61°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  44°
-                </span>
+                61°
               </span>
               <span
                 class="day-cell__precip"
@@ -1100,18 +932,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 60° / low 46°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  60°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  46°
-                </span>
+                60°
               </span>
               <span
                 class="day-cell__precip"
@@ -1135,18 +959,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 65° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  65°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                65°
               </span>
               <span
                 class="day-cell__precip"
@@ -1170,18 +986,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 58° / low 48°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  58°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  48°
-                </span>
+                58°
               </span>
               <span
                 class="day-cell__precip"
@@ -1205,18 +1013,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 56° / low 45°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  56°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  45°
-                </span>
+                56°
               </span>
               <span
                 class="day-cell__precip"
@@ -1240,18 +1040,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 60° / low 41°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  60°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  41°
-                </span>
+                60°
               </span>
               <span
                 class="day-cell__precip"
@@ -1275,18 +1067,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 52° / low 47°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  52°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  47°
-                </span>
+                52°
               </span>
               <span
                 class="day-cell__precip"
@@ -1310,18 +1094,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 64° / low 49°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  64°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  49°
-                </span>
+                64°
               </span>
               <span
                 class="day-cell__precip"
@@ -1345,18 +1121,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 58° / low 50°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  58°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  50°
-                </span>
+                58°
               </span>
               <span
                 class="day-cell__precip"
@@ -1380,18 +1148,10 @@ exports[`renders a snapshot 1`] = `
                 />
               </div>
               <span
-                class="day-cell__temps"
+                class="day-cell__high"
+                title="High 55° / low 44°"
               >
-                <span
-                  class="day-cell__high"
-                >
-                  55°
-                </span>
-                <span
-                  class="day-cell__low"
-                >
-                  44°
-                </span>
+                55°
               </span>
               <span
                 class="day-cell__precip"

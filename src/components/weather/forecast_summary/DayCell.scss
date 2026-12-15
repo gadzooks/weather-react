@@ -1,12 +1,20 @@
 // DayCell.scss
+// Home grid cells and column geometry. Alert-day blinking is global
+// (src/styles/alerts.scss).
 
 .styled-table td.day-cell {
-  min-width: 52px;
-  padding: 6px 2px;
+  min-width: 48px;
+  padding: 5px 2px;
   vertical-align: middle;
+  cursor: pointer;
   transition:
     opacity var(--transition-fast, 150ms),
-    filter var(--transition-fast, 150ms);
+    filter var(--transition-fast, 150ms),
+    background-color var(--transition-fast, 150ms);
+
+  &:active {
+    background-color: rgba(107, 155, 209, 0.18);
+  }
 
   &.no-match {
     opacity: 0.22;
@@ -22,8 +30,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  line-height: 1.1;
+  gap: 3px;
+  line-height: 1;
 }
 
 .weather-icon-wrap {
@@ -33,60 +41,39 @@
   border-radius: 50%;
 
   &.with-aqi {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
   }
 }
 
-.day-cell .weather-icon {
-  font-size: 22px;
-}
-
-.day-cell__temps {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-  font-variant-numeric: tabular-nums;
+// Crisp glyphs: whole-pixel size, no glow
+.day-cell .wi {
+  font-size: 18px;
+  line-height: 1;
+  filter: none;
 }
 
 .day-cell__high {
-  font-size: 1.05em;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-primary);
-}
-
-.day-cell__low {
-  font-size: 0.85em;
-  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .day-cell__precip {
-  font-size: 0.85em;
+  font-size: 11px;
   font-weight: 500;
   color: #6fb1ff;
   font-variant-numeric: tabular-nums;
-  min-height: 1.1em;
+  min-height: 11px;
 
   &--snow {
     color: #d6ecff;
 
     .wi {
       margin-left: 1px;
-      font-size: 0.9em;
+      font-size: 10px;
     }
-  }
-}
-
-// Location name cell: alert badges sit before the name
-.location-name .alert-badges {
-  display: inline-flex;
-  gap: 1px;
-  margin-right: 4px;
-  vertical-align: middle;
-
-  .alert-icon {
-    margin-right: 0;
-    font-size: 0.85em;
   }
 }
 
@@ -109,29 +96,57 @@
   }
 }
 
+// ============================================
+// Phone layout: alerts | location | days
+// Day columns snap against the sticky columns when scrolled sideways.
+// ============================================
+
 @media (max-width: 768px) {
-  .styled-table td.day-cell {
-    min-width: 50px;
-    padding: 6px 1px;
+  .summary-grid-wrapper {
+    --alerts-col: 0px;
+    --location-col: 88px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: calc(var(--alerts-col) + var(--location-col));
+
+    &.has-alerts {
+      --alerts-col: 22px;
+    }
   }
 
-  .day-cell .weather-icon {
-    font-size: 22px;
-  }
-
-  .day-cell__inner {
-    font-size: 13px;
-  }
-}
-
-// Summary grid location column on phones: narrow, readable, wraps to 2 lines
-@media (max-width: 768px) {
   .styled-table.summary-grid {
+    thead td.date-head {
+      scroll-snap-align: start;
+    }
+
+    td.day-cell {
+      min-width: 46px;
+      padding: 5px 1px;
+    }
+
+    // Alerts column
+    thead tr td.alerts-header,
+    td.alerts-cell,
+    tr.region-details td.region-alerts-cell {
+      width: 22px;
+      min-width: 22px;
+      max-width: 22px;
+      padding: 2px 0;
+      text-align: center;
+    }
+
+    td.alerts-cell .alert-icon {
+      display: block;
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    // Location column
     td.location-name,
     thead tr td.location-header {
-      min-width: 92px;
-      width: 92px;
-      max-width: 92px;
+      min-width: 88px;
+      width: 88px;
+      max-width: 88px;
       white-space: normal;
     }
 
@@ -145,6 +160,13 @@
     .forecast-button {
       text-align: left;
       overflow-wrap: anywhere;
+    }
+
+    // Sticky offsets when the alerts column is present
+    thead tr td.alerts-header ~ td.location-header,
+    &[data-has-alerts] td.location-name,
+    tr.region-details td.region-alerts-cell ~ td.region-name-cell {
+      left: 22px;
     }
   }
 }

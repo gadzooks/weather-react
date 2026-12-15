@@ -1,6 +1,7 @@
 // conditions.scss
 // Colors for weather condition icons produced by utils/dayCondition.ts.
 // Each condition gets a distinct color so they stay distinguishable at small sizes.
+// No glow: drop-shadows blur the glyph edges at small sizes.
 
 .wi.cond {
   line-height: 1;
@@ -9,48 +10,39 @@
 .wi.cond-snow,
 .wi.cond-snow-showers {
   color: #e3f2ff; // icy white
-  filter: drop-shadow(0 0 6px rgba(186, 225, 255, 0.55));
 }
 
 .wi.cond-mixed {
   color: #a9c9f5;
-  filter: drop-shadow(0 0 6px rgba(169, 201, 245, 0.45));
 }
 
 .wi.cond-rain {
   color: #4f9cf9; // solid blue
-  filter: drop-shadow(0 0 6px rgba(79, 156, 249, 0.5));
 }
 
 .wi.cond-showers {
   color: #8cc2ff; // lighter blue
-  filter: drop-shadow(0 0 5px rgba(140, 194, 255, 0.4));
 }
 
 .wi.cond-fog,
 .wi.cond-cloudy {
   color: #9aa4b8; // grey
-  filter: none;
 }
 
 .wi.cond-wind {
   color: #b8c2d6;
-  filter: none;
 }
 
 .wi.cond-partly-sunny {
   color: #f0d589;
-  filter: drop-shadow(0 0 5px rgba(240, 213, 137, 0.4));
 }
 
 .wi.cond-sunny {
   color: #ffd966;
-  filter: drop-shadow(0 0 7px rgba(255, 217, 102, 0.5));
 }
 
 .wi.cond-hot {
   color: #ff9a4d;
-  filter: drop-shadow(0 0 7px rgba(255, 154, 77, 0.5));
 }
 
 [data-theme='light'] {

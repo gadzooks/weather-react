@@ -5,6 +5,7 @@ import {
   useParams,
   useNavigate,
   useOutletContext,
+  useLocation,
   Link,
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
@@ -20,6 +21,13 @@ import {
 } from '../../../interfaces/HourlyForecastInterface';
 import classify from '../../../utils/dayCondition';
 import DaySummaryCard from './DaySummaryCard';
+import DayAlerts from './DayAlerts';
+import DayStrip from './DayStrip';
+import {
+  alertDayFlags,
+  alertsForDate,
+  locationAlertIds,
+} from '../../../utils/alertDays';
 import HourlyMetricCharts from './HourlyMetricCharts';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
@@ -27,6 +35,14 @@ import { fromSlugById } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
 import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
 import { extractHourlyFromRedux } from '../../../utils/extractHourlyFromRedux';
+
+/** Navigation state carried by links into and between day pages */
+interface DayPageState {
+  /** 'home' when opened from the home grid: Home then goes back in history */
+  from?: string;
+  /** Which way the last day change went, for the slide-in */
+  dir?: 'next' | 'prev';
+}
 
 // Hour cards only show a metric when it is worth reading
 const HOUR_PRECIP_SHOWN = 20;
@@ -201,6 +217,8 @@ function HourlyForecastPage() {
     date: string;
   }>();
   const navigate = useNavigate();
+  const routerLocation = useLocation();
+  const navState = (routerLocation.state || {}) as DayPageState;
   const { refreshForecast } = useOutletContext<OutletContextType>();
   const appState = useAppSelector((state) => state.forecast);
 
@@ -208,6 +226,7 @@ function HourlyForecastPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showFullForecast, setShowFullForecast] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
@@ -237,31 +256,57 @@ function HourlyForecastPage() {
       firstUpcomingIndex(dates.map((d) => parse(d, 'YYYY-MM-DD'))),
     );
   }, [appState.forecast?.dates]);
-  const currentDateIndex = getCurrentDateIndex(forecastDates, date || '');
   const prevDate = getAdjacentDate(forecastDates, date || '', 'prev');
   const nextDate = getAdjacentDate(forecastDates, date || '', 'next');
-  const isFirstDay = currentDateIndex === 0;
+
+  const alertsById = appState.forecast?.alertsById;
+  const alertIds = useMemo(
+    () => locationAlertIds(appState.forecast?.regions, location?.name),
+    [appState.forecast?.regions, location?.name],
+  );
+  const dayAlerts = date ? alertsForDate(alertIds, alertsById, date) : [];
+  const alertDays = useMemo(
+    () => alertDayFlags(alertIds, alertsById, forecastDates),
+    [alertIds, alertsById, forecastDates],
+  );
+
+  // Changing day replaces the history entry, so browser back leaves the day
+  // page (to wherever you came from) instead of stepping back through days
+  const goToDay = (target: string | null) => {
+    if (!target || !locationSlug || !date) return;
+    const dir: DayPageState['dir'] = target > date ? 'next' : 'prev';
+    navigate(`/location/${locationSlug}/${target}`, {
+      replace: true,
+      state: { ...navState, dir },
+    });
+  };
+
+  // Opened from the home grid: go back, so the grid keeps its scroll position
+  const goHome = () => {
+    if (navState.from === 'home') navigate(-1);
+    else navigate('/');
+  };
 
   const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: () => {
-      // Swipe left = next day (forward in time, like turning a page)
-      if (nextDate && locationSlug) {
-        navigate(`/location/${locationSlug}/${nextDate}`);
-      }
-      // If last day (no nextDate), do nothing
-    },
-    onSwipeRight: () => {
-      // Swipe right = previous day (back in time)
-      if (isFirstDay && locationSlug) {
-        // On first day, go back to location detail
-        navigate(`/location/${locationSlug}`);
-      } else if (prevDate && locationSlug) {
-        navigate(`/location/${locationSlug}/${prevDate}`);
-      }
-    },
+    // Swipe left = next day (forward in time, like turning a page)
+    onSwipeLeft: () => goToDay(nextDate),
+    // Swipe right = previous day
+    onSwipeRight: () => goToDay(prevDate),
     disabled: refreshing || loading,
     minSwipeDistance: 75,
   });
+
+  // While swiping the day follows the finger; with no day that way it resists
+  const { offsetX } = swipeHandlers;
+  const hasTarget = offsetX < 0 ? !!nextDate : !!prevDate;
+  const dragX = hasTarget ? offsetX * 0.6 : offsetX * 0.15;
+  const dragStyle = offsetX
+    ? {
+        transform: `translateX(${dragX}px)`,
+        opacity: 1 - Math.min(Math.abs(dragX) / 400, 0.4),
+        transition: 'none',
+      }
+    : undefined;
 
   // Memoize computed values
   const dayStats = useMemo(() => calculateDayStats(hours), [hours]);
@@ -375,19 +420,11 @@ function HourlyForecastPage() {
     if (pullDistance !== 0) setPullDistance(0);
   };
 
-  const handleBack = () => {
-    if (locationSlug) {
-      navigate(`/location/${locationSlug}`);
-    } else {
-      navigate('/');
-    }
-  };
-
   // If location not found, show error
   if (!location && appState.isLoaded) {
     return (
       <div className='hourly-forecast-page error'>
-        <button type='button' className='back-button' onClick={handleBack}>
+        <button type='button' className='back-button' onClick={goHome}>
           <span className='back-arrow'>&larr;</span>
           <span className='back-text'>Back</span>
         </button>
@@ -407,7 +444,7 @@ function HourlyForecastPage() {
   if (error) {
     return (
       <div className='hourly-forecast-page error'>
-        <button type='button' className='back-button' onClick={handleBack}>
+        <button type='button' className='back-button' onClick={goHome}>
           <span className='back-arrow'>&larr;</span>
           <span className='back-text'>Back</span>
         </button>
@@ -419,7 +456,7 @@ function HourlyForecastPage() {
   if (hours.length === 0) {
     return (
       <div className='hourly-forecast-page empty'>
-        <button type='button' className='back-button' onClick={handleBack}>
+        <button type='button' className='back-button' onClick={goHome}>
           <span className='back-arrow'>&larr;</span>
           <span className='back-text'>Back</span>
         </button>
@@ -430,7 +467,7 @@ function HourlyForecastPage() {
 
   return (
     <div
-      className={`hourly-forecast-page ${swipeHandlers.isSwipping ? 'swiping' : ''} ${swipeHandlers.swipeDirection ? `swipe-${swipeHandlers.swipeDirection}` : ''}`}
+      className='hourly-forecast-page'
       onTouchStart={(e) => {
         handleTouchStart(e);
         swipeHandlers.onTouchStart(e);
@@ -457,16 +494,20 @@ function HourlyForecastPage() {
         </div>
       )}
 
-      {/* Header: prev day · location / date · next day */}
+      {/* Header: home · prev day · location / date · next day */}
       <header className='day-header'>
         <button
           type='button'
+          className='day-header__home'
+          onClick={goHome}
+          aria-label='Home: all locations'
+        >
+          <span aria-hidden='true'>⌂</span>
+        </button>
+        <button
+          type='button'
           className='day-header__nav'
-          onClick={() =>
-            prevDate &&
-            locationSlug &&
-            navigate(`/location/${locationSlug}/${prevDate}`)
-          }
+          onClick={() => goToDay(prevDate)}
           disabled={!prevDate}
           aria-label={
             prevDate ? `Previous day: ${prevDate}` : 'No previous day'
@@ -478,19 +519,19 @@ function HourlyForecastPage() {
           <Link
             className='day-header__location'
             to={`/location/${locationSlug}`}
+            title='Forecast, chart and trip reports for this location'
           >
             {locationDescription || locationName || locationSlug}
+            <span className='day-header__chevron' aria-hidden='true'>
+              ›
+            </span>
           </Link>
           <span className='day-header__date'>{formattedDate}</span>
         </div>
         <button
           type='button'
           className='day-header__nav'
-          onClick={() =>
-            nextDate &&
-            locationSlug &&
-            navigate(`/location/${locationSlug}/${nextDate}`)
-          }
+          onClick={() => goToDay(nextDate)}
           disabled={!nextDate}
           aria-label={nextDate ? `Next day: ${nextDate}` : 'No next day'}
         >
@@ -498,110 +539,140 @@ function HourlyForecastPage() {
         </button>
       </header>
 
-      <DaySummaryCard
-        day={dayForecast}
-        stats={dayStats}
-        sunrise={sunTimes.sunrise}
-        sunset={sunTimes.sunset}
-        bestWindow={bestWindow}
-        rainWindows={rainWindows}
+      <DayStrip
+        dates={forecastDates}
+        current={date || ''}
+        alertDays={alertDays}
+        onSelect={goToDay}
       />
 
-      {/* Hourly Timeline */}
-      <section className='timeline-section'>
-        <div className='section-header'>
-          <h2 className='section-title'>
-            {showFullForecast ? '24 hours' : 'Daylight hours'}
-          </h2>
-          <label className='forecast-toggle'>
-            <input
-              type='checkbox'
-              checked={showFullForecast}
-              onChange={(e) => setShowFullForecast(e.target.checked)}
-            />
-            <span className='toggle-label'>Show all 24h</span>
-          </label>
-        </div>
+      {/* The day's content: follows a swipe, then the new day slides in */}
+      <div
+        key={date}
+        className={`day-content${navState.dir ? ` day-content--from-${navState.dir}` : ''}`}
+        style={dragStyle}
+      >
+        <DayAlerts alerts={dayAlerts} />
 
-        <div className='hourly-timeline'>
-          <div
-            className='timeline-grid'
-            style={{
-              gridTemplateColumns: `repeat(${displayedHours.length}, 1fr)`,
-            }}
-          >
-            {displayedHours.map((hour) => {
-              const originalIndex = hours.indexOf(hour);
-              const isSunrise = originalIndex === sunTimes.sunriseIndex;
-              const isSunset = originalIndex === sunTimes.sunsetIndex;
-              const condition = classify(hour);
-              const showFeels =
-                Math.abs(Math.round(hour.feelslike) - Math.round(hour.temp)) >=
-                FEELS_LIKE_SHOWN;
+        <DaySummaryCard
+          day={dayForecast}
+          stats={dayStats}
+          sunrise={sunTimes.sunrise}
+          sunset={sunTimes.sunset}
+          bestWindow={bestWindow}
+          rainWindows={rainWindows}
+        />
 
-              return (
-                <div
-                  key={hour.datetime}
-                  className={`hour-card ${hour.precipprob >= 40 ? 'rainy' : ''} ${isSunrise ? 'sunrise' : ''} ${isSunset ? 'sunset' : ''}`}
-                >
-                  {(isSunrise || isSunset) && (
-                    <div className='sun-marker'>
+        {/* Hourly Timeline */}
+        <section className='timeline-section'>
+          <div className='section-header'>
+            <h2 className='section-title'>
+              {showFullForecast ? '24 hours' : 'Daylight hours'}
+            </h2>
+            <label className='forecast-toggle'>
+              <input
+                type='checkbox'
+                checked={showFullForecast}
+                onChange={(e) => setShowFullForecast(e.target.checked)}
+              />
+              <span className='toggle-label'>Show all 24h</span>
+            </label>
+          </div>
+
+          <div className='hourly-timeline'>
+            <div
+              className='timeline-grid'
+              style={{
+                gridTemplateColumns: `repeat(${displayedHours.length}, 1fr)`,
+              }}
+            >
+              {displayedHours.map((hour) => {
+                const originalIndex = hours.indexOf(hour);
+                const isSunrise = originalIndex === sunTimes.sunriseIndex;
+                const isSunset = originalIndex === sunTimes.sunsetIndex;
+                const condition = classify(hour);
+                const showFeels =
+                  Math.abs(
+                    Math.round(hour.feelslike) - Math.round(hour.temp),
+                  ) >= FEELS_LIKE_SHOWN;
+
+                return (
+                  <div
+                    key={hour.datetime}
+                    className={`hour-card ${hour.precipprob >= 40 ? 'rainy' : ''} ${isSunrise ? 'sunrise' : ''} ${isSunset ? 'sunset' : ''}`}
+                  >
+                    {(isSunrise || isSunset) && (
+                      <div className='sun-marker'>
+                        <i
+                          className={`wi ${isSunrise ? 'wi-sunrise' : 'wi-sunset'}`}
+                        />
+                      </div>
+                    )}
+
+                    <div className='hour-time'>
+                      {formatHourShort(hour.datetime)}
+                    </div>
+                    <div className='hour-icon'>
                       <i
-                        className={`wi ${isSunrise ? 'wi-sunrise' : 'wi-sunset'}`}
+                        className={condition.iconClass}
+                        title={condition.label}
                       />
                     </div>
-                  )}
-
-                  <div className='hour-time'>
-                    {formatHourShort(hour.datetime)}
-                  </div>
-                  <div className='hour-icon'>
-                    <i
-                      className={condition.iconClass}
-                      title={condition.label}
-                    />
-                  </div>
-                  <div className='hour-temp'>{Math.round(hour.temp)}&deg;</div>
-                  {showFeels && (
-                    <div className='hour-feels'>
-                      feels {Math.round(hour.feelslike)}&deg;
+                    <div className='hour-temp'>
+                      {Math.round(hour.temp)}&deg;
                     </div>
-                  )}
-                  <div className='hour-metrics'>
-                    {hour.precipprob >= HOUR_PRECIP_SHOWN && (
-                      <div className='metric precip'>
-                        <i className='wi wi-raindrop' />
-                        <span className='metric-value'>
-                          {Math.round(hour.precipprob)}%
-                        </span>
+                    {showFeels && (
+                      <div className='hour-feels'>
+                        feels {Math.round(hour.feelslike)}&deg;
                       </div>
                     )}
-                    {hour.windgust >= HOUR_GUST_SHOWN && (
-                      <div className='metric wind'>
-                        <i className='wi wi-strong-wind' />
-                        <span className='metric-value'>
-                          {Math.round(hour.windgust)}
-                        </span>
-                      </div>
-                    )}
+                    <div className='hour-metrics'>
+                      {hour.precipprob >= HOUR_PRECIP_SHOWN && (
+                        <div className='metric precip'>
+                          <i className='wi wi-raindrop' />
+                          <span className='metric-value'>
+                            {Math.round(hour.precipprob)}%
+                          </span>
+                        </div>
+                      )}
+                      {hour.windgust >= HOUR_GUST_SHOWN && (
+                        <div className='metric wind'>
+                          <i className='wi wi-strong-wind' />
+                          <span className='metric-value'>
+                            {Math.round(hour.windgust)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Charts are useful, but not first: tucked behind a disclosure */}
-      <details className='more-details'>
-        <summary>More details: temperature, wind, rain, visibility</summary>
-        <HourlyMetricCharts
-          hours={hours}
-          dayStats={dayStats}
-          sunrise={sunrise}
-          sunset={sunset}
-        />
-      </details>
+        {/* Charts are useful, but not first: shown on request (and only
+          rendered then, so the page stays light) */}
+        <section className='more-details'>
+          <button
+            type='button'
+            className='more-details__toggle'
+            aria-expanded={showDetails}
+            onClick={() => setShowDetails((v) => !v)}
+          >
+            {showDetails ? 'Hide details' : 'More details'}: temperature, wind,
+            rain, visibility
+          </button>
+          {showDetails && (
+            <HourlyMetricCharts
+              hours={hours}
+              dayStats={dayStats}
+              sunrise={sunrise}
+              sunset={sunset}
+            />
+          )}
+        </section>
+      </div>
     </div>
   );
 }

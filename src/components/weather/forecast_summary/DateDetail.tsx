@@ -12,6 +12,7 @@ import alertsFound from '../../../utils/count';
 import DateNavigation from './DateNavigation';
 import AlertDetail from '../alerts/AlertDetail';
 import Breadcrumbs from '../common/Breadcrumbs';
+import { alertsForDate } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
 import { getAlertIconFromAlerts } from '../../../model/alert';
@@ -216,6 +217,8 @@ function DateDetailRow({
 
   // Find the selected day's forecast
   const dayForecast = forecasts.find((d) => d.datetime === date);
+  const hasAlertToday =
+    alertsForDate(alertIds, alertProps.alertsById, date).length > 0;
 
   if (!dayForecast) {
     return null;
@@ -247,7 +250,9 @@ function DateDetailRow({
       </td>
 
       {/* Today - Weather icon and temp range */}
-      <td className='detail-cell day-cell day-cell--today'>
+      <td
+        className={`detail-cell day-cell day-cell--today${hasAlertToday ? ' alert-for-this-day' : ''}`}
+      >
         <div className='today-preview'>
           <i
             className={`${classify(dayForecast).iconClass} weather-icon-large`}

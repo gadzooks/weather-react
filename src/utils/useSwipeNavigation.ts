@@ -14,6 +14,8 @@ interface SwipeNavigationHandlers {
   onTouchEnd: (e: React.TouchEvent) => void;
   isSwipping: boolean;
   swipeDirection: 'left' | 'right' | null;
+  /** Horizontal finger travel while swiping, in px (0 otherwise) */
+  offsetX: number;
 }
 
 interface TouchPoint {
@@ -58,7 +60,9 @@ export function useSwipeNavigation(
       const target = e.target as HTMLElement;
 
       // Skip if touching scrollable areas
-      if (target.closest('.hourly-timeline, .location-details-div')) {
+      if (
+        target.closest('.hourly-timeline, .location-details-div, .day-strip')
+      ) {
         return;
       }
 
@@ -127,8 +131,7 @@ export function useSwipeNavigation(
         }
       }
 
-      // Reset after brief animation delay
-      setTimeout(resetState, 300);
+      resetState();
     },
     [
       touchStart,
@@ -142,12 +145,18 @@ export function useSwipeNavigation(
     ],
   );
 
+  const offsetX =
+    isSwipping && touchStart && currentTouch
+      ? currentTouch.x - touchStart.x
+      : 0;
+
   return {
     onTouchStart,
     onTouchMove,
     onTouchEnd,
     isSwipping,
     swipeDirection,
+    offsetX,
   };
 }
 

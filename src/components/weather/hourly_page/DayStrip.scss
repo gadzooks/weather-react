@@ -1,0 +1,86 @@
+// DayStrip.scss
+
+.day-strip {
+  display: flex;
+  gap: 4px;
+  margin: 0 -0.75rem 10px; // full-bleed to the screen edges
+  padding: 2px 0.75rem 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.day-chip {
+  flex: 0 0 auto;
+  width: 44px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--color-bg-surface, #242831);
+  color: var(--color-text-secondary, #b4b9c9);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  scroll-snap-align: center;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &--weekend .day-chip__dow {
+    color: #5fd3e6;
+  }
+
+  &--current {
+    background: var(--color-accent-primary, #6b9bd1);
+    color: #0f1420;
+    font-weight: 700;
+
+    .day-chip__dow {
+      color: inherit;
+    }
+  }
+}
+
+.day-chip__dow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.day-chip__date {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='light'] {
+  .day-chip {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #555;
+
+    &--weekend .day-chip__dow {
+      color: #00838f;
+    }
+
+    &--current {
+      background: #1976d2;
+      color: #ffffff;
+    }
+  }
+}

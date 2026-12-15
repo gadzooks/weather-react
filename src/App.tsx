@@ -1,7 +1,7 @@
 // App.tsx
 
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import './reset.css';
 import './App.scss';
 import { useTheme } from './utils/useTheme';
@@ -102,6 +102,8 @@ export function App() {
 
   return (
     <div className='theme font-loader'>
+      {/* New pages open at the top; history back returns to where you were */}
+      <ScrollRestoration />
       <RefreshSpinner />
       <UpdateToast />
       <div className='container'>

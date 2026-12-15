@@ -21,7 +21,7 @@ import LocationDetailChart, {
 import TripReports from './TripReports';
 import AlertDetail from '../alerts/AlertDetail';
 import { getAlertIconFromAllAlerts } from '../../../model/alert';
-import { dateDifferenceInDays } from '../../../utils/date';
+import { alertsForDate } from '../../../utils/alertDays';
 import { moonPhaseIcon } from '../../../utils/icon';
 import {
   FAIR_SCORE,
@@ -44,24 +44,6 @@ export interface LocationDetailProps {
   onDayClick?: (date: string) => void;
   locationSlug?: string;
   showAqi: boolean;
-}
-
-function maxAlertDays(
-  alertsById: AlertsById | undefined,
-  locationAlerts: string[] | undefined,
-): number {
-  if (alertsById === undefined || locationAlerts === undefined) return -1;
-
-  return Math.max.apply(
-    null,
-    locationAlerts.map((alertId) => {
-      const alert = alertsById[alertId];
-      if (alert !== undefined) {
-        return dateDifferenceInDays(alert.endsEpoch) || -1;
-      }
-      return -1;
-    }),
-  );
 }
 
 function LocationDetail(props: LocationDetailProps) {
@@ -89,7 +71,6 @@ function LocationDetail(props: LocationDetailProps) {
 
   // Calculate which dates have active alerts for this location
   const locationHasAlerts = alertIds && alertIds.length > 0;
-  const maxDaysWithAlerts = maxAlertDays(alertsById, alertIds);
 
   // Filter alerts to only show those relevant to this location
   const locationAlertIds = locationHasAlerts ? alertIds : [];
@@ -180,7 +161,7 @@ function LocationDetail(props: LocationDetailProps) {
                     const dateStr = format(d, 'YYYY-MM-DD');
                     const weekendClassName = weekends[id] ? 'weekend' : '';
                     const hasAlertForDate =
-                      locationHasAlerts && id <= maxDaysWithAlerts;
+                      alertsForDate(alertIds, alertsById, dateStr).length > 0;
                     const alertClassName = hasAlertForDate
                       ? 'alert-for-this-day'
                       : '';
