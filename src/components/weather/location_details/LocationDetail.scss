@@ -452,21 +452,6 @@ td.weekend {
   }
 }
 
-.alert-for-this-day {
-  border-bottom: 2px solid #ffc107;
-  animation: alertPulse 2s ease-in-out infinite;
-}
-
-@keyframes alertPulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
-
 // ============================================
 // Light Theme - Alert Overrides
 // ============================================
@@ -480,10 +465,6 @@ td.weekend {
       color: #ff6d00;
       text-shadow: none;
     }
-  }
-
-  .alert-for-this-day {
-    border-bottom: 2px solid #e65100;
   }
 }
 

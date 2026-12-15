@@ -8,6 +8,9 @@ html {
   /* Font size is set dynamically via JavaScript (useFontSize hook) */
   /* Allow horizontal scrolling when needed */
   overflow-x: auto;
+  /* App feel: no rubber-band bounce past the edges, no browser pull-to-refresh
+     (pages that refresh have their own pull gesture) */
+  overscroll-behavior: none;
   /* Better text rendering on OLED screens */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -33,8 +36,9 @@ body {
   /* Prevent text size adjustment on orientation change in iOS */
   -webkit-text-size-adjust: 100%;
 
-  /* Better tap highlighting */
-  -webkit-tap-highlight-color: rgba(107, 155, 209, 0.15);
+  /* Taps show our own :active states, not the grey browser flash */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
 
   /* Full viewport height on mobile */
   min-height: 100vh;
@@ -192,4 +196,30 @@ th,
   .app-header {
     transition: none;
   }
+}
+
+/* ============================================
+   App feel on phones
+   ============================================ */
+
+/* Controls respond at once (no double-tap-zoom delay) and don't select text
+   or pop the iOS callout on a long press */
+button,
+a,
+[role='button'],
+[role='tab'],
+td.day-cell,
+.styled-table thead td {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Installed to the home screen the status bar is translucent: keep content
+   clear of it and of the notch / home indicator */
+.theme > .container {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }

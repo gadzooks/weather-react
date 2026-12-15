@@ -43,14 +43,18 @@ it('renders a snapshot', () => {
   expect(asFragment()).toMatchSnapshot();
 });
 
-it('shows high/low and precip chance in each day cell', () => {
+it('shows the high and the precip chance in each day cell', () => {
   const { container } = renderTable();
   const cells = container.querySelectorAll('td.day-cell');
   // 2 locations x 15 days
   expect(cells).toHaveLength(30);
   // Seattle 04-17: 75/47, 0% precip
   expect(cells[0].querySelector('.day-cell__high')?.textContent).toBe('75°');
-  expect(cells[0].querySelector('.day-cell__low')?.textContent).toBe('47°');
+  // The low is in the tooltip, not the cell
+  expect(cells[0].querySelector('.day-cell__low')).toBeNull();
+  expect(cells[0].querySelector('.day-cell__high')?.getAttribute('title')).toBe(
+    'High 75° / low 47°',
+  );
   // Seattle 04-23: 85.6% chance
   expect(cells[6].querySelector('.day-cell__precip')?.textContent).toBe('86%');
 });

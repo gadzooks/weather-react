@@ -1,0 +1,38 @@
+// alerts.scss
+// Days covered by a weather alert blink, in every view: the home grid, the
+// date page, the location page and the one-day page. Apply `.alert-for-this-day`
+// to the cell, row or card; see utils/alertDays.ts for which days qualify.
+
+.alert-for-this-day {
+  position: relative;
+  // An inset bar works on table cells with collapsed borders as well as cards
+  box-shadow: inset 0 -3px 0 0 var(--alert-blink-color, #ff6a3d);
+  animation: alertBlink 1.6s ease-in-out infinite;
+}
+
+@keyframes alertBlink {
+  0%,
+  100% {
+    box-shadow: inset 0 -3px 0 0 var(--alert-blink-color, #ff6a3d);
+  }
+  50% {
+    box-shadow: inset 0 -3px 0 0 transparent;
+  }
+}
+
+// Alert days in the grid already carry a filter-match outline; keep both
+.styled-table td.day-cell.alert-for-this-day.match {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(74, 222, 128, 0.75),
+    inset 0 -3px 0 0 var(--alert-blink-color, #ff6a3d) !important;
+}
+
+[data-theme='light'] {
+  --alert-blink-color: #e65100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-for-this-day {
+    animation: none;
+  }
+}

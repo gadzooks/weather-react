@@ -202,6 +202,21 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   reuse `dayCondition`, so the score never disagrees with the icon.
 - `src/utils/icon.ts` only holds `moonPhaseIcon`; alert icons are in
   `src/model/alert.ts`.
+- **`src/utils/alertDays.ts`** – which days an alert covers (onset day, or
+  today, through its end day) and `locationAlertIds`: the API puts a
+  location's `alertIds` on the location entries inside `regions`, not on
+  `locations.byId`. Covered days get the global `.alert-for-this-day` blink
+  (`src/styles/alerts.scss`) in every view.
+
+### Day page navigation
+
+`/location/:slug/:date`: changing day (arrows, swipe, day strip) uses
+`navigate(..., { replace: true })`, so browser back leaves the day page
+instead of stepping through days. Links from the home grid pass
+`state: { from: 'home' }`; the day page's Home button then calls
+`navigate(-1)`, so the grid comes back at its scroll position (saved in
+sessionStorage by `SummaryTable`). `<ScrollRestoration />` in `App` opens new
+pages at the top.
 
 ## Docker Support
 

@@ -40,7 +40,7 @@ function Region({
   const regionSlug = region.name.toLowerCase().replace(/\s+/g, '-');
   const isFiltered = currentRegionFilter === regionSlug;
 
-  const totalCols = 1 + isWeekend.length;
+  const totalCols = 1 + isWeekend.length; // location + days (alerts column is extra)
   const nameColSpan = Math.min(REGION_COL_SPAN, totalCols);
   const fillerCols = totalCols - nameColSpan;
 
@@ -51,6 +51,7 @@ function Region({
   return (
     <tbody>
       <tr className='region-details'>
+        {alertProps.foundAlerts && <td className='region-alerts-cell' />}
         <td className='region-name-cell' colSpan={nameColSpan}>
           <WtaLink wtaRegion={searchKey} className='wta-link' />
           <button

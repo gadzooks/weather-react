@@ -1,0 +1,95 @@
+// DayAlerts.scss
+
+.day-alerts {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 106, 61, 0.45);
+  background: rgba(255, 106, 61, 0.1);
+  overflow: hidden;
+}
+
+.day-alert + .day-alert {
+  border-top: 1px solid rgba(255, 106, 61, 0.25);
+}
+
+.day-alert__summary {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary, #e8eaf0);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.day-alert__icon {
+  color: #ff8a5c;
+  font-size: 1.1rem;
+}
+
+.day-alert__event {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.day-alert__until {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #b4b9c9);
+  white-space: nowrap;
+}
+
+.day-alert__chevron {
+  color: #ff8a5c;
+}
+
+.day-alert__body {
+  padding: 0 12px 12px 36px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary, #b4b9c9);
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.day-alert__headline {
+  color: var(--color-text-primary, #e8eaf0);
+}
+
+.day-alert__description {
+  white-space: pre-line;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.day-alert__link {
+  color: var(--color-accent-primary, #6b9bd1);
+}
+
+[data-theme='light'] {
+  .day-alerts {
+    background: #fff3ec;
+    border-color: rgba(230, 81, 0, 0.4);
+  }
+
+  .day-alert__summary,
+  .day-alert__headline {
+    color: #1a1a1a;
+  }
+
+  .day-alert__icon,
+  .day-alert__chevron {
+    color: #e65100;
+  }
+}

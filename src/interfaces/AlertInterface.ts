@@ -6,6 +6,9 @@ export interface AlertInterface {
   id: string;
   link: string;
   endsEpoch: number;
+  /** When the alert takes effect; older API responses leave it out */
+  onset?: string;
+  onsetEpoch?: number;
 }
 
 // "alerts": [

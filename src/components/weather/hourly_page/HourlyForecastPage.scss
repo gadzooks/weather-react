@@ -370,44 +370,51 @@
 }
 
 // ============================================
-// Swipe Navigation Animations
+// Day change: the content follows a swipe (inline transform), then the new
+// day slides in from the side it came from
 // ============================================
 
-.hourly-forecast-page {
-  &.swiping {
-    transition: none;
+.day-content {
+  transition:
+    transform 180ms ease-out,
+    opacity 180ms ease-out;
+  will-change: transform;
+
+  &--from-next {
+    animation: dayInFromRight 220ms ease-out;
   }
 
-  &.swipe-left {
-    animation: swipeLeftFeedback 0.3s ease-out;
-  }
-
-  &.swipe-right {
-    animation: swipeRightFeedback 0.3s ease-out;
+  &--from-prev {
+    animation: dayInFromLeft 220ms ease-out;
   }
 }
 
-@keyframes swipeLeftFeedback {
-  0% {
-    transform: translateX(0);
+@keyframes dayInFromRight {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
   }
-  30% {
-    transform: translateX(-20px);
-  }
-  100% {
-    transform: translateX(0);
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 
-@keyframes swipeRightFeedback {
-  0% {
-    transform: translateX(0);
+@keyframes dayInFromLeft {
+  from {
+    transform: translateX(-48px);
+    opacity: 0;
   }
-  30% {
-    transform: translateX(20px);
+  to {
+    transform: none;
+    opacity: 1;
   }
-  100% {
-    transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-content--from-next,
+  .day-content--from-prev {
+    animation: none;
   }
 }
 
@@ -417,12 +424,13 @@
 
 .day-header {
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 44px 44px 1fr 44px;
   align-items: center;
   gap: 4px;
   margin-bottom: 10px;
 }
 
+.day-header__home,
 .day-header__nav {
   width: 44px;
   height: 44px;
@@ -439,6 +447,14 @@
     opacity: 0.3;
     cursor: default;
   }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+}
+
+.day-header__home {
+  font-size: 1.35rem;
 }
 
 .day-header__title {
@@ -460,6 +476,12 @@
   text-decoration: underline;
   text-decoration-color: var(--color-accent-primary, #6b9bd1);
   text-underline-offset: 3px;
+  padding: 4px 0;
+}
+
+.day-header__chevron {
+  margin-left: 4px;
+  color: var(--color-accent-primary, #6b9bd1);
 }
 
 .day-header__date {
@@ -476,39 +498,43 @@
   border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
   border-radius: 12px;
   background: var(--color-bg-surface, #242831);
+}
 
-  > summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    padding: 0 14px;
-    font-size: 0.9rem;
-    color: var(--color-text-secondary, #b4b9c9);
-    cursor: pointer;
-    list-style: none;
+.more-details__toggle {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  color: var(--color-text-secondary, #b4b9c9);
+  cursor: pointer;
+  touch-action: manipulation;
 
-    &::-webkit-details-marker {
-      display: none;
-    }
+  &::before {
+    content: '▸';
+    margin-right: 8px;
+    color: var(--color-accent-primary, #6b9bd1);
+    transition: transform 150ms ease-out;
+  }
 
+  &[aria-expanded='true'] {
     &::before {
-      content: '▸';
-      margin-right: 8px;
-      color: var(--color-accent-primary, #6b9bd1);
-      transition: transform 150ms ease-out;
+      transform: rotate(90deg);
     }
-  }
-
-  &[open] > summary::before {
-    transform: rotate(90deg);
-  }
-
-  &[open] {
-    padding-bottom: 8px;
   }
 }
 
+.more-details:has(.more-details__toggle[aria-expanded='true']) {
+  padding-bottom: 8px;
+}
+
 [data-theme='light'] {
+  .day-header__home,
   .day-header__nav,
   .more-details {
     background: #ffffff;

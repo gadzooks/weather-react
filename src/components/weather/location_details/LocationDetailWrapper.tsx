@@ -6,6 +6,7 @@ import { parse } from 'fecha';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
 import { fromSlugById, toSlug } from '../../../utils/slug';
+import { locationAlertIds } from '../../../utils/alertDays';
 import { serializeLocationData } from '../../../interfaces/LocationInterface';
 import type { ForecastDates } from '../../../interfaces/ForecastResponseInterface';
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
@@ -51,7 +52,7 @@ function LocationDetailWrapper() {
 
   // Serialize location data for LocationDetail (maintains compatibility)
   const forecastDetailsForLocation = serializeLocationData(
-    location,
+    { ...location, alertIds: locationAlertIds(regions, location.name) },
     wtaRegionKey,
   );
 
