@@ -112,140 +112,6 @@
   }
 }
 
-div.location-details-div {
-  padding-top: 8px;
-  padding-left: 0;
-  padding-bottom: 8px;
-  padding-right: 0;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-table.location-details {
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  background: var(--color-bg-surface, #242831);
-  color: var(--color-text-primary, #d6d9e3);
-  width: auto;
-
-  tbody {
-    white-space: nowrap;
-  }
-
-  tbody tr {
-    border-bottom: 1px solid
-      var(--color-border-subtle, rgba(255, 255, 255, 0.04));
-
-    &:hover {
-      background: var(--color-bg-hover, #353b48);
-    }
-  }
-
-  thead tr {
-    background-color: #2d323d;
-    text-align: center;
-    font-weight: 600;
-    font-size: 0.75rem;
-    color: #d6d9e3;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-
-    td {
-      padding: 8px 6px;
-    }
-  }
-
-  tbody td {
-    padding: 6px 6px;
-    color: #d6d9e3;
-    font-size: 0.9rem;
-  }
-
-  tr.heading th {
-    font-weight: bold;
-    text-align: center;
-    background-color: #242831;
-    color: #d6d9e3;
-  }
-
-  tr.secondary-heading th {
-    background-color: #353b48;
-    color: #d6d9e3;
-  }
-
-  td.align-right {
-    text-align: right;
-    padding-right: 6px;
-  }
-
-  .center {
-    text-align: center;
-  }
-}
-
-// ============================================
-// Column-specific styles
-// ============================================
-
-.date-col,
-.date-cell {
-  white-space: nowrap;
-  text-align: left;
-  padding-left: 8px !important;
-}
-
-.details-col,
-.details-cell {
-  white-space: nowrap;
-
-  .weather-icon,
-  i[class*='wi-'] {
-    display: inline-block;
-    width: 1.2em;
-    text-align: center;
-    vertical-align: middle;
-  }
-
-  .details-text {
-    vertical-align: middle;
-    margin-left: 8px;
-  }
-}
-
-.hl-col,
-.hl-cell {
-  text-align: center;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.precip-col {
-  text-align: center;
-}
-
-.precip-pct-cell,
-.precip-amt-cell {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  padding: 6px 4px !important;
-}
-
-.precip-pct-cell {
-  padding-right: 2px !important;
-}
-
-.precip-amt-cell {
-  padding-left: 4px !important;
-}
-
-.cloud-col {
-  text-align: center;
-}
-
-.border-right {
-  border-right: 1px solid #656b7e;
-}
-
 // ============================================
 // Mobile Responsive Styles
 // ============================================
@@ -253,7 +119,8 @@ table.location-details {
 @media (max-width: 480px) {
   .location-details-page {
     max-width: 100%;
-    padding-left: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
 
     .heading {
       padding: 8px 0 12px;
@@ -261,50 +128,6 @@ table.location-details {
       .location-name {
         font-size: 1.1rem;
       }
-    }
-  }
-
-  table.location-details {
-    font-size: 0.8rem;
-
-    thead tr {
-      font-size: 0.65rem;
-
-      td {
-        padding: 6px 3px;
-      }
-    }
-
-    tbody td {
-      padding: 5px 3px;
-      font-size: 0.8rem;
-    }
-  }
-
-  .score-dot {
-    width: 22px;
-    height: 18px;
-    font-size: 0.65rem;
-  }
-
-  .details-cell {
-    .weather-icon,
-    i[class*='wi-'] {
-      font-size: 0.9rem;
-    }
-
-    .details-text {
-      font-size: 0.75rem;
-    }
-  }
-
-  .cloud-cell {
-    .cloud-icon {
-      font-size: 0.85rem;
-    }
-
-    .cloud-pct {
-      font-size: 0.75rem;
     }
   }
 }
@@ -350,42 +173,6 @@ table.location-details {
       }
     }
   }
-
-  table.location-details {
-    background: #f9f9f9;
-    color: #000000;
-
-    tbody tr {
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-
-      &:hover {
-        background: #e8e8e8;
-      }
-    }
-
-    thead tr {
-      background-color: #f5f5f5;
-      color: #000000;
-    }
-
-    tbody td {
-      color: #000000;
-    }
-
-    tr.heading th {
-      background-color: #f5f5f5;
-      color: #000000;
-    }
-
-    tr.secondary-heading th {
-      background-color: #e8e8e8;
-      color: #000000;
-    }
-  }
-
-  .border-right {
-    border-right: 1px solid #cccccc;
-  }
 }
 
 // Weekend highlighting for detail view
@@ -402,35 +189,9 @@ td.weekend {
   box-shadow: inset 0 0 20px rgba(107, 155, 209, 0.03);
 }
 
-// @media (max-width: 500px) {
-// //   table.location-details tbody tr td {
-// //     padding: 6px 9px;
-// //   }
-// .location-details-page {
-//   align-items: flex-start;
-// //   max-width: 400px;
-// }
-
-// }
-
 // ============================================
 // Alert Styles for Location Detail
 // ============================================
-
-.alerts-col,
-.alerts-cell {
-  text-align: center;
-  padding: 6px 4px !important;
-}
-
-.alerts-col .wi {
-  font-size: 1rem;
-  color: #ffc107;
-}
-
-.alerts-cell {
-  white-space: nowrap;
-}
 
 .alert-icon {
   margin-right: 4px;
@@ -439,12 +200,9 @@ td.weekend {
   transition: transform 150ms;
   display: inline-block;
   color: #ffc107;
-  text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
 
   &:hover {
-    transform: scale(1.15);
     color: #ffd54f;
-    text-shadow: 0 0 12px rgba(255, 193, 7, 0.7);
   }
 
   &:active {
@@ -459,204 +217,9 @@ td.weekend {
 [data-theme='light'] {
   .alert-icon {
     color: #e65100;
-    text-shadow: none;
 
     &:hover {
       color: #ff6d00;
-      text-shadow: none;
-    }
-  }
-}
-
-// ============================================
-// Moon Phase Column
-// ============================================
-
-.moon-col,
-.moon-cell {
-  text-align: center;
-  padding: 6px 4px !important;
-}
-
-.moon-cell .wi {
-  font-size: 1rem;
-  color: #e8e8e8;
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.3));
-}
-
-thead .moon-col .wi {
-  font-size: 1rem;
-  color: #9fa5b8;
-}
-
-// ============================================
-// Cloud Coverage Cell
-// ============================================
-
-.cloud-col,
-.cloud-cell {
-  white-space: nowrap;
-  text-align: center;
-  vertical-align: middle;
-  padding: 6px 6px !important;
-}
-
-.cloud-cell {
-  .cloud-icon {
-    font-size: 1rem;
-    color: #9ba4ba;
-    filter: drop-shadow(0 0 2px rgba(155, 164, 186, 0.3));
-    vertical-align: middle;
-    margin-right: 3px;
-  }
-
-  .cloud-pct {
-    font-size: 0.85rem;
-    vertical-align: middle;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-thead .wi-cloudy {
-  font-size: 1rem;
-  color: #9fa5b8;
-}
-
-// ============================================
-// Trail Score Column (per-day)
-// ============================================
-
-.score-col,
-.score-cell {
-  text-align: center;
-  padding: 6px 4px !important;
-}
-
-thead .score-col .wi {
-  font-size: 1rem;
-  color: #9fa5b8;
-}
-
-.score-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 20px;
-  padding: 0;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-
-  &.score-great {
-    background: rgba(76, 175, 80, 0.2);
-    color: #81c784;
-  }
-
-  &.score-fair {
-    background: rgba(255, 152, 0, 0.2);
-    color: #ffb74d;
-  }
-
-  &.score-poor {
-    background: rgba(244, 67, 54, 0.2);
-    color: #e57373;
-  }
-}
-
-// ============================================
-// Expand Indicator
-// ============================================
-
-.expand-indicator {
-  font-size: 0.6rem;
-  color: var(--color-text-secondary, #9fa5b8);
-  margin-left: 4px;
-  opacity: 0.6;
-  transition: opacity 0.15s ease;
-}
-
-tr.clickable-row:hover .expand-indicator {
-  opacity: 1;
-}
-
-tr.expanded-row .expand-indicator {
-  opacity: 1;
-  color: #6b9bd1;
-}
-
-[data-theme='light'] {
-  .expand-indicator {
-    color: #666;
-  }
-
-  tr.expanded-row .expand-indicator {
-    color: #1976d2;
-  }
-}
-
-// ============================================
-// Best Day Row Highlight
-// ============================================
-
-tr.best-day-row {
-  background: rgba(76, 175, 80, 0.08) !important;
-
-  td:first-child {
-    border-left: 3px solid #4caf50;
-    box-shadow: inset 3px 0 8px rgba(76, 175, 80, 0.2);
-  }
-}
-
-// ============================================
-// Light Theme - New Element Overrides
-// ============================================
-
-[data-theme='light'] {
-  .moon-cell .wi {
-    color: #444;
-    filter: none;
-  }
-
-  thead .moon-col .wi,
-  thead .wi-cloudy {
-    color: #666;
-  }
-
-  .cloud-icon {
-    color: #666;
-    filter: none;
-  }
-
-  tr.best-day-row {
-    background: rgba(46, 125, 50, 0.08) !important;
-
-    td:first-child {
-      border-left-color: #2e7d32;
-      box-shadow: inset 3px 0 8px rgba(46, 125, 50, 0.15);
-    }
-  }
-
-  thead .score-col .wi {
-    color: #666;
-  }
-
-  .score-dot {
-    &.score-great {
-      background: rgba(46, 125, 50, 0.15);
-      color: #2e7d32;
-    }
-
-    &.score-fair {
-      background: rgba(239, 108, 0, 0.15);
-      color: #e65100;
-    }
-
-    &.score-poor {
-      background: rgba(198, 40, 40, 0.15);
-      color: #c62828;
     }
   }
 }

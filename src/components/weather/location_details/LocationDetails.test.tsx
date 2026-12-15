@@ -73,6 +73,6 @@ it('shows only the days it is given (past days are sliced off upstream)', () => 
     forecast.length,
   );
   expect(container.querySelector('.date-cell')?.textContent).toMatch(
-    /^MON 19TH/,
+    /^Mon\s*19$/,
   );
 });

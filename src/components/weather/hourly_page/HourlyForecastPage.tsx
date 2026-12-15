@@ -21,7 +21,7 @@ import {
 } from '../../../interfaces/HourlyForecastInterface';
 import classify from '../../../utils/dayCondition';
 import DaySummaryCard from './DaySummaryCard';
-import DayAlerts from './DayAlerts';
+import AlertDetail from '../alerts/AlertDetail';
 import DayStrip from './DayStrip';
 import {
   alertDayFlags,
@@ -552,7 +552,10 @@ function HourlyForecastPage() {
         className={`day-content${navState.dir ? ` day-content--from-${navState.dir}` : ''}`}
         style={dragStyle}
       >
-        <DayAlerts alerts={dayAlerts} />
+        <AlertDetail
+          alertsById={alertsById}
+          allAlertIds={dayAlerts.map((a) => a.id)}
+        />
 
         <DaySummaryCard
           day={dayForecast}
