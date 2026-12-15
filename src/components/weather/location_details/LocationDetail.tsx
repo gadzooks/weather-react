@@ -5,7 +5,6 @@ import { format } from 'fecha';
 import '../../../css/weather-icons.css';
 import './LocationDetail.scss';
 import Breadcrumbs from '../common/Breadcrumbs';
-import convertToSentence from '../../../utils/string';
 import {
   deserializeLocationData,
   type LocationDetailData,
@@ -29,6 +28,7 @@ import {
   trailScoreColor,
 } from '../../../utils/icon';
 import { useSwipeNavigation } from '../../../utils/useSwipeNavigation';
+import classify from '../../../utils/dayCondition';
 
 type TabType = 'forecast' | 'tripreports';
 
@@ -168,10 +168,7 @@ function LocationDetail(props: LocationDetailProps) {
     >
       {/* Breadcrumbs */}
       <Breadcrumbs
-        items={[
-          { label: 'Home', to: '/' },
-          { label: description },
-        ]}
+        items={[{ label: 'Home', to: '/' }, { label: description }]}
       />
 
       <div className='tabs'>
@@ -293,11 +290,13 @@ function LocationDetail(props: LocationDetailProps) {
                           <td
                             className={`details-cell border-right ${weekendClassName} ${alertClassName}`}
                           >
-                            <WeatherIcon {...row} showAqi={showAqi} key={row.datetime} />
+                            <WeatherIcon
+                              {...row}
+                              showAqi={showAqi}
+                              key={row.datetime}
+                            />
                             <span className='details-text'>
-                              {convertToSentence(row.icon)
-                                .replace('day', '')
-                                .trim()}
+                              {classify(row).shortLabel}
                             </span>
                           </td>
                           <td

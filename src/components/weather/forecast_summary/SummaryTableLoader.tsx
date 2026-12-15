@@ -1,12 +1,19 @@
 // SummaryTableLoader.tsx
 
-import { useEffect, useState, useCallback } from 'react';
-import { useOutletContext, useSearchParams, useNavigate } from 'react-router-dom';
-import type { DailyForecastFilter } from '../../../interfaces/DailyForecastFilter';
+import { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  useOutletContext,
+  useSearchParams,
+  useNavigate,
+} from 'react-router-dom';
 import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
 import findMatchedAreas from '../../../utils/filterMatchedAreas';
 import useLocalStorage from '../../../utils/localstorage';
-import { LS_DAILY_FORECAST_FILTER_KEY } from '../Constants';
+import { LS_WEATHER_CRITERIA_KEY } from '../Constants';
+import {
+  EMPTY_CRITERIA,
+  type WeatherCriteria,
+} from '../../../utils/weatherFilter';
 import SummaryTable, { type SummaryTableProps } from './SummaryTable';
 import weatherLoadingError from '../../../images/little-rain-tornado-rainstorm.gif';
 import weatherLoading from '../../../images/weather-loading.gif';
@@ -48,7 +55,8 @@ export function SummaryTableLoader() {
   const regionFilter = searchParams.get('region');
   const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);
   const [isStaleBannerDismissed, setIsStaleBannerDismissed] = useState(false);
-  const [activeRegionTab, setActiveRegionTab] = useState<RegionTabType>('forecast');
+  const [activeRegionTab, setActiveRegionTab] =
+    useState<RegionTabType>('forecast');
   const appState = useAppSelector((state) => state.forecast);
 
   // Track whether we need to auto-fetch data on mount
@@ -58,18 +66,24 @@ export function SummaryTableLoader() {
     // Skip if Redux already has forecast data loaded
     // This prevents unnecessary localStorage reads when navigating back to Home
     if (appState.forecast && appState.isLoaded) {
-      console.log('[SummaryTableLoader] Redux already has forecast data, skipping localStorage read');
+      console.log(
+        '[SummaryTableLoader] Redux already has forecast data, skipping localStorage read',
+      );
       return;
     }
 
     // Load cached data from localStorage only if Redux is empty
-    console.log('[SummaryTableLoader] Redux empty, checking for cached forecast data...');
+    console.log(
+      '[SummaryTableLoader] Redux empty, checking for cached forecast data...',
+    );
     const cached = loadForecastFromCache();
     if (cached) {
       console.log(
         '[SummaryTableLoader] Found cached data!',
-        'timestamp:', cached.timestamp,
-        'age:', new Date(cached.timestamp).toISOString(),
+        'timestamp:',
+        cached.timestamp,
+        'age:',
+        new Date(cached.timestamp).toISOString(),
       );
       // Load cached data but mark as NOT from cache to avoid showing offline banner
       // The stale banner will handle showing warnings for old data
@@ -83,7 +97,9 @@ export function SummaryTableLoader() {
       };
       dispatch(mergeForecast(cachedState));
     } else {
-      console.log('[SummaryTableLoader] No cached data found - will automatically fetch from API');
+      console.log(
+        '[SummaryTableLoader] No cached data found - will automatically fetch from API',
+      );
       // No cached data - trigger auto-fetch
       setNeedsAutoFetch(true);
     }
@@ -93,23 +109,6 @@ export function SummaryTableLoader() {
   const isDataStale = appState.cacheTimestamp
     ? Date.now() - appState.cacheTimestamp > STALE_THRESHOLD_MS
     : false;
-
-  // Debug logging for staleness check
-  if (appState.cacheTimestamp) {
-    const ageMs = Date.now() - appState.cacheTimestamp;
-    const ageMinutes = Math.floor(ageMs / 1000 / 60);
-    const ageHours = (ageMs / 1000 / 60 / 60).toFixed(2);
-    console.log('[SummaryTableLoader] Staleness check:', {
-      cacheTimestamp: appState.cacheTimestamp,
-      currentTime: Date.now(),
-      ageMs,
-      ageMinutes: `${ageMinutes} mins`,
-      ageHours: `${ageHours} hours`,
-      thresholdMs: STALE_THRESHOLD_MS,
-      thresholdHours: STALE_THRESHOLD_MS / 1000 / 60 / 60,
-      isDataStale,
-    });
-  }
 
   const handleManualRefresh = useCallback(async () => {
     console.log('[SummaryTableLoader] Manual refresh initiated');
@@ -227,46 +226,45 @@ export function SummaryTableLoader() {
       );
   }, [handleManualRefresh]);
 
-  const defaultDailyForecastFilter: DailyForecastFilter = {
-    date: undefined,
-    tempmax: undefined,
-    tempmin: undefined,
-    precip: undefined,
-    precipprob: undefined,
-  };
-  const [dailyForecastFilter, setDailyForecastFilter] = useLocalStorage(
-    LS_DAILY_FORECAST_FILTER_KEY,
-    defaultDailyForecastFilter,
+  const [criteria, setCriteria] = useLocalStorage(
+    LS_WEATHER_CRITERIA_KEY,
+    EMPTY_CRITERIA,
+  ) as [WeatherCriteria, (c: WeatherCriteria) => void];
+
+  const matchedAreas: MatchedAreas = useMemo(
+    () =>
+      appState.isLoaded && appState.forecast
+        ? findMatchedAreas(null, appState.forecast.regions, { regionFilter })
+        : { totalMatchedLocations: 0 },
+    [appState.isLoaded, appState.forecast, regionFilter],
   );
 
-  let matchedAreas: MatchedAreas = { totalMatchedLocations: 0 };
-  if (appState.isLoaded && appState.forecast) {
-    matchedAreas = findMatchedAreas(null, appState.forecast.regions, {
-      regionFilter,
-    });
-  }
-
   // Build list of all regions for navigation
-  const allRegions = appState.forecast?.regions?.allIds.map((id) => {
-    const region = appState.forecast!.regions.byId[id];
-    return {
-      name: region.name,
-      slug: region.name.toLowerCase().replace(/\s+/g, '-'),
-      description: region.description,
-    };
-  }) || [];
+  const allRegions =
+    appState.forecast?.regions?.allIds.map((id) => {
+      const region = appState.forecast!.regions.byId[id];
+      return {
+        name: region.name,
+        slug: region.name.toLowerCase().replace(/\s+/g, '-'),
+        description: region.description,
+      };
+    }) || [];
 
   // Get current region description for breadcrumbs
   const currentRegionDescription = regionFilter
-    ? allRegions.find((r) => r.slug === regionFilter)?.description || regionFilter
+    ? allRegions.find((r) => r.slug === regionFilter)?.description ||
+      regionFilter
     : null;
 
   // Get current region's search_key for trip reports
-  const currentRegionData = regionFilter && appState.forecast
-    ? appState.forecast.regions.allIds
-        .map((id) => appState.forecast!.regions.byId[id])
-        .find((r) => r.name.toLowerCase().replace(/\s+/g, '-') === regionFilter)
-    : null;
+  const currentRegionData =
+    regionFilter && appState.forecast
+      ? appState.forecast.regions.allIds
+          .map((id) => appState.forecast!.regions.byId[id])
+          .find(
+            (r) => r.name.toLowerCase().replace(/\s+/g, '-') === regionFilter,
+          )
+      : null;
 
   // Reset tab to forecast when region filter changes
   useEffect(() => {
@@ -279,8 +277,8 @@ export function SummaryTableLoader() {
 
   const summaryTableArgs: SummaryTableProps = {
     matchedAreas,
-    dailyForecastFilter,
-    setDailyForecastFilter,
+    criteria,
+    onCriteriaChange: setCriteria,
     forecastResponse: appState.forecast,
     showAqi,
   };
@@ -344,12 +342,10 @@ export function SummaryTableLoader() {
         </>
       )}
       {/* Forecast tab or non-filtered view */}
-      {((!regionFilter || activeRegionTab === 'forecast') &&
-        matchedAreas.totalMatchedLocations > 0) && (
-        <div className='table-wrapper'>
+      {(!regionFilter || activeRegionTab === 'forecast') &&
+        matchedAreas.totalMatchedLocations > 0 && (
           <SummaryTable {...summaryTableArgs} />
-        </div>
-      )}
+        )}
       {/* Trip Reports tab (only when filtered) */}
       {regionFilter && activeRegionTab === 'tripreports' && (
         <TripReports

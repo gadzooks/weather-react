@@ -1,0 +1,150 @@
+// DayCell.scss
+
+.styled-table td.day-cell {
+  min-width: 52px;
+  padding: 6px 2px;
+  vertical-align: middle;
+  transition:
+    opacity var(--transition-fast, 150ms),
+    filter var(--transition-fast, 150ms);
+
+  &.no-match {
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+
+  &.match {
+    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.75) !important;
+  }
+}
+
+.day-cell__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+
+.weather-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  &.with-aqi {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.day-cell .weather-icon {
+  font-size: 22px;
+}
+
+.day-cell__temps {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-cell__high {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.day-cell__low {
+  font-size: 0.85em;
+  color: var(--color-text-secondary);
+}
+
+.day-cell__precip {
+  font-size: 0.85em;
+  font-weight: 500;
+  color: #6fb1ff;
+  font-variant-numeric: tabular-nums;
+  min-height: 1.1em;
+
+  &--snow {
+    color: #d6ecff;
+
+    .wi {
+      margin-left: 1px;
+      font-size: 0.9em;
+    }
+  }
+}
+
+// Location name cell: alert badges sit before the name
+.location-name .alert-badges {
+  display: inline-flex;
+  gap: 1px;
+  margin-right: 4px;
+  vertical-align: middle;
+
+  .alert-icon {
+    margin-right: 0;
+    font-size: 0.85em;
+  }
+}
+
+// Date headers with nothing matching the active filter
+.styled-table thead td.no-match-day {
+  opacity: 0.35;
+}
+
+[data-theme='light'] {
+  .day-cell__precip {
+    color: #1565c0;
+
+    &--snow {
+      color: #5b8fd6;
+    }
+  }
+
+  .styled-table td.day-cell.match {
+    box-shadow: inset 0 0 0 1.5px rgba(22, 163, 74, 0.8) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .styled-table td.day-cell {
+    min-width: 50px;
+    padding: 6px 1px;
+  }
+
+  .day-cell .weather-icon {
+    font-size: 22px;
+  }
+
+  .day-cell__inner {
+    font-size: 13px;
+  }
+}
+
+// Summary grid location column on phones: narrow, readable, wraps to 2 lines
+@media (max-width: 768px) {
+  .styled-table.summary-grid {
+    td.location-name,
+    thead tr td.location-header {
+      min-width: 92px;
+      width: 92px;
+      max-width: 92px;
+      white-space: normal;
+    }
+
+    td.location-name {
+      font-size: 12px;
+      line-height: 1.25;
+      text-overflow: clip;
+      padding: 4px 4px 4px 6px;
+    }
+
+    .forecast-button {
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+  }
+}

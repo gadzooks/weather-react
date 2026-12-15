@@ -20,8 +20,8 @@ import {
   UVBadge,
   AQIBadge,
   VisibilityDisplay,
-  getWeatherIconClass,
 } from './DetailedWeatherComponents';
+import classify from '../../../utils/dayCondition';
 import './DateDetail.scss';
 import './Region.scss'; // For region-name-button styles
 
@@ -50,15 +50,18 @@ function DateDetail() {
     return (
       <div className='date-detail-error'>
         <p>Invalid date: {date}</p>
-        <p>Available dates: {allDates[0]} to {allDates[allDates.length - 1]}</p>
+        <p>
+          Available dates: {allDates[0]} to {allDates[allDates.length - 1]}
+        </p>
         <button onClick={() => navigate('/')}>Back to Summary</button>
       </div>
     );
   }
 
-  const regions = forecastResponse.regions?.allIds.map(
-    (id) => forecastResponse.regions.byId[id]
-  ) || [];
+  const regions =
+    forecastResponse.regions?.allIds.map(
+      (id) => forecastResponse.regions.byId[id],
+    ) || [];
 
   const foundAlerts = alertsFound(forecastResponse.alertsById);
   const alertProps: AlertProps = {
@@ -77,9 +80,7 @@ function DateDetail() {
 
   // Format date for breadcrumb display
   const parsedDate = parse(date, 'YYYY-MM-DD');
-  const formattedDate = parsedDate
-    ? format(parsedDate, 'MMMM D, YYYY')
-    : date;
+  const formattedDate = parsedDate ? format(parsedDate, 'MMMM D, YYYY') : date;
 
   // Get forecast data for the selected date (from first location for constant data)
   // Try multiple locations to find one with forecast data
@@ -89,7 +90,8 @@ function DateDetail() {
     if (!region.locations || region.locations.length === 0) continue;
 
     for (const location of region.locations) {
-      const locationForecasts = forecastResponse.forecasts?.byId[location.name] || [];
+      const locationForecasts =
+        forecastResponse.forecasts?.byId[location.name] || [];
       const dayForecast = locationForecasts.find((f) => f.datetime === date);
 
       if (dayForecast) {
@@ -104,10 +106,7 @@ function DateDetail() {
   return (
     <>
       <Breadcrumbs
-        items={[
-          { label: 'Home', to: '/' },
-          { label: formattedDate },
-        ]}
+        items={[{ label: 'Home', to: '/' }, { label: formattedDate }]}
       />
 
       <DateNavigation
@@ -119,7 +118,10 @@ function DateDetail() {
       />
 
       {/* Dense table layout for all viewports */}
-      <table className='table styled-table detailed-mode date-detail-table' data-has-alerts={foundAlerts || undefined}>
+      <table
+        className='table styled-table detailed-mode date-detail-table'
+        data-has-alerts={foundAlerts || undefined}
+      >
         <thead className='table-heading'>
           <tr>
             {foundAlerts && (
@@ -243,7 +245,8 @@ function DateDetailRow({
       <td className='detail-cell day-cell day-cell--today'>
         <div className='today-preview'>
           <i
-            className={`wi wi-${getWeatherIconClass(dayForecast.icon)} weather-icon-large`}
+            className={`${classify(dayForecast).iconClass} weather-icon-large`}
+            title={classify(dayForecast).label}
           />
           <TempRange high={dayForecast.tempmax} low={dayForecast.tempmin} />
         </div>
