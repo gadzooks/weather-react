@@ -19,6 +19,8 @@ import './AlertDetail.scss';
 export interface AlertDetailProps {
   alertsById: AlertsById | undefined;
   allAlertIds: string[] | undefined;
+  /** With more alerts than this, show one summary line that opens the list */
+  groupAbove?: number;
 }
 
 function AlertBody({ alert }: { alert: AlertInterface }) {
@@ -112,21 +114,48 @@ function AlertItem({
   );
 }
 
-function AlertDetail({ alertsById, allAlertIds }: AlertDetailProps) {
-  if (!alertsById || !allAlertIds?.length) return null;
+function AlertDetail({
+  alertsById,
+  allAlertIds,
+  groupAbove = Infinity,
+}: AlertDetailProps) {
+  const [groupOpen, setGroupOpen] = useState(false);
+  const alerts = (allAlertIds || [])
+    .map((id) => alertsById?.[id])
+    .filter((a): a is AlertInterface => !!a);
+  if (!allAlertIds || alerts.length === 0) return null;
+
+  const list = alerts.map((alert) => (
+    <AlertItem
+      key={alert.id}
+      alert={alert}
+      icon={getAlertIconFromAllAlerts(allAlertIds, alert.id)}
+    />
+  ));
+  if (alerts.length <= groupAbove) {
+    return <div className='alert-details alert-warning'>{list}</div>;
+  }
+
+  // Many alerts (often the same advisory for several zones): one line first
+  const events = [...new Set(alerts.map((a) => a.event))].join(', ');
   return (
     <div className='alert-details alert-warning'>
-      {allAlertIds.map((id) => {
-        const alert = alertsById[id];
-        if (!alert) return null;
-        return (
-          <AlertItem
-            key={id}
-            alert={alert}
-            icon={getAlertIconFromAllAlerts(allAlertIds, id)}
-          />
-        );
-      })}
+      <div className='alert alert-group'>
+        <button
+          type='button'
+          className='alert-summary'
+          aria-expanded={groupOpen}
+          onClick={() => setGroupOpen((v) => !v)}
+        >
+          <i className='wi wi-lightning alert-icon' aria-hidden='true' />
+          <span className='alert-text'>
+            <span className='alert-event'>{alerts.length} weather alerts</span>
+            <span className='till'>{events}</span>
+          </span>
+          <span className='alert-chevron' aria-hidden='true' />
+        </button>
+        {groupOpen && <div className='alert-group__list'>{list}</div>}
+      </div>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   type WeatherCriteria,
 } from '../../../utils/weatherFilter';
 import FilterBar from './FilterBar';
+import { FROM_HOME } from '../../../utils/useDayNavigation';
 import FilterSheet from './FilterSheet';
 
 // The grid scrolls inside its own box, so the router's window scroll
@@ -192,7 +193,7 @@ function SummaryTable({
                       <button
                         type='button'
                         className={`button-2${isWeekendDate ? ' weekend' : ''}`}
-                        onClick={() => navigate(`/${dateKey}`)}
+                        onClick={() => navigate(`/${dateKey}`, FROM_HOME)}
                       >
                         {format(date, 'DD')}
                       </button>

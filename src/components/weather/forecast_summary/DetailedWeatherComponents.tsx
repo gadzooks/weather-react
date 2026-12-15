@@ -1,11 +1,5 @@
 // DetailedWeatherComponents.tsx
-
-import {
-  hikeScore,
-  hikeScoreTooltip,
-  RATING_LABEL,
-  type HikeScoreInput,
-} from '../../../utils/hikeScore';
+// Wind arrow and AQI badge for the date table.
 
 // ============================================
 // Wind Direction Indicator
@@ -38,58 +32,6 @@ export function WindIndicator({ speed, direction }: WindIndicatorProps) {
         {Math.round(speed)}
       </span>
     </div>
-  );
-}
-
-// ============================================
-// Hiking Quality Score
-// ============================================
-
-interface HikeScoreProps {
-  day: HikeScoreInput;
-}
-
-export function HikeScore({ day }: HikeScoreProps) {
-  const result = hikeScore(day);
-  return (
-    <div
-      className={`hike-score hike-score--${result.rating}`}
-      title={hikeScoreTooltip(result)}
-    >
-      <div className='hike-score__dot' />
-      <span className='hike-score__label'>{RATING_LABEL[result.rating]}</span>
-    </div>
-  );
-}
-
-// ============================================
-// Temperature Range
-// ============================================
-
-interface TempRangeProps {
-  high: number;
-  low: number;
-}
-
-export function TempRange({ high, low }: TempRangeProps) {
-  return (
-    <div className='temp-range'>
-      <span className='temp-range__high'>{Math.round(high)}°</span>
-      <span className='temp-range__separator'>/</span>
-      <span className='temp-range__low'>{Math.round(low)}°</span>
-    </div>
-  );
-}
-
-// ============================================
-// UV Index Badge
-// ============================================
-
-export function UVBadge({ uv }: { uv: number }) {
-  const level =
-    uv >= 8 ? 'extreme' : uv >= 6 ? 'high' : uv >= 3 ? 'moderate' : 'low';
-  return (
-    <span className={`uv-badge uv-badge--${level}`}>{Math.round(uv)}</span>
   );
 }
 
@@ -127,12 +69,4 @@ export function AQIBadge({ aqi }: { aqi: number | undefined }) {
       {aqi}
     </span>
   );
-}
-
-// ============================================
-// Visibility Display
-// ============================================
-
-export function VisibilityDisplay({ miles }: { miles: number }) {
-  return <span className='visibility-display'>{miles.toFixed(0)}mi</span>;
 }
