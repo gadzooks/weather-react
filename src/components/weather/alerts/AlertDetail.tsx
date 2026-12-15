@@ -1,8 +1,14 @@
 // AlertDetail.tsx
+// Weather alerts as a list of one-line summaries (icon, event, when it ends).
+// Tap one to read the full text; it also opens when an alert link (#id)
+// points at it. Used on every page that lists alerts.
 
+import { useEffect, useState } from 'react';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
+import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { formatAlertExpiry } from '../../../utils/date';
+import { alertUntil } from '../../../utils/alertDays';
 import convertToSentence from '../../../utils/string';
 import {
   parseAlertDescription,
@@ -15,61 +21,110 @@ export interface AlertDetailProps {
   allAlertIds: string[] | undefined;
 }
 
-function AlertDetail(props: AlertDetailProps) {
-  if (props === undefined) {
-    return null;
-  }
-  const { alertsById } = props;
-  const { allAlertIds } = props;
-  if (
-    alertsById === undefined ||
-    allAlertIds === undefined ||
-    allAlertIds.length === 0
-  ) {
-    return null;
-  }
+function AlertBody({ alert }: { alert: AlertInterface }) {
+  const parsed = parseAlertDescription(alert.description || '');
+  return (
+    <div className='alert-body'>
+      {parsed ? (
+        <table className='alert-sections'>
+          <tbody>
+            {parsed.sections.map((section) => (
+              <tr key={section.label}>
+                <th className='section-label'>
+                  {toTitleCase(section.label) === 'Additional Details'
+                    ? 'Details'
+                    : toTitleCase(section.label)}
+                </th>
+                <td className='section-content'>{section.content}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className='details'>
+          {(alert.description || '')
+            .toLocaleLowerCase()
+            .split('\n')
+            .map((line) => convertToSentence(line))
+            .join('.')}
+        </div>
+      )}
+      {alert.link && (
+        <a
+          className='alert-link'
+          href={alert.link}
+          target='_blank'
+          rel='noreferrer'
+        >
+          Full alert at weather.gov
+        </a>
+      )}
+    </div>
+  );
+}
+
+function AlertItem({
+  alert,
+  icon,
+}: {
+  alert: AlertInterface;
+  icon: string | null;
+}) {
+  const [open, setOpen] = useState(
+    () => window.location.hash === `#${alert.id}`,
+  );
+
+  // An alert letter elsewhere on the page links here: open when followed
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash === `#${alert.id}`) setOpen(true);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [alert.id]);
+
+  const isExpired =
+    alert.endsEpoch != null && alert.endsEpoch * 1_000 < Date.now();
+  // "until Thu 4pm" says when to plan around; "expired 2 hours ago" once over
+  const expiry = isExpired
+    ? formatAlertExpiry(alert.endsEpoch)
+    : alertUntil(alert);
+
+  return (
+    <div className={`alert${isExpired ? ' expired' : ''}`} id={alert.id}>
+      <button
+        type='button'
+        className='alert-summary'
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className='alert-icon' aria-hidden='true'>
+          {icon}
+        </span>
+        <span className='alert-text'>
+          <span className='alert-event'>{alert.event}</span>
+          {expiry && <span className='till'>{expiry}</span>}
+        </span>
+        <span className='alert-chevron' aria-hidden='true' />
+      </button>
+      {open && <AlertBody alert={alert} />}
+    </div>
+  );
+}
+
+function AlertDetail({ alertsById, allAlertIds }: AlertDetailProps) {
+  if (!alertsById || !allAlertIds?.length) return null;
   return (
     <div className='alert-details alert-warning'>
       {allAlertIds.map((id) => {
         const alert = alertsById[id];
-        // Skip if alert doesn't exist in alertsById
-        if (!alert) {
-          return null;
-        }
-        const parsedDescription = parseAlertDescription(alert.description || '');
-        const lines = (alert.description || '').toLocaleLowerCase().split('\n');
-        const sentences = lines.map((line) => convertToSentence(line));
-        const expiry = formatAlertExpiry(alert.endsEpoch);
-        const isExpired = alert.endsEpoch != null && alert.endsEpoch * 1_000 < Date.now();
-        const alertIcon = getAlertIconFromAllAlerts(allAlertIds, alert.id);
+        if (!alert) return null;
         return (
-          <div key={alert.id} className={`alert${isExpired ? ' expired' : ''}`} id={id}>
-            <div className='title'>
-              <span className='alert-icon' key={alert.id}>
-                {alertIcon}
-              </span>
-              <a href={alert.link} target='_blank' rel='noreferrer'>
-                {alert.event}
-              </a>
-              <span className='till'>{expiry && ` · ${expiry}`}</span>
-            </div>
-            {parsedDescription ? (
-              <table className='alert-sections'>
-                <tbody>
-                  {parsedDescription.sections.map((section) => (
-                    <tr key={section.label}>
-                      <th className='section-label'>
-                        {toTitleCase(section.label) === 'Additional Details' ? 'Details' : toTitleCase(section.label)}
-                      </th>
-                      <td className='section-content'>{section.content}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <div className='details'>{sentences.join('.')}</div>
-            )}
-          </div>
+          <AlertItem
+            key={id}
+            alert={alert}
+            icon={getAlertIconFromAllAlerts(allAlertIds, id)}
+          />
         );
       })}
     </div>

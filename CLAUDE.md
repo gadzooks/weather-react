@@ -156,6 +156,32 @@ App (loads forecast, banners, settings)
 
 **Global styles:** `src/index.css` (dark mode base, scrollbar, iOS-specific fixes)
 
+### Readability and accessibility (required for every UI change)
+
+The app is read on a phone, outdoors, at arm's length, often in a hurry.
+Ease of reading wins over fitting more in.
+
+- **Text size:** body text and table values ≥ 1rem (16px). Secondary text
+  ≥ 0.85rem. Nothing a user needs to read below 0.8rem. Use rem so the
+  font-size setting scales it.
+- **Contrast:** WCAG AA. 4.5:1 for text, 3:1 for icons and large text. Muted
+  text no darker than `#b4b9c9` on the dark surfaces. Check the light theme too.
+- **Use the full width:** tables, charts and lists fill the screen on phones
+  (edge to edge is fine). No fixed pixel widths wider than 360px, and no
+  horizontal page scroll. If columns don't fit, combine values (a main value
+  with a quieter one under it) or drop the least useful column. Don't shrink
+  the text.
+- **Tap targets:** ≥ 44×44px. A whole row or summary line can be the target.
+- **Progressive disclosure:** show the answer first and put the detail one tap
+  away (alerts open from a one-line summary, charts behind "More details").
+  Use buttons with `aria-expanded`, not hover.
+- **Semantics:** real `<button>`s and links, `<th scope>` in tables, words in
+  column headers rather than icon-only headers, `aria-label` where an icon
+  stands alone. Respect `prefers-reduced-motion` for any animation
+  (the alert blink included).
+- **Numbers:** `font-variant-numeric: tabular-nums` and right-aligned in
+  columns, with units (°, %, ").
+
 ## Testing
 
 - **Framework:** Vitest 4.x with jsdom

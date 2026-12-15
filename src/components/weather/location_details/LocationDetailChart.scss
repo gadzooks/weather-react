@@ -10,11 +10,19 @@ div.custom-tooltip {
   font-size: 0.7rem;
 }
 
+// Fills the page width (was a fixed 600px, wider than a phone)
 div.weather-weekly-chart {
-  max-width: 600px;
-  width: 600px;
+  width: 100%;
   height: 300px;
   background: var(--color-bg-surface, #242831);
+}
+
+@media (max-width: 480px) {
+  div.weather-weekly-chart {
+    width: auto;
+    margin: 0 -12px;
+    height: 280px;
+  }
 }
 
 // ============================================

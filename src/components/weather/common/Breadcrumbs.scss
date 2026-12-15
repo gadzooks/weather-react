@@ -2,12 +2,12 @@
 /* Shared breadcrumb navigation styles for dark and light modes */
 
 .breadcrumbs {
-  margin-bottom: 0.5rem;
-  padding: 0 0.25rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.25rem 0;
 
   ol {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0;
     list-style: none;
     margin: 0;
@@ -18,19 +18,21 @@
   li {
     display: flex;
     align-items: center;
-    font-size: 0.7rem;
-    color: var(--color-text-secondary, #9fa5b8);
+    font-size: 1.05rem;
+    color: var(--color-text-secondary, #b4b9c9);
 
     &:not(:last-child)::after {
       content: '/';
-      margin: 0 0.4rem;
+      margin: 0 0.6rem;
       color: var(--color-text-secondary, #9fa5b8);
       opacity: 0.5;
     }
 
+    // The page you're on reads as the page title
     &[aria-current='page'] {
-      color: var(--color-text-primary, #d6d9e3);
-      font-weight: 500;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--color-text-primary, #e8eaf0);
     }
   }
 
@@ -38,9 +40,10 @@
     color: #6b9bd1;
     text-decoration: none;
     transition: color 0.15s ease;
-    padding: 0.5rem 0.25rem; // Larger touch target for iOS (44x44px minimum)
-    margin: -0.5rem -0.25rem; // Negative margin to maintain visual spacing
+    padding: 0.6rem 0.5rem; // 44px touch target
+    margin: -0.6rem -0.5rem; // ...without adding visual space
     display: inline-block;
+    font-weight: 600;
     touch-action: manipulation; // Prevents iOS double-tap zoom
     -webkit-tap-highlight-color: rgba(107, 155, 209, 0.2); // iOS touch feedback
 
