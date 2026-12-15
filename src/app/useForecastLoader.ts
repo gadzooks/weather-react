@@ -3,12 +3,14 @@
 // Loads the forecast once for the whole app, so every route (including a
 // bookmarked /:date or /location/:slug/:date link) has data:
 //   1. Redux already has it → nothing to do
-//   2. localStorage cache → show it right away (the stale banner offers a refresh)
-//   3. no cache → fetch from the API
+//   2. localStorage cache with upcoming days → show it right away (the stale
+//      banner offers a refresh)
+//   3. no usable cache → fetch from the API
 // Returns `refresh`, which fetches fresh data, saves it to the cache and keeps
 // the old data on screen if the request fails.
 
 import { useCallback, useEffect, useRef } from 'react';
+import { parse } from 'fecha';
 import { useAppDispatch, useAppSelector } from './hooks';
 import {
   mergeForecast,
@@ -20,6 +22,8 @@ import {
   loadForecastFromCache,
   saveForecastToCache,
 } from '../utils/forecastCache';
+import { firstUpcomingIndex } from '../utils/date';
+import type { ForecastResponse } from '../interfaces/ForecastResponseInterface';
 
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 const FORECAST_URL = `${import.meta.env.VITE_WEATHER_API}/forecasts/${DATA_SOURCE}`;
@@ -39,6 +43,16 @@ async function fetchForecastJson() {
     throw new Error(`Expected JSON but got ${contentType}`);
   }
   return response.json();
+}
+
+/** True if the forecast still has today or a later day to show. */
+export function hasUpcomingDays(
+  forecast: ForecastResponse,
+  now: Date = new Date(),
+): boolean {
+  const dates = forecast.dates ?? [];
+  const parsed = dates.map((d) => parse(d, 'YYYY-MM-DD') || null);
+  return firstUpcomingIndex(parsed, now) < dates.length;
 }
 
 export function useForecastLoader() {
@@ -94,7 +108,8 @@ export function useForecastLoader() {
   useEffect(() => {
     if (hasForecastRef.current) return;
     const cached = loadForecastFromCache();
-    if (cached) {
+    // A cache whose days are all past would show an empty grid
+    if (cached && hasUpcomingDays(cached.forecast)) {
       dispatch(
         mergeForecast({
           isLoaded: true,
