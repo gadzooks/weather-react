@@ -15,27 +15,8 @@ import {
   type WeatherCriteria,
 } from '../../../utils/weatherFilter';
 import SummaryTable, { type SummaryTableProps } from './SummaryTable';
-<<<<<<< HEAD
-import weatherLoadingError from '../../../images/little-rain-tornado-rainstorm.gif';
-import weatherLoading from '../../../images/weather-loading.gif';
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
-import {
-  mergeForecast,
-  setRefreshing,
-  setRefreshError,
-} from '../../../features/forecast/forecastSlice';
-import type { ForecastResponseStatus } from '../../../interfaces/ForecastResponseInterface';
-import apiFetch from '../../../api/apiFetch';
-import {
-  loadForecastFromCache,
-  saveForecastToCache,
-} from '../../../utils/forecastCache';
-import { RefreshErrorBanner } from './RefreshErrorBanner';
-import { StaleDataBanner } from './StaleDataBanner';
-=======
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
->>>>>>> mobile-ux-simplify
 import Breadcrumbs from '../common/Breadcrumbs';
 import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
@@ -43,19 +24,6 @@ import RegionTabs, { type RegionTabType } from './RegionTabs';
 import TripReports from '../location_details/TripReports';
 import './SummaryTableLoader.scss';
 
-<<<<<<< HEAD
-// Allow override via env var, otherwise use 'real' by default
-const dataSource = import.meta.env.VITE_DATA_SOURCE || 'real';
-const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const url = `${WEATHER_API}/forecasts/${dataSource}`;
-
-// 3 hours in milliseconds
-const STALE_THRESHOLD_MS = 3 * 60 * 60 * 1000;
-
-console.log(`[SummaryTableLoader] Data source: ${dataSource}`);
-
-=======
->>>>>>> mobile-ux-simplify
 export function SummaryTableLoader() {
   const navigate = useNavigate();
   const { showAqi } = useOutletContext<OutletContextType>();
@@ -70,198 +38,12 @@ export function SummaryTableLoader() {
     EMPTY_CRITERIA,
   ) as [WeatherCriteria, (c: WeatherCriteria) => void];
 
-<<<<<<< HEAD
-  useEffect(() => {
-    // Skip if Redux already has forecast data loaded
-    // This prevents unnecessary localStorage reads when navigating back to Home
-    if (appState.forecast && appState.isLoaded) {
-      console.log('[SummaryTableLoader] Redux already has forecast data, skipping localStorage read');
-      return;
-    }
-
-    // Load cached data from localStorage only if Redux is empty
-    console.log('[SummaryTableLoader] Redux empty, checking for cached forecast data...');
-    const cached = loadForecastFromCache();
-    if (cached) {
-      console.log(
-        '[SummaryTableLoader] Found cached data!',
-        'timestamp:', cached.timestamp,
-        'age:', new Date(cached.timestamp).toISOString(),
-      );
-      // Load cached data but mark as NOT from cache to avoid showing offline banner
-      // The stale banner will handle showing warnings for old data
-      const cachedState: ForecastResponseStatus = {
-        isLoaded: true,
-        forecast: cached.forecast,
-        error: null,
-        isFromCache: false, // Don't show offline banner for cached data
-        cacheTimestamp: cached.timestamp,
-        dataSource: cached.dataSource,
-      };
-      dispatch(mergeForecast(cachedState));
-    } else {
-      console.log('[SummaryTableLoader] No cached data found - will automatically fetch from API');
-      // No cached data - trigger auto-fetch
-      setNeedsAutoFetch(true);
-    }
-  }, [dispatch, appState.forecast, appState.isLoaded]);
-
-  // Check if forecast data is stale (older than 3 hours)
-  const isDataStale = appState.cacheTimestamp
-    ? Date.now() - appState.cacheTimestamp > STALE_THRESHOLD_MS
-    : false;
-
-  // Debug logging for staleness check
-  if (appState.cacheTimestamp) {
-    const ageMs = Date.now() - appState.cacheTimestamp;
-    const ageMinutes = Math.floor(ageMs / 1000 / 60);
-    const ageHours = (ageMs / 1000 / 60 / 60).toFixed(2);
-    console.log('[SummaryTableLoader] Staleness check:', {
-      cacheTimestamp: appState.cacheTimestamp,
-      currentTime: Date.now(),
-      ageMs,
-      ageMinutes: `${ageMinutes} mins`,
-      ageHours: `${ageHours} hours`,
-      thresholdMs: STALE_THRESHOLD_MS,
-      thresholdHours: STALE_THRESHOLD_MS / 1000 / 60 / 60,
-      isDataStale,
-    });
-  }
-
-  const handleManualRefresh = useCallback(async () => {
-    console.log('[SummaryTableLoader] Manual refresh initiated');
-
-    // Prevent duplicate requests
-    if (appState.isRefreshing) {
-      console.log('[SummaryTableLoader] Refresh already in progress, ignoring');
-      return;
-    }
-
-    // Store scroll position
-    const scrollY = window.scrollY;
-
-    // Set refreshing state
-    dispatch(setRefreshing(true));
-
-    try {
-      // Fetch fresh data (same logic as useEffect)
-      const response = await apiFetch(`${url}`, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      console.log('[SummaryTableLoader] Manual refresh response:', {
-        contentType: response.headers.get('content-type'),
-        status: response.status,
-      });
-
-      // Check if response is ok
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(
-          `HTTP ${response.status}: ${response.statusText}. Body: ${text.substring(0, 200)}`,
-        );
-      }
-
-      // Check content type
-      const contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.includes('application/json')) {
-        const text = await response.text();
-        throw new Error(
-          `Expected JSON but got ${contentType}. Body: ${text.substring(0, 200)}`,
-        );
-      }
-
-      // Parse response
-      const json = await response.json();
-
-      // Save to cache
-      const cacheTimestamp = Date.now();
-      saveForecastToCache(json.data, dataSource);
-
-      // Update Redux state
-      const newAppState: ForecastResponseStatus = {
-        isLoaded: true,
-        forecast: json.data,
-        error: null,
-        isFromCache: false,
-        cacheTimestamp,
-        dataSource,
-        lastUpdateTime: cacheTimestamp,
-      };
-      dispatch(mergeForecast(newAppState));
-
-      // Restore scroll position
-      window.scrollTo(0, scrollY);
-
-      // Reset error and stale banner dismissal states
-      setIsRefreshErrorDismissed(false);
-      setIsStaleBannerDismissed(false);
-
-      console.log('[SummaryTableLoader] Manual refresh successful');
-
-      // Trigger success toast
-      window.dispatchEvent(
-        new CustomEvent('forecast-updated', {
-          detail: { timestamp: cacheTimestamp },
-        }),
-      );
-    } catch (err) {
-      console.error('[SummaryTableLoader] Manual refresh failed:', err);
-
-      // Set error state, keep old data visible
-      dispatch(setRefreshError(err as Error));
-
-      // Restore scroll position
-      window.scrollTo(0, scrollY);
-    }
-  }, [dispatch, appState.isRefreshing]);
-
-  // Auto-fetch data on mount if no cached data exists
-  useEffect(() => {
-    if (needsAutoFetch && !appState.isRefreshing) {
-      console.log('[SummaryTableLoader] Auto-fetching data on mount');
-      handleManualRefresh();
-      setNeedsAutoFetch(false);
-    }
-  }, [needsAutoFetch, appState.isRefreshing, handleManualRefresh]);
-
-  // Listen for manual refresh events from App or other components
-  useEffect(() => {
-    const handleManualRefreshRequest = () => {
-      handleManualRefresh();
-    };
-
-    window.addEventListener(
-      'manual-refresh-requested',
-      handleManualRefreshRequest,
-    );
-    return () =>
-      window.removeEventListener(
-        'manual-refresh-requested',
-        handleManualRefreshRequest,
-      );
-  }, [handleManualRefresh]);
-
-  const defaultDailyForecastFilter: DailyForecastFilter = {
-    date: undefined,
-    tempmax: undefined,
-    tempmin: undefined,
-    precip: undefined,
-    precipprob: undefined,
-  };
-  const [dailyForecastFilter, setDailyForecastFilter] = useLocalStorage(
-    LS_DAILY_FORECAST_FILTER_KEY,
-    defaultDailyForecastFilter,
-=======
   const matchedAreas: MatchedAreas = useMemo(
     () =>
       appState.isLoaded && appState.forecast
         ? findMatchedAreas(null, appState.forecast.regions, { regionFilter })
         : { totalMatchedLocations: 0 },
     [appState.isLoaded, appState.forecast, regionFilter],
->>>>>>> mobile-ux-simplify
   );
 
   // Build list of all regions for navigation
