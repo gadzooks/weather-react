@@ -47,7 +47,8 @@ export function formatAlertExpiry(epochSeconds: number): string | null {
     const agoMs = Math.abs(diffMs);
     const agoHours = Math.floor(agoMs / (1_000 * 3_600));
     if (agoHours < 1) return 'expired';
-    if (agoHours < 24) return `expired ${agoHours} hour${agoHours === 1 ? '' : 's'} ago`;
+    if (agoHours < 24)
+      return `expired ${agoHours} hour${agoHours === 1 ? '' : 's'} ago`;
     const agoDays = Math.floor(agoMs / (1_000 * 3_600 * 24));
     return `expired ${agoDays} day${agoDays === 1 ? '' : 's'} ago`;
   }
@@ -74,4 +75,19 @@ export function nth(d: number) {
     default:
       return 'th';
   }
+}
+
+/**
+ * Index of the first date that is today or later. The API keeps a day or two
+ * of history; every view hides those past days. Returns dates.length when all
+ * dates are in the past.
+ */
+export function firstUpcomingIndex(
+  dates: (Date | null)[],
+  now: Date = new Date(),
+): number {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const i = dates.findIndex((date) => date !== null && date >= today);
+  return i === -1 ? dates.length : i;
 }

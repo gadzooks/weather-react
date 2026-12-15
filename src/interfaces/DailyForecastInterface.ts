@@ -9,6 +9,14 @@ export interface DailyForecastInterface {
   precip: number;
   precipprob: number;
   precipcover?: number;
+  preciptype?: string[] | null;
+  snow?: number | null; // inches of new snow
+  snowdepth?: number | null;
+  windspeed?: number;
+  windgust?: number;
+  winddir?: number;
+  uvindex?: number;
+  visibility?: number;
   cloudcover: number;
   sunrise: string;
   sunset: string;
@@ -26,6 +34,6 @@ export interface DailyForecastInterface {
 export function forecastProperty(
   forecast: DailyForecastInterface,
   prop: keyof DailyForecastInterface,
-): string | number | undefined | HourlyForecastInterface[] {
+): DailyForecastInterface[keyof DailyForecastInterface] {
   return forecast[prop];
 }

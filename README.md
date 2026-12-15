@@ -7,11 +7,11 @@
 **Important:** This project uses Yarn 4.12.0 (specified in `package.json` via `packageManager` field). Render.com must enable Corepack before running Yarn commands.
 
 - **Node Version:** `24.x`
-- **Build Command:** `corepack enable && yarn build`
+- **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
 - **Publish Directory:** `dist`
 - **Environment Variables:** `VITE_WEATHER_API`, `VITE_WEATHER_JWT_TOKEN`
 
-**Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Without `corepack enable`, Render.com will use the global Yarn 1.x, causing version conflicts.
+**Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 
 ## Deploy to S3 🚀
 ```sh

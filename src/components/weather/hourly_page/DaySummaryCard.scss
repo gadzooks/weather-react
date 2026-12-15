@@ -1,0 +1,103 @@
+// DaySummaryCard.scss
+
+.day-summary {
+  background: var(--color-bg-surface, #242831);
+  border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-summary__main {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.day-summary__icon {
+  font-size: 40px;
+}
+
+.day-summary__condition {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #e8eaf0);
+}
+
+.day-summary__temps {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-summary__high {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #e8eaf0);
+}
+
+.day-summary__low {
+  font-size: 1.2rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.day-summary__facts,
+.day-summary__line {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--color-text-primary, #e8eaf0);
+
+  > .wi {
+    display: inline-block;
+    width: 20px;
+    margin-right: 4px;
+    text-align: center;
+    color: var(--color-text-secondary, #b4b9c9);
+  }
+}
+
+.day-summary__facts .wi-raindrop {
+  color: #6fb1ff;
+}
+
+.day-summary__window .wi {
+  color: #ffd966;
+}
+
+.day-summary__muted {
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.day-summary__uv {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 152, 0, 0.18);
+  color: #ffb347;
+}
+
+[data-theme='light'] {
+  .day-summary {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .day-summary__condition,
+  .day-summary__high,
+  .day-summary__facts,
+  .day-summary__line {
+    color: #222;
+  }
+
+  .day-summary__uv {
+    color: #c2410c;
+  }
+}

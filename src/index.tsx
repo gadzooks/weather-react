@@ -3,6 +3,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles/design-system.scss';
+import './styles/conditions.scss';
 import './index.css';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { Provider } from 'react-redux';
@@ -51,7 +52,9 @@ root.render(
 // Register service worker for offline support
 serviceWorkerRegistration.register({
   onSuccess: () => {
-    console.log('[App] Service Worker registered successfully - app is ready for offline use');
+    console.log(
+      '[App] Service Worker registered successfully - app is ready for offline use',
+    );
   },
   onUpdate: () => {
     console.log('[App] New version available - please refresh to update');

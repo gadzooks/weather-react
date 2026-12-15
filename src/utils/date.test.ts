@@ -1,4 +1,11 @@
-import { formatDate, calculateWeekends, dateDifferenceInDays, formatAlertExpiry, nth } from './date';
+import {
+  formatDate,
+  calculateWeekends,
+  dateDifferenceInDays,
+  formatAlertExpiry,
+  nth,
+  firstUpcomingIndex,
+} from './date';
 
 describe('formatDate', () => {
   it('should format ISO date string to locale date', () => {
@@ -137,7 +144,9 @@ describe('formatAlertExpiry', () => {
 
   it('returns "expired N days ago" for 1+ days past', () => {
     expect(formatAlertExpiry(now - 24 * 3_600 - B)).toBe('expired 1 day ago');
-    expect(formatAlertExpiry(now - 3 * 24 * 3_600 - B)).toBe('expired 3 days ago');
+    expect(formatAlertExpiry(now - 3 * 24 * 3_600 - B)).toBe(
+      'expired 3 days ago',
+    );
   });
 
   it('returns "ending soon" for less than 1 hour away', () => {
@@ -158,7 +167,9 @@ describe('formatAlertExpiry', () => {
   });
 
   it('returns plural days for 2+ days away', () => {
-    expect(formatAlertExpiry(now + 3 * 24 * 3_600 + B)).toBe('ending in 3 days');
+    expect(formatAlertExpiry(now + 3 * 24 * 3_600 + B)).toBe(
+      'ending in 3 days',
+    );
   });
 });
 
@@ -203,5 +214,27 @@ describe('nth', () => {
     expect(nth(11)).toBe('th');
     expect(nth(12)).toBe('th');
     expect(nth(13)).toBe('th');
+  });
+});
+
+describe('firstUpcomingIndex', () => {
+  const now = new Date('2026-12-15T09:00:00');
+  const d = (s: string) => new Date(`${s}T00:00:00`);
+
+  it('skips past days and keeps today', () => {
+    expect(
+      firstUpcomingIndex(
+        [d('2026-12-13'), d('2026-12-14'), d('2026-12-15')],
+        now,
+      ),
+    ).toBe(2);
+  });
+
+  it('returns 0 when the forecast starts today or later', () => {
+    expect(firstUpcomingIndex([d('2026-12-16')], now)).toBe(0);
+  });
+
+  it('returns length when every date is past', () => {
+    expect(firstUpcomingIndex([d('2026-12-01'), null], now)).toBe(2);
   });
 });

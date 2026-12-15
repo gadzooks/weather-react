@@ -1,108 +1,26 @@
 // LocationDetailWrapper.tsx
 // Route-aware wrapper that reads URL params and renders LocationDetail
 
-import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { parse } from 'fecha';
-import { useAppSelector, useAppDispatch } from '../../../app/hooks';
+import { useAppSelector } from '../../../app/hooks';
+import type { OutletContextType } from '../../../App';
 import { fromSlugById, toSlug } from '../../../utils/slug';
 import { serializeLocationData } from '../../../interfaces/LocationInterface';
 import type { ForecastDates } from '../../../interfaces/ForecastResponseInterface';
-import { calculateWeekends } from '../../../utils/date';
-import { mergeForecast } from '../../../features/forecast/forecastSlice';
-import apiFetch from '../../../api/apiFetch';
-import type { ForecastResponseStatus } from '../../../interfaces/ForecastResponseInterface';
+import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
 import LocationDetail from './LocationDetail';
 import OutdatedDateBanner from './OutdatedDateBanner';
-import weatherLoading from '../../../images/weather-loading.gif';
-
-const WEATHER_API = import.meta.env.VITE_WEATHER_API;
-const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 
 function LocationDetailWrapper() {
   const { locationSlug } = useParams<{ locationSlug: string }>();
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const { showAqi } = useOutletContext<{ showAqi: boolean }>();
+  const { showAqi } = useOutletContext<OutletContextType>();
 
   const appState = useAppSelector((state) => state.forecast);
 
-  // State for tracking data fetch
-  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
-
-  // Fetch full forecast data if Redux store is empty (e.g., on browser refresh)
-  useEffect(() => {
-    const fetchFullForecast = async () => {
-      setIsLoadingLocation(true);
-
-      try {
-        const url = `${WEATHER_API}/forecasts/${DATA_SOURCE}`;
-        console.log('[LocationDetailWrapper] Fetching forecast data:', {
-          url,
-          WEATHER_API,
-          DATA_SOURCE,
-          locationSlug,
-        });
-
-        const response = await apiFetch(url, {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `HTTP ${response.status}: Failed to fetch forecast data`,
-          );
-        }
-
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          throw new Error(`Expected JSON response, got ${contentType}`);
-        }
-
-        const json = await response.json();
-        console.log('[LocationDetailWrapper] Forecast data received:', {
-          hasData: !!json.data,
-          datesCount: json.data?.dates?.length,
-          locationsCount: json.data?.locations?.allIds?.length,
-        });
-
-        const newAppState: ForecastResponseStatus = {
-          isLoaded: true,
-          forecast: json.data,
-          error: null,
-        };
-        dispatch(mergeForecast(newAppState));
-      } catch (err) {
-        console.error('[LocationDetailWrapper] Failed to fetch forecast:', err);
-        dispatch(
-          mergeForecast({
-            isLoaded: true,
-            forecast: null,
-            error:
-              err instanceof Error ? err : new Error('Failed to load forecast'),
-          }),
-        );
-      } finally {
-        setIsLoadingLocation(false);
-      }
-    };
-
-    // Only fetch if Redux store doesn't have data
-    if (!appState.isLoaded || !appState.forecast) {
-      fetchFullForecast();
-    }
-  }, [appState.isLoaded, appState.forecast, dispatch]);
-
-  // Loading state
-  if (!appState.isLoaded || !appState.forecast || isLoadingLocation) {
-    return (
-      <div className='loading'>
-        <img src={weatherLoading} alt='Loading...' />
-      </div>
-    );
-  }
+  // App loads the forecast before rendering any route
+  if (!appState.forecast) return null;
 
   const { locations, regions } = appState.forecast;
 
@@ -110,13 +28,6 @@ function LocationDetailWrapper() {
   const location = locationSlug
     ? fromSlugById(locationSlug, locations.byId)
     : undefined;
-
-  console.log('[LocationDetailWrapper] Location lookup:', {
-    locationSlug,
-    foundLocation: !!location,
-    locationName: location?.name,
-    locationDescription: location?.description,
-  });
 
   if (!location) {
     return (
@@ -144,24 +55,20 @@ function LocationDetailWrapper() {
     wtaRegionKey,
   );
 
-  // Calculate forecast dates
-  const parsedDates = (appState.forecast.dates || []).map((d: string) =>
+  // Hide days that have already passed
+  const allParsedDates = (appState.forecast.dates || []).map((d: string) =>
     parse(d, 'YYYY-MM-DD'),
   );
-  const weekends = calculateWeekends(parsedDates);
-
-  console.log('[LocationDetailWrapper] Forecast dates:', {
-    rawDates: appState.forecast.dates,
-    parsedDatesCount: parsedDates.length,
-    firstParsedDate: parsedDates[0],
-    hasNullDates: parsedDates.some((d) => d === null),
-  });
-
+  const startIndex = firstUpcomingIndex(allParsedDates);
+  const parsedDates = allParsedDates.slice(startIndex);
   const forecastDates: ForecastDates = {
-    dates: appState.forecast.dates || [],
+    dates: (appState.forecast.dates || []).slice(startIndex),
     parsedDates,
-    weekends,
+    weekends: calculateWeekends(parsedDates),
   };
+  const upcomingForecast = (
+    appState.forecast.forecasts.byId[location.name] || []
+  ).slice(startIndex);
 
   // Navigation handler that updates URL instead of state
   const setForecastDetailsForLocation = (value: string | null) => {
@@ -182,7 +89,7 @@ function LocationDetailWrapper() {
     <>
       <OutdatedDateBanner />
       <LocationDetail
-        appState={appState}
+        forecast={upcomingForecast}
         forecastDetailsForLocation={forecastDetailsForLocation}
         setForecastDetailsForLocation={setForecastDetailsForLocation}
         forecastDates={forecastDates}

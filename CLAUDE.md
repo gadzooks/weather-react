@@ -61,13 +61,23 @@ VITE_WEATHER_JWT_TOKEN=<your-jwt-token>
 
 ```
 API (VITE_WEATHER_API)
-  ↓ fetchWithRetries (6 retries, 10s timeout)
-SummaryTableLoader (fetch + dispatch)
+  ↓ apiFetch → fetchWithRetries (6 retries, 10s timeout)
+App → useForecastLoader (src/app/useForecastLoader.ts)
   ↓ mergeForecast action
 Redux Store (forecastSlice)
   ↓ useAppSelector
-Components (SummaryTable → Region → Location)
+Routes (SummaryTableLoader, DateDetail, LocationDetailWrapper, HourlyForecastPage)
 ```
+
+`App` loads the forecast once for every route: Redux → localStorage cache →
+API. It renders the loading/error state itself, so routes can assume
+`state.forecast.forecast` is set. Routes get `{ showAqi, refreshForecast }`
+from `useOutletContext<OutletContextType>()` (exported from `App.tsx`); use
+`refreshForecast` for any refresh/retry/pull-to-refresh. The stale-data and
+refresh-error banners also live in `App`, so they show on every page.
+
+Past days: the API returns a day or two of history. Every view slices dates
+and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
 
 ### State Management
 
@@ -80,7 +90,8 @@ Components (SummaryTable → Region → Location)
 - `useAppDispatch`: Typed dispatch hook
 - `useAppSelector`: Typed selector hook
 
-**Local state**: Used for UI interactions (selected location, daily filters stored in localStorage)
+**Local state**: Used for UI interactions. The home-grid weather filter
+(`WeatherCriteria`) is stored in localStorage under `weatherCriteria`.
 
 ### Data Normalization
 
@@ -100,14 +111,16 @@ ForecastResponse {
 ### Component Hierarchy
 
 ```
-App
-└── SummaryTableLoader (data fetching container)
-    ├── SummaryTable (weather grid table)
-    │   ├── Region (regional section, one per region)
-    │   │   └── Location (location row with daily forecast icons)
-    │   └── AlertDetail (displays weather alerts)
-    └── LocationDetail (detailed view modal/panel)
-        └── LocationDetailChart (Recharts: temps, precip, cloud cover)
+App (loads forecast, banners, settings)
+├── /                          SummaryTableLoader (region filter, filter criteria)
+│   └── SummaryTable           (FilterBar + FilterSheet, weather grid)
+│       ├── Region             (one per region)
+│       │   └── Location       (row: alert badges + name, one DayCell per day)
+│       └── AlertDetail
+├── /:date                     DateDetail (all locations for one day)
+├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
+└── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
+                               charts in a collapsed <details>)
 ```
 
 ### API Integration
@@ -172,9 +185,23 @@ When updating forecast data, maintain the normalized structure with `byId` + `al
 
 Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and passed as boolean array to child components for performance.
 
-### Weather Icon Mapping
+### Weather Conditions, Filter and Hiking Score
 
-Icon logic in `src/utils/icon.ts` and `src/model/alert.ts`. Weather condition classes in `Location.scss` map to specific colors with glow effects.
+- **`src/utils/dayCondition.ts`** – the only place that decides what the
+  weather is (snow, rain, showers, sunny, …) for a day or an hour. It works
+  from the numbers (precip chance and amount, snow inches, precip type,
+  temperature, cloud cover), not the provider's `icon` field, which often
+  disagrees with them. `classify()` returns the icon class, label and short
+  label; thresholds are named constants at the top. Use it for every icon.
+  Colors per condition are in `src/styles/conditions.scss` (`.wi.cond-*`).
+- **`src/utils/weatherFilter.ts`** – `WeatherCriteria` (high/low temp range,
+  max precip chance and amount), presets, `matchesCriteria` and
+  `computeMatches` for the home-grid filter.
+- **`src/utils/hikeScore.ts`** – the one hiking score (0–100, Great/Fair/Poor
+  with reasons), used by the location and date pages. Rain/snow penalties
+  reuse `dayCondition`, so the score never disagrees with the icon.
+- `src/utils/icon.ts` only holds `moonPhaseIcon`; alert icons are in
+  `src/model/alert.ts`.
 
 ## Docker Support
 
@@ -222,13 +249,13 @@ docker run -it --rm \
 **Important:** This project uses Yarn 4.12.0 (specified in `package.json` via `packageManager` field). Corepack must be enabled before running Yarn commands.
 
 - **Node Version:** `24.x`
-- **Build Command:** `corepack enable && yarn build`
+- **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
 - **Publish Directory:** `dist`
 - **Environment Variables:**
   - `VITE_WEATHER_API` - Backend API endpoint
   - `VITE_WEATHER_JWT_TOKEN` - JWT authentication token
 
-**Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Without `corepack enable`, deployments will fail with version mismatch errors (global Yarn 1.x vs required Yarn 4.x).
+**Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 
 **Deploy to S3:**
 
@@ -308,8 +335,8 @@ VitePWA({
 
 ### Offline Data Flow
 
-1. **Online load**: App fetches from API → saves to localStorage via `saveForecastToCache()`
-2. **Offline load**: App tries API → fails → loads from localStorage via `loadForecastFromCache()`
+1. **First load**: `useForecastLoader` shows the localStorage cache if there is one (`loadForecastFromCache()`), otherwise fetches from the API and saves via `saveForecastToCache()`
+2. **Refresh**: `refreshForecast` fetches, saves to the cache, and keeps showing the old data with an error banner if the request fails
 3. **Banner display**: `OfflineStatusBanner` shows when `!navigator.onLine` or `isFromCache`
 
 ### Testing Offline Mode
@@ -353,6 +380,9 @@ In Chrome DevTools:
 
 ## Recent Development Focus
 
+- Mobile simplification: condition model from forecast numbers, readable
+  grid cells, weather filter, calmer one-location/one-day page
+- One forecast loader in `App` (deep links work), shared hiking score
 - PWA offline support with vite-plugin-pwa
 - Area charts for cloud cover visualization with 100% reference line
 - Chart legend refinements

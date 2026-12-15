@@ -1,37 +1,42 @@
 // LocationDetails.test.tsx
 
+import { render } from '@testing-library/react';
 import { parse } from 'fecha';
-import renderer from 'react-test-renderer';
 import { MemoryRouter } from 'react-router-dom';
 import mockWeatherForecastNormalized from '../../../api/mockData';
 import type {
   ForecastDates,
   ForecastResponse,
-  ForecastResponseStatus,
 } from '../../../interfaces/ForecastResponseInterface';
 import { calculateWeekends } from '../../../utils/date';
+import { hikeScore } from '../../../utils/hikeScore';
 import LocationDetail, { type LocationDetailProps } from './LocationDetail';
 
-it('renders a snapshot', () => {
-  const forecast = mockWeatherForecastNormalized()
+// Recharts needs ResizeObserver, which jsdom lacks
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+
+    unobserve() {}
+
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+});
+
+function renderDetail(startIndex = 0) {
+  const response = mockWeatherForecastNormalized()
     .data as unknown as ForecastResponse;
-  const parsedDates = forecast.dates.map((d: string) => parse(d, 'YYYY-MM-DD'));
-  const weekends = calculateWeekends(parsedDates);
-
+  const dates = response.dates.slice(startIndex);
+  const parsedDates = dates.map((d: string) => parse(d, 'YYYY-MM-DD'));
   const forecastDates: ForecastDates = {
-    dates: forecast.dates,
+    dates,
     parsedDates,
-    weekends,
+    weekends: calculateWeekends(parsedDates),
   };
+  const forecast = response.forecasts.byId.seattle.slice(startIndex);
 
-  const appState: ForecastResponseStatus = {
-    isLoaded: true,
-    error: null,
+  const props: LocationDetailProps = {
     forecast,
-  };
-
-  const locDetailProps: LocationDetailProps = {
-    appState,
     forecastDetailsForLocation:
       '{"name":"seattle","description":"Cle Elum Area1","latitude":47.196943,"longitude":-120.939134,"sub_region":"767d751df8b6495999e96486d4d32d49","region":"snowqualmie_region","wtaRegionKey":"04d37e830680c65b61df474e7e655d64"}',
     setForecastDetailsForLocation: () => {},
@@ -42,13 +47,32 @@ it('renders a snapshot', () => {
     showAqi: true,
   };
 
-  const tree = renderer
-    .create(
+  return {
+    forecast,
+    ...render(
       <MemoryRouter>
-        <LocationDetail {...locDetailProps} />
+        <LocationDetail {...props} />
       </MemoryRouter>,
-    )
-    .toJSON();
+    ),
+  };
+}
 
-  expect(tree).toMatchSnapshot();
+it('renders one row per day with the shared hiking score', () => {
+  const { container, forecast } = renderDetail();
+  const scoreDots = container.querySelectorAll('.score-dot');
+  expect(scoreDots).toHaveLength(forecast.length);
+
+  const first = hikeScore(forecast[0]);
+  expect(scoreDots[0].textContent).toBe(String(first.score));
+  expect(scoreDots[0].className).toContain(`score-${first.rating}`);
+});
+
+it('shows only the days it is given (past days are sliced off upstream)', () => {
+  const { container, forecast } = renderDetail(2);
+  expect(container.querySelectorAll('.score-dot')).toHaveLength(
+    forecast.length,
+  );
+  expect(container.querySelector('.date-cell')?.textContent).toMatch(
+    /^MON 19TH/,
+  );
 });

@@ -1,13 +1,21 @@
 // SummaryTableLoader.tsx
 
-import { useEffect, useState, useCallback } from 'react';
-import { useOutletContext, useSearchParams, useNavigate } from 'react-router-dom';
-import type { DailyForecastFilter } from '../../../interfaces/DailyForecastFilter';
+import { useEffect, useState, useMemo } from 'react';
+import {
+  useOutletContext,
+  useSearchParams,
+  useNavigate,
+} from 'react-router-dom';
 import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
 import findMatchedAreas from '../../../utils/filterMatchedAreas';
 import useLocalStorage from '../../../utils/localstorage';
-import { LS_DAILY_FORECAST_FILTER_KEY } from '../Constants';
+import { LS_WEATHER_CRITERIA_KEY } from '../Constants';
+import {
+  EMPTY_CRITERIA,
+  type WeatherCriteria,
+} from '../../../utils/weatherFilter';
 import SummaryTable, { type SummaryTableProps } from './SummaryTable';
+<<<<<<< HEAD
 import weatherLoadingError from '../../../images/little-rain-tornado-rainstorm.gif';
 import weatherLoading from '../../../images/weather-loading.gif';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
@@ -24,12 +32,18 @@ import {
 } from '../../../utils/forecastCache';
 import { RefreshErrorBanner } from './RefreshErrorBanner';
 import { StaleDataBanner } from './StaleDataBanner';
+=======
+import { useAppSelector } from '../../../app/hooks';
+import type { OutletContextType } from '../../../App';
+>>>>>>> mobile-ux-simplify
 import Breadcrumbs from '../common/Breadcrumbs';
+import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
 import RegionTabs, { type RegionTabType } from './RegionTabs';
 import TripReports from '../location_details/TripReports';
 import './SummaryTableLoader.scss';
 
+<<<<<<< HEAD
 // Allow override via env var, otherwise use 'real' by default
 const dataSource = import.meta.env.VITE_DATA_SOURCE || 'real';
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
@@ -40,20 +54,23 @@ const STALE_THRESHOLD_MS = 3 * 60 * 60 * 1000;
 
 console.log(`[SummaryTableLoader] Data source: ${dataSource}`);
 
+=======
+>>>>>>> mobile-ux-simplify
 export function SummaryTableLoader() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { showAqi } = useOutletContext<{ showAqi: boolean }>();
+  const { showAqi } = useOutletContext<OutletContextType>();
   const [searchParams] = useSearchParams();
   const regionFilter = searchParams.get('region');
-  const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);
-  const [isStaleBannerDismissed, setIsStaleBannerDismissed] = useState(false);
-  const [activeRegionTab, setActiveRegionTab] = useState<RegionTabType>('forecast');
+  const [activeRegionTab, setActiveRegionTab] =
+    useState<RegionTabType>('forecast');
   const appState = useAppSelector((state) => state.forecast);
 
-  // Track whether we need to auto-fetch data on mount
-  const [needsAutoFetch, setNeedsAutoFetch] = useState(false);
+  const [criteria, setCriteria] = useLocalStorage(
+    LS_WEATHER_CRITERIA_KEY,
+    EMPTY_CRITERIA,
+  ) as [WeatherCriteria, (c: WeatherCriteria) => void];
 
+<<<<<<< HEAD
   useEffect(() => {
     // Skip if Redux already has forecast data loaded
     // This prevents unnecessary localStorage reads when navigating back to Home
@@ -237,36 +254,42 @@ export function SummaryTableLoader() {
   const [dailyForecastFilter, setDailyForecastFilter] = useLocalStorage(
     LS_DAILY_FORECAST_FILTER_KEY,
     defaultDailyForecastFilter,
+=======
+  const matchedAreas: MatchedAreas = useMemo(
+    () =>
+      appState.isLoaded && appState.forecast
+        ? findMatchedAreas(null, appState.forecast.regions, { regionFilter })
+        : { totalMatchedLocations: 0 },
+    [appState.isLoaded, appState.forecast, regionFilter],
+>>>>>>> mobile-ux-simplify
   );
 
-  let matchedAreas: MatchedAreas = { totalMatchedLocations: 0 };
-  if (appState.isLoaded && appState.forecast) {
-    matchedAreas = findMatchedAreas(null, appState.forecast.regions, {
-      regionFilter,
-    });
-  }
-
   // Build list of all regions for navigation
-  const allRegions = appState.forecast?.regions?.allIds.map((id) => {
-    const region = appState.forecast!.regions.byId[id];
-    return {
-      name: region.name,
-      slug: region.name.toLowerCase().replace(/\s+/g, '-'),
-      description: region.description,
-    };
-  }) || [];
+  const allRegions =
+    appState.forecast?.regions?.allIds.map((id) => {
+      const region = appState.forecast!.regions.byId[id];
+      return {
+        name: region.name,
+        slug: region.name.toLowerCase().replace(/\s+/g, '-'),
+        description: region.description,
+      };
+    }) || [];
 
   // Get current region description for breadcrumbs
   const currentRegionDescription = regionFilter
-    ? allRegions.find((r) => r.slug === regionFilter)?.description || regionFilter
+    ? allRegions.find((r) => r.slug === regionFilter)?.description ||
+      regionFilter
     : null;
 
   // Get current region's search_key for trip reports
-  const currentRegionData = regionFilter && appState.forecast
-    ? appState.forecast.regions.allIds
-        .map((id) => appState.forecast!.regions.byId[id])
-        .find((r) => r.name.toLowerCase().replace(/\s+/g, '-') === regionFilter)
-    : null;
+  const currentRegionData =
+    regionFilter && appState.forecast
+      ? appState.forecast.regions.allIds
+          .map((id) => appState.forecast!.regions.byId[id])
+          .find(
+            (r) => r.name.toLowerCase().replace(/\s+/g, '-') === regionFilter,
+          )
+      : null;
 
   // Reset tab to forecast when region filter changes
   useEffect(() => {
@@ -279,52 +302,29 @@ export function SummaryTableLoader() {
 
   const summaryTableArgs: SummaryTableProps = {
     matchedAreas,
-    dailyForecastFilter,
-    setDailyForecastFilter,
+    criteria,
+    onCriteriaChange: setCriteria,
     forecastResponse: appState.forecast,
     showAqi,
   };
 
+  if (regionFilter && matchedAreas.totalMatchedLocations === 0) {
+    return (
+      <>
+        <Breadcrumbs
+          items={[{ label: 'Home', to: '/' }, { label: regionFilter }]}
+        />
+        <ErrorState
+          title='Region not found'
+          message={`There is no region called "${regionFilter}".`}
+        />
+      </>
+    );
+  }
+
   return (
     <>
-      {!isRefreshErrorDismissed && (
-        <RefreshErrorBanner
-          onRetry={handleManualRefresh}
-          onDismiss={() => {
-            setIsRefreshErrorDismissed(true);
-          }}
-        />
-      )}
-      {!isStaleBannerDismissed && isDataStale && appState.isLoaded && (
-        <StaleDataBanner
-          onRefresh={handleManualRefresh}
-          onDismiss={() => {
-            setIsStaleBannerDismissed(true);
-          }}
-        />
-      )}
-      {!appState.isLoaded && !appState.error && !appState.isFromCache && (
-        <>
-          <div className='loading'>
-            <h2>Weather loading...</h2>
-          </div>
-          <div className='loading'>
-            <img src={weatherLoading} alt='Loading...' />
-          </div>
-        </>
-      )}
-      {appState?.error && !appState.isFromCache && (
-        <div className='error'>
-          <h2>{appState.error?.message}</h2>
-          <div className='error-image'>
-            <img src={weatherLoadingError} alt='Error loading weather...' />
-          </div>
-          <button onClick={handleManualRefresh} className='error-retry-button'>
-            Retry
-          </button>
-        </div>
-      )}
-      {regionFilter && matchedAreas.totalMatchedLocations > 0 && (
+      {regionFilter && (
         <>
           <Breadcrumbs
             items={[
@@ -344,12 +344,10 @@ export function SummaryTableLoader() {
         </>
       )}
       {/* Forecast tab or non-filtered view */}
-      {((!regionFilter || activeRegionTab === 'forecast') &&
-        matchedAreas.totalMatchedLocations > 0) && (
-        <div className='table-wrapper'>
+      {(!regionFilter || activeRegionTab === 'forecast') &&
+        matchedAreas.totalMatchedLocations > 0 && (
           <SummaryTable {...summaryTableArgs} />
-        </div>
-      )}
+        )}
       {/* Trip Reports tab (only when filtered) */}
       {regionFilter && activeRegionTab === 'tripreports' && (
         <TripReports
