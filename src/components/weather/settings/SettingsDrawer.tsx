@@ -7,6 +7,7 @@ import {
 } from '../Constants';
 import { getCacheAge } from '../../../utils/forecastCache';
 import { MyLocationSetting } from '../my_location/MyLocation';
+import AboutSection from './AboutSection';
 import './SettingsDrawer.scss';
 
 interface SettingsDrawerProps {
@@ -188,6 +189,8 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               </div>
             </div>
           )}
+
+          <AboutSection isOpen={isOpen} />
         </div>
       </div>
     </div>

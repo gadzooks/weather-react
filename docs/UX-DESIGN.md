@@ -146,7 +146,7 @@ that fits it:
 | ----------------- | ---------------------------------------------------- | ------------------------------------------ |
 | Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list under the grid                  |
 | Date page         | Pulsing alert letters in the first column of the row | One-line summaries at the top, tap to open |
-| Location page     | Table cells for covered days flash                   | One-line summaries at the top, tap to open |
+| Location page     | Covered days flash; letters in the first column      | One-line summaries at the top, tap to open |
 | Location-day page | Day-strip chips flash                                | That day's alerts at the top               |
 
 - WSDOT pass reports become alerts only for chains required (for cars) or a
@@ -159,7 +159,10 @@ that fits it:
 - Reduced motion: a steady light-red tint instead of a flash; letters stay
   still.
 - Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
-  so an alert has the same letter on every page.
+  so an alert has the same letter on every page. Two alerts on one day
+  stack in the letter column rather than widening it.
+- A letter jumps to its alert in place (`utils/alertLink.ts`): no router
+  navigation, so the page doesn't re-render.
 - An alert that has ended stops flashing at that moment (`useAlertClock`).
   Its letter stays, muted and struck through, and its summary reads
   "expired …" in a faded box.
@@ -188,6 +191,10 @@ location". It is a normal grid row under "Near you", at the top. It updates
 quietly; a status line shows only while finding the position or when an
 update fails, and the last forecast stays visible with its age ("Showing the
 forecast from 2 h ago").
+
+**Refresh**: a forecast over an hour old refreshes by itself on open, on
+return to the app and on coming back online; nothing asks first. Only a
+failure shows ("Failed to update forecast", with Retry).
 
 **Date page** (`/:date`): one day, every location. Header, day strip, a
 sunrise/sunset/moon line, alerts, then a compact table: location, weather

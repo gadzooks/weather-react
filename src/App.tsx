@@ -11,7 +11,6 @@ import { useOfflineStatus } from './utils/useOfflineStatus';
 import { useAppSelector } from './app/hooks';
 import { useForecastLoader } from './app/useForecastLoader';
 import { ErrorState } from './components/ui/ErrorState';
-import { StaleDataBanner } from './components/weather/forecast_summary/StaleDataBanner';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
 import weatherLoading from './images/weather-loading.gif';
 import BottomNav from './components/weather/common/BottomNav';
@@ -29,9 +28,6 @@ import {
 } from './utils/weatherFilter';
 import './components/weather/forecast_summary/SummaryTableLoader.scss';
 import { warmUpApiSession } from './api/apiFetch';
-
-// Forecast older than this gets the "may be outdated" banner
-const STALE_THRESHOLD_MS = 3 * 60 * 60 * 1000;
 
 export interface OutletContextType {
   showAqi: boolean;
@@ -71,19 +67,12 @@ export function App() {
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);
 
-  const [isStaleDismissed, setIsStaleDismissed] = useState(false);
+  // An old forecast refreshes by itself (useForecastLoader); this banner
+  // only says when that failed. A new refresh brings it back if it fails again
   const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);
-  // A new refresh brings the banners back if it is still stale or fails again
   useEffect(() => {
-    if (appState.isRefreshing) {
-      setIsStaleDismissed(false);
-      setIsRefreshErrorDismissed(false);
-    }
+    if (appState.isRefreshing) setIsRefreshErrorDismissed(false);
   }, [appState.isRefreshing]);
-
-  const isDataStale =
-    !!appState.cacheTimestamp &&
-    Date.now() - appState.cacheTimestamp > STALE_THRESHOLD_MS;
 
   const outletContext: OutletContextType = {
     showAqi,
@@ -102,12 +91,6 @@ export function App() {
           <RefreshErrorBanner
             onRetry={refresh}
             onDismiss={() => setIsRefreshErrorDismissed(true)}
-          />
-        )}
-        {isDataStale && !isStaleDismissed && (
-          <StaleDataBanner
-            onRefresh={refresh}
-            onDismiss={() => setIsStaleDismissed(true)}
           />
         )}
         <Outlet context={outletContext} />

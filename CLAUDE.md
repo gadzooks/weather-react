@@ -74,8 +74,11 @@ Routes (SummaryTableLoader, DateDetail, LocationDetailWrapper, HourlyForecastPag
 API. It renders the loading/error state itself, so routes can assume
 `state.forecast.forecast` is set. Routes get `{ showAqi, refreshForecast }`
 from `useOutletContext<OutletContextType>()` (exported from `App.tsx`); use
-`refreshForecast` for any refresh/retry/pull-to-refresh. The stale-data and
-refresh-error banners also live in `App`, so they show on every page.
+`refreshForecast` for any refresh/retry/pull-to-refresh. The refresh-error
+banner also lives in `App`, so it shows on every page. A forecast older than
+`AUTO_REFRESH_MS` (1 h) refreshes by itself, without asking, on app open, on
+return to the app (`visibilitychange`) and on `online`; the user hears about
+it only if it fails.
 
 Past days: the API returns a day or two of history. Every view slices dates
 and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
@@ -171,6 +174,14 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 - **Auth:** Bearer token from `VITE_WEATHER_JWT_TOKEN`
 - **Retry logic:** 6 retries with 10-second timeout per request
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
+
+**Settings → About** shows what is deployed: the app's commit and last 5
+changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
+`__BUILD_INFO__`) and the Worker's, from `GET /health` → `build` (written at
+deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
+shows how fresh the data is: `forecast.fetchedAt`, set by the Worker's full
+build to when the oldest location was fetched from Visual Crossing (kept in
+the cached body, so it doesn't reset on a cache hit).
 
 ### Key Directories
 
@@ -417,7 +428,7 @@ VitePWA({
 
 ### Offline Data Flow
 
-1. **First load**: `useForecastLoader` shows the localStorage cache if there is one (`loadForecastFromCache()`), otherwise fetches from the API and saves via `saveForecastToCache()`
+1. **First load**: `useForecastLoader` shows the localStorage cache if there is one (`loadForecastFromCache()`), and refreshes it in the background if older than `AUTO_REFRESH_MS` (1 h, when online); otherwise fetches from the API and saves via `saveForecastToCache()`
 2. **Refresh**: `refreshForecast` fetches, saves to the cache, and keeps showing the old data with an error banner if the request fails
 3. **Banner display**: `OfflineStatusBanner` shows when `!navigator.onLine` or `isFromCache`
 

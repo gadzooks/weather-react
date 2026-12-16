@@ -186,6 +186,10 @@ function LocationDetail(props: LocationDetailProps) {
               parsedDates={parsedDates}
               weekends={weekends}
               alertDays={alertDays}
+              alertIds={alertIds}
+              alertsById={alertsById}
+              letterIds={allAlertIds}
+              now={now}
               scores={scores}
               showAqi={showAqi}
               onDayClick={onDayClick}

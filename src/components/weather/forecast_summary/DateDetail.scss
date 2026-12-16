@@ -119,19 +119,6 @@ table.day-table.date-table {
   }
 }
 
-// Alert letters on rows with an alert today (styles/alerts.scss)
-table.day-table.date-table .alerts-col {
-  width: 28px;
-  padding: 0 0 0 6px;
-  text-align: center;
-  line-height: 1;
-  white-space: nowrap;
-
-  .wi-lightning {
-    color: var(--alert-bolt-color, #ff5a4a);
-  }
-}
-
 // Wind: direction arrow and speed
 .wind-indicator {
   display: inline-flex;

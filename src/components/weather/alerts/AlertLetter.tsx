@@ -8,6 +8,7 @@ import type { MouseEvent } from 'react';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { isAlertExpired } from '../../../utils/alertDays';
+import { jumpToAlert } from '../../../utils/alertLink';
 
 interface AlertLetterProps {
   alert: AlertInterface;
@@ -32,8 +33,13 @@ function AlertLetter({
       className={`${className}${expired ? ` ${className}--expired` : ''}`}
       aria-label={`Alert ${letter}: ${alert.event}${expired ? ' (ended)' : ''}`}
       title={`${alert.event}${expired ? ' (ended)' : ''}`}
-      // Rows open a page on tap; the letter only jumps to its alert
-      onClick={(e: MouseEvent) => e.stopPropagation()}
+      // Rows open a page on tap; the letter only jumps to its alert, without
+      // a router navigation (utils/alertLink)
+      onClick={(e: MouseEvent) => {
+        e.stopPropagation();
+        e.preventDefault();
+        jumpToAlert(alert.id);
+      }}
     >
       {letter}
     </a>

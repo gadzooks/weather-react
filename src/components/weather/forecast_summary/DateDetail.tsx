@@ -275,15 +275,17 @@ function DateRow({
     >
       {hasAlertColumn && (
         <td className='alerts-col'>
-          {dayAlerts.map((alert) => (
-            <AlertLetter
-              key={alert.id}
-              alert={alert}
-              allAlertIds={allAlertIds}
-              now={now}
-              className='alert-letter'
-            />
-          ))}
+          <span className='alert-letters'>
+            {dayAlerts.map((alert) => (
+              <AlertLetter
+                key={alert.id}
+                alert={alert}
+                allAlertIds={allAlertIds}
+                now={now}
+                className='alert-letter'
+              />
+            ))}
+          </span>
         </td>
       )}
       <th scope='row' className='location-cell'>

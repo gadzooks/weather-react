@@ -2,8 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
+import { buildInfo } from './scripts/buildInfo';
 
 export default defineConfig({
+  // Settings → About shows what is deployed
+  define: { __BUILD_INFO__: JSON.stringify(buildInfo()) },
   build: {
     outDir: 'build',
   },

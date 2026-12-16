@@ -45,6 +45,11 @@ export interface ForecastResponse {
   forecasts: ForecastsById;
   alertsById: AlertsById;
   allAlertIds: string[];
+  /**
+   * When the service fetched the oldest forecast in this response from its
+   * weather provider (ms since epoch). Missing from older services.
+   */
+  fetchedAt?: number;
 }
 
 export interface ForecastDates {

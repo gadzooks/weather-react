@@ -421,3 +421,77 @@
     transition: none;
   }
 }
+
+// About: app and forecast service versions with their latest changes
+.about-build {
+  padding: var(--spacing-sm, 8px) var(--spacing-md, 12px);
+  margin-bottom: var(--spacing-sm, 8px);
+  background: var(--color-bg-elevated, #2d323d);
+  border-radius: var(--radius-md, 8px);
+  color: var(--color-text-primary, #e8eaf0);
+  line-height: 1.25;
+}
+
+.about-build__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-sm, 8px);
+}
+
+.about-build__name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.about-build__commit,
+.about-build__meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-build__commit {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.about-build__when {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.about-build__data-age {
+  margin-top: 2px;
+  font-size: 0.9rem;
+}
+
+.about-build__changes {
+  margin: var(--spacing-sm, 8px) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+}
+
+.about-build__subject {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.about-build__meta {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+[data-theme='light'] .about-build {
+  background: #f5f5f5;
+
+  .about-build__changes li {
+    border-top-color: rgba(0, 0, 0, 0.08);
+  }
+}

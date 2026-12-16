@@ -3,11 +3,13 @@
 // Loads the forecast once for the whole app, so every route (including a
 // bookmarked /:date or /location/:slug/:date link) has data:
 //   1. Redux already has it → nothing to do
-//   2. localStorage cache with upcoming days → show it right away (the stale
-//      banner offers a refresh)
+//   2. localStorage cache with upcoming days → show it right away, and
+//      refresh it in the background if it is older than AUTO_REFRESH_MS
 //   3. no usable cache → fetch from the API
+// Coming back to the app (or back online) also refreshes a forecast older
+// than AUTO_REFRESH_MS, without asking.
 // Returns `refresh`, which fetches fresh data, saves it to the cache and keeps
-// the old data on screen if the request fails.
+// the old data on screen if the request fails (the error banner says so).
 
 import { useCallback, useEffect, useRef } from 'react';
 import { parse } from 'fecha';
@@ -29,6 +31,12 @@ import { updatePassConditions } from './passConditions';
 
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 const FORECAST_URL = `${import.meta.env.VITE_WEATHER_API}/forecasts/${DATA_SOURCE}`;
+
+/** A forecast older than this refreshes by itself on open or return */
+export const AUTO_REFRESH_MS = 60 * 60 * 1000;
+
+const isOlderThanAutoRefresh = (timestamp: number | undefined) =>
+  !!timestamp && Date.now() - timestamp > AUTO_REFRESH_MS;
 
 async function fetchForecastJson() {
   const response = await apiFetch(FORECAST_URL, {
@@ -66,6 +74,11 @@ export function useForecastLoader() {
   const pointEnabled = useAppSelector((state) => !!state.forecast.pointEnabled);
   const pointEnabledRef = useRef(pointEnabled);
   pointEnabledRef.current = pointEnabled;
+  const cacheTimestamp = useAppSelector(
+    (state) => state.forecast.cacheTimestamp,
+  );
+  const cacheTimestampRef = useRef(cacheTimestamp);
+  cacheTimestampRef.current = cacheTimestamp;
 
   const refresh = useCallback(async () => {
     if (inFlight.current) return;
@@ -126,18 +139,38 @@ export function useForecastLoader() {
           isLoaded: true,
           forecast: cached.forecast,
           error: null,
-          // Not the offline banner: the stale banner covers old data
+          // Not the offline banner: an old one refreshes below
           isFromCache: false,
           cacheTimestamp: cached.timestamp,
           dataSource: cached.dataSource,
         }),
       );
-      // The cached forecast is fine for a while; pass reports aren't
-      updatePassConditions(dispatch);
+      if (isOlderThanAutoRefresh(cached.timestamp) && navigator.onLine) {
+        // Old: keep it on screen and fetch a new one (passes included)
+        refresh();
+      } else {
+        // The cached forecast is fine for a while; pass reports aren't
+        updatePassConditions(dispatch);
+      }
     } else {
       refresh();
     }
   }, [dispatch, refresh]);
+
+  // Back to the app (an iPhone keeps it in memory for days) or back online:
+  // refresh an old forecast. Offline it waits for the `online` event.
+  useEffect(() => {
+    const refreshIfOld = () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+      if (isOlderThanAutoRefresh(cacheTimestampRef.current)) refresh();
+    };
+    document.addEventListener('visibilitychange', refreshIfOld);
+    window.addEventListener('online', refreshIfOld);
+    return () => {
+      document.removeEventListener('visibilitychange', refreshIfOld);
+      window.removeEventListener('online', refreshIfOld);
+    };
+  }, [refresh]);
 
   // The offline banner asks for a refresh with a window event
   useEffect(() => {
