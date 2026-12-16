@@ -2,6 +2,7 @@
 
 import './SummaryTable.scss';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { format, parse } from 'fecha';
 import { useNavigate, useNavigationType } from 'react-router-dom';
 import type { ForecastResponse } from '../../../interfaces/ForecastResponseInterface';
@@ -19,7 +20,9 @@ import {
   type WeatherCriteria,
 } from '../../../utils/weatherFilter';
 import FilterBar from './FilterBar';
-import { FROM_HOME } from '../../../utils/useDayNavigation';
+import { useFromHomeState } from '../../../utils/useDayNavigation';
+import { useAlertClock } from '../../../utils/alertDays';
+import { useAppSelector } from '../../../app/hooks';
 import FilterSheet from './FilterSheet';
 import { MyLocationButton, MyLocationStatus } from '../my_location/MyLocation';
 
@@ -56,12 +59,43 @@ function useGridScrollRestoration() {
   return ref;
 }
 
+/**
+ * The grid scrolls in its own box, which fills the screen from where it
+ * starts down to the bottom bar, so its last rows are never hidden behind
+ * the bar. Its top moves with whatever sits above it (banners, the filter
+ * line, region tabs): measure it and hand it to the CSS as --grid-top.
+ */
+function useGridFitsScreen(ref: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.setProperty('--grid-top', `${Math.max(0, Math.round(top))}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(measure);
+    observer?.observe(document.body);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+    };
+  });
+}
+
 export interface SummaryTableProps {
   forecastResponse: ForecastResponse | null;
   matchedAreas: MatchedAreas;
   criteria: WeatherCriteria;
   onCriteriaChange: (criteria: WeatherCriteria) => void;
   showAqi: boolean;
+  /** Filter sheet open; the bottom bar's Filter button opens it */
+  isFilterOpen?: boolean;
+  onFilterOpenChange?: (open: boolean) => void;
 }
 
 function SummaryTable({
@@ -70,10 +104,18 @@ function SummaryTable({
   criteria,
   onCriteriaChange,
   showAqi,
+  isFilterOpen: isFilterOpenProp,
+  onFilterOpenChange,
 }: SummaryTableProps) {
   const navigate = useNavigate();
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const fromHome = useFromHomeState();
+  const [isFilterOpenLocal, setIsFilterOpenLocal] = useState(false);
+  const isFilterOpen = isFilterOpenProp ?? isFilterOpenLocal;
+  const setIsFilterOpen = onFilterOpenChange ?? setIsFilterOpenLocal;
+  const pointEnabled = useAppSelector((s) => !!s.forecast.pointEnabled);
   const gridRef = useGridScrollRestoration();
+  useGridFitsScreen(gridRef);
+  const now = useAlertClock(forecastResponse?.alertsById);
 
   const allParsedDates = useMemo(
     () => (forecastResponse?.dates || []).map((d) => parse(d, 'YYYY-MM-DD')),
@@ -109,6 +151,7 @@ function SummaryTable({
     alertsById: forecastResponse?.alertsById || null,
     allAlerts: forecastResponse?.allAlertIds || null,
     foundAlerts,
+    now,
   };
 
   // With a filter active, hide locations (and then regions) with no match
@@ -135,7 +178,7 @@ function SummaryTable({
         matchingLocations={matches.matchingLocations}
         onOpen={() => setIsFilterOpen(true)}
         onClear={clearFilter}
-        extra={<MyLocationButton />}
+        extra={pointEnabled ? undefined : <MyLocationButton />}
       />
       <MyLocationStatus />
       <FilterSheet
@@ -196,7 +239,7 @@ function SummaryTable({
                       <button
                         type='button'
                         className={`button-2${isWeekendDate ? ' weekend' : ''}`}
-                        onClick={() => navigate(`/${dateKey}`, FROM_HOME)}
+                        onClick={() => navigate(`/${dateKey}`, fromHome)}
                       >
                         {format(date, 'DD')}
                       </button>
@@ -227,6 +270,8 @@ function SummaryTable({
         <AlertDetail
           allAlertIds={forecastResponse?.allAlertIds}
           alertsById={forecastResponse?.alertsById}
+          now={now}
+          backToTop
         />
       </div>
     </>

@@ -4,11 +4,11 @@ import './Location.scss';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
-import { getAlertIconFromAlerts } from '../../../model/alert';
-import { FROM_HOME } from '../../../utils/useDayNavigation';
+import { useFromHomeState } from '../../../utils/useDayNavigation';
 import { alertDayFlags } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import DayCell from './DayCell';
+import AlertLetter from '../alerts/AlertLetter';
 
 interface LocationProps {
   isWeekend: boolean[];
@@ -30,11 +30,15 @@ function Location({
   matches,
 }: LocationProps) {
   const navigate = useNavigate();
+  const fromHome = useFromHomeState();
   const { alertIds } = location;
+  const now = alertProps.now ?? Date.now();
+  // Only alerts still in effect flash; ended ones keep a muted letter
   const alertDays = alertDayFlags(
     alertIds,
     alertProps.alertsById,
     forecasts.map((d) => d.datetime),
+    now,
   );
   const slug = toSlug(location.description);
 
@@ -42,18 +46,24 @@ function Location({
     <tr className='weather-cell'>
       {alertProps.foundAlerts && (
         <td className='alerts-cell'>
-          {alertIds?.map((alert) => (
-            <a href={`#${alert}`} className='alert-icon' key={alert}>
-              {getAlertIconFromAlerts(alertProps, alert)}
-            </a>
-          ))}
+          {alertIds?.map((id) => {
+            const alert = alertProps.alertsById?.[id];
+            return alert ? (
+              <AlertLetter
+                key={id}
+                alert={alert}
+                allAlertIds={alertProps.allAlerts || []}
+                now={now}
+              />
+            ) : null;
+          })}
         </td>
       )}
       <td className='location-name'>
         <button
           type='button'
           className='forecast-button'
-          onClick={() => navigate(`/location/${slug}`, FROM_HOME)}
+          onClick={() => navigate(`/location/${slug}`, fromHome)}
         >
           {location.description}
         </button>
@@ -66,7 +76,7 @@ function Location({
           isWeekend={!!isWeekend[index]}
           hasAlert={alertDays[index]}
           match={matches ? !!matches[index] : undefined}
-          onClick={() => navigate(`/location/${slug}/${d.datetime}`, FROM_HOME)}
+          onClick={() => navigate(`/location/${slug}/${d.datetime}`, fromHome)}
         />
       ))}
     </tr>

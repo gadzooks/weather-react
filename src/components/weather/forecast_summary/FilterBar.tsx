@@ -1,5 +1,7 @@
 // FilterBar.tsx
-// Slim bar above the grid: opens the filter sheet and shows the active filter.
+// Slim line above the grid, shown only when it has something to say: the
+// active filter (tap to edit, ✕ to clear), or a one-time action such as
+// "My location". The filter itself opens from the bottom bar.
 
 import type { ReactNode } from 'react';
 import {
@@ -29,15 +31,7 @@ function FilterBar({
   extra,
 }: FilterBarProps) {
   if (!isActive) {
-    return (
-      <div className='filter-bar'>
-        <button type='button' className='filter-bar__open' onClick={onOpen}>
-          <i className='wi wi-thermometer' aria-hidden='true' /> Filter by
-          weather
-        </button>
-        {extra}
-      </div>
-    );
+    return extra ? <div className='filter-bar'>{extra}</div> : null;
   }
 
   return (

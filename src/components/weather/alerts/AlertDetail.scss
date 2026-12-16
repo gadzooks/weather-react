@@ -84,11 +84,42 @@ button.alert-summary {
   color: var(--color-text-secondary, #b4b9c9);
 }
 
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+
 .alert-link {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--color-accent-primary, #6b9bd1);
+}
+
+// Alerts sit under the home grid: one tap back up to it
+button.alert-back-to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-primary, #6b9bd1);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+// After the list: centred, on its own line
+.alert-details > button.alert-back-to-top {
+  display: flex;
+  margin: 0 auto;
 }
 
 table.alert-sections {
@@ -142,7 +173,8 @@ table.alert-sections {
     color: #e65100;
   }
 
-  .alert-link {
+  .alert-link,
+  button.alert-back-to-top {
     color: #0d47a1;
   }
 

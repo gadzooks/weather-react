@@ -7,16 +7,15 @@
   padding: 5px 2px;
   vertical-align: middle;
   cursor: pointer;
-  transition:
-    opacity var(--transition-fast, 150ms),
-    filter var(--transition-fast, 150ms),
-    background-color var(--transition-fast, 150ms);
+  transition: background-color var(--transition-fast, 150ms);
 
   &:active {
     background-color: rgba(107, 155, 209, 0.18);
   }
 
-  &.no-match {
+  // Fade the contents, not the cell: an alert day that doesn't match the
+  // filter still flashes full red (fading the whole cell turned it grey)
+  &.no-match .day-cell__inner {
     opacity: 0.22;
     filter: grayscale(1);
   }
@@ -29,6 +28,9 @@
 }
 
 .day-cell__inner {
+  transition:
+    opacity var(--transition-fast, 150ms),
+    filter var(--transition-fast, 150ms);
   display: flex;
   flex-direction: column;
   align-items: center;

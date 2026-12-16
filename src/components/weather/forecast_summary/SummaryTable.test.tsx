@@ -69,9 +69,11 @@ it('without a filter, marks no cells as match / no-match', () => {
   const { container } = renderTable();
   expect(container.querySelectorAll('td.no-match')).toHaveLength(0);
   expect(container.querySelectorAll('td.match')).toHaveLength(0);
+  // The filter opens from the bottom bar; above the grid only "My location"
   expect(
-    screen.getByRole('button', { name: /Filter by weather/ }),
-  ).toBeTruthy();
+    screen.queryByRole('button', { name: /Filter by weather/ }),
+  ).toBeNull();
+  expect(screen.getByRole('button', { name: /My location/ })).toBeTruthy();
 });
 
 it('hides locations with no matching day and dims non-matching cells', () => {

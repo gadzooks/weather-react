@@ -14,12 +14,19 @@ import { ErrorState } from './components/ui/ErrorState';
 import { StaleDataBanner } from './components/weather/forecast_summary/StaleDataBanner';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
 import weatherLoading from './images/weather-loading.gif';
-import { FloatingActionButton } from './components/weather/fab/FloatingActionButton';
+import BottomNav from './components/weather/common/BottomNav';
 import { SettingsDrawer } from './components/weather/settings/SettingsDrawer';
 import { OfflineStatusBanner } from './components/weather/forecast_summary/OfflineStatusBanner';
 import { RefreshSpinner } from './components/weather/forecast_summary/RefreshSpinner';
 import { UpdateToast } from './components/weather/forecast_summary/UpdateToast';
 import { syncAlertBlink } from './utils/syncAlertBlink';
+import useLocalStorage from './utils/localstorage';
+import { LS_WEATHER_CRITERIA_KEY } from './components/weather/Constants';
+import {
+  EMPTY_CRITERIA,
+  isCriteriaActive,
+  type WeatherCriteria,
+} from './utils/weatherFilter';
 import './components/weather/forecast_summary/SummaryTableLoader.scss';
 
 // Forecast older than this gets the "may be outdated" banner
@@ -29,6 +36,12 @@ export interface OutletContextType {
   showAqi: boolean;
   /** Fetch fresh forecast data (pull-to-refresh, retry buttons) */
   refreshForecast: () => Promise<void>;
+  /** Home-grid weather filter (saved in localStorage) */
+  criteria: WeatherCriteria;
+  setCriteria: (criteria: WeatherCriteria) => void;
+  /** The filter sheet; the bottom bar opens it from any page */
+  isFilterOpen: boolean;
+  setFilterOpen: (open: boolean) => void;
 }
 
 export function App() {
@@ -36,6 +49,11 @@ export function App() {
   const { fontSize, setFontSize } = useFontSize();
   const { showAqi, setShowAqi } = useShowAqi();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isFilterOpen, setFilterOpen] = useState(false);
+  const [criteria, setCriteria] = useLocalStorage(
+    LS_WEATHER_CRITERIA_KEY,
+    EMPTY_CRITERIA,
+  ) as [WeatherCriteria, (c: WeatherCriteria) => void];
 
   // Global online/offline status
   const isOnline = useOfflineStatus();
@@ -66,6 +84,10 @@ export function App() {
   const outletContext: OutletContextType = {
     showAqi,
     refreshForecast: refresh,
+    criteria,
+    setCriteria,
+    isFilterOpen,
+    setFilterOpen,
   };
 
   let page;
@@ -122,9 +144,18 @@ export function App() {
 
         {page}
       </div>
-      <FloatingActionButton
-        isOpen={isSettingsOpen}
-        onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+      <BottomNav
+        isFilterActive={isCriteriaActive(criteria)}
+        isFilterOpen={isFilterOpen}
+        onOpenFilter={() => {
+          setIsSettingsOpen(false);
+          setFilterOpen(true);
+        }}
+        isSettingsOpen={isSettingsOpen}
+        onToggleSettings={() => {
+          setFilterOpen(false);
+          setIsSettingsOpen(!isSettingsOpen);
+        }}
       />
       <SettingsDrawer
         isOpen={isSettingsOpen}

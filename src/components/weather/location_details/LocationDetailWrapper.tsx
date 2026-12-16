@@ -126,7 +126,6 @@ function LocationDetailWrapper() {
           nextLabel: nav.next && `Next location: ${names.get(nav.next)}`,
           onPrev: () => nav.goTo(nav.prev),
           onNext: () => nav.goTo(nav.next),
-          onHome: nav.goHome,
           dir: nav.dir,
         }}
       />

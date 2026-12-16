@@ -1,8 +1,10 @@
 // alertDays.ts
 // Which days a location's weather alerts cover: from the day it takes effect
 // (or today, when the onset is unknown) through the day it ends.
-// Used by every view that marks (blinks) alert days.
+// Used by every view that marks (blinks) alert days. An alert that has
+// ended no longer flashes; views show its letter or summary as expired.
 
+import { useEffect, useState } from 'react';
 import { format } from 'fecha';
 import type {
   AlertsById,
@@ -47,15 +49,59 @@ export function alertsForDate(
     });
 }
 
-/** For each date, whether any of the location's alerts covers it. */
+/** Whether the alert has ended (by `now`, in ms) */
+export function isAlertExpired(
+  alert: AlertInterface | undefined,
+  now: number = Date.now(),
+): boolean {
+  return !!alert?.endsEpoch && alert.endsEpoch * 1000 <= now;
+}
+
+/**
+ * For each date, whether any of the location's alerts that are still in
+ * effect covers it: these days flash. Ended alerts don't.
+ */
 export function alertDayFlags(
   alertIds: string[] | undefined,
   alertsById: AlertsById | null | undefined,
   dates: string[],
+  now: number = Date.now(),
 ): boolean[] {
-  return dates.map(
-    (date) => alertsForDate(alertIds, alertsById, date).length > 0,
+  return dates.map((date) =>
+    alertsForDate(alertIds, alertsById, date).some(
+      (alert) => !isAlertExpired(alert, now),
+    ),
   );
+}
+
+/**
+ * The current time, updated when the next alert ends, so a view stops
+ * flashing an alert (and shows it as expired) at that moment.
+ */
+export function useAlertClock(
+  alertsById: AlertsById | null | undefined,
+): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const nextEnd = Object.values(alertsById || {})
+      .map((alert) => (alert?.endsEpoch || 0) * 1000)
+      .filter((end) => end > now)
+      .sort((a, b) => a - b)[0];
+    if (!nextEnd) return undefined;
+    // setTimeout tops out at ~24.8 days; wake up then and look again
+    const delay = Math.min(nextEnd - now + 1000, 2 ** 31 - 1);
+    const timer = setTimeout(() => setNow(Date.now()), delay);
+    return () => clearTimeout(timer);
+  }, [alertsById, now]);
+  // Timers stall while a phone sleeps: catch up when the app comes back
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') setNow(Date.now());
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
+  return now;
 }
 
 /** "until Thu 4pm" */

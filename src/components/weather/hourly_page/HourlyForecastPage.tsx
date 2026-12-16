@@ -31,6 +31,7 @@ import {
 import {
   alertDayFlags,
   alertsForDate,
+  useAlertClock,
   locationAlertIds,
 } from '../../../utils/alertDays';
 import HourlyMetricCharts from './HourlyMetricCharts';
@@ -236,10 +237,11 @@ function HourlyForecastPage() {
     () => locationAlertIds(appState.forecast?.regions, location?.name),
     [appState.forecast?.regions, location?.name],
   );
+  const now = useAlertClock(alertsById);
   const dayAlerts = date ? alertsForDate(alertIds, alertsById, date) : [];
   const alertDays = useMemo(
-    () => alertDayFlags(alertIds, alertsById, forecastDates),
-    [alertIds, alertsById, forecastDates],
+    () => alertDayFlags(alertIds, alertsById, forecastDates, now),
+    [alertIds, alertsById, forecastDates, now],
   );
 
   const { swipe: swipeHandlers, dragStyle } = useDaySwipe(
@@ -452,7 +454,6 @@ function HourlyForecastPage() {
         nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
         onPrev={() => goToDay(prevDate)}
         onNext={() => goToDay(nextDate)}
-        onHome={goHome}
       />
 
       <DayStrip
@@ -471,6 +472,8 @@ function HourlyForecastPage() {
         <AlertDetail
           alertsById={alertsById}
           allAlertIds={dayAlerts.map((a) => a.id)}
+          letterIds={appState.forecast?.allAlertIds}
+          now={now}
         />
 
         <DaySummaryCard

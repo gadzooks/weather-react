@@ -4,8 +4,10 @@
 //
 // - A step replaces the history entry, so browser back leaves the page
 //   (to wherever you came from) instead of stepping back through each one.
-// - Links from the home grid pass `state: { from: 'home' }`; Home then goes
-//   back in history, so the grid returns at its scroll position.
+// - Links from the home grid (all regions) pass `state: { from: 'home' }`;
+//   Home then goes back in history, so the grid returns at its scroll
+//   position. From a one-region grid (/?region=…) they don't: going back
+//   there wouldn't be home, so Home opens / instead.
 // - `dir` says which way the last step went, for the slide-in.
 // - Swipe left = next, swipe right = previous (like turning a page).
 
@@ -23,6 +25,42 @@ export interface DayPageState {
 
 /** Navigation state for links from the home grid */
 export const FROM_HOME = { state: { from: 'home' } as DayPageState };
+
+/**
+ * Navigation state for a link on the grid: FROM_HOME on the full home grid,
+ * none on a one-region grid (history back from there isn't home).
+ */
+export function useFromHomeState() {
+  const { pathname, search } = useLocation();
+  return pathname === '/' && !search ? FROM_HOME : undefined;
+}
+
+/** Scroll the page and the home grid (it scrolls in its own box) to the top */
+export function scrollToTop() {
+  const reduce = window.matchMedia?.(
+    '(prefers-reduced-motion: reduce)',
+  )?.matches;
+  const behavior = reduce ? ('auto' as const) : ('smooth' as const);
+  window.scrollTo?.({ top: 0, behavior });
+  document
+    .querySelectorAll<HTMLElement>('.summary-grid-wrapper')
+    .forEach((el) => el.scrollTo?.({ top: 0, left: 0, behavior }));
+}
+
+/**
+ * Home: the full grid. On it already, scroll to the top (as a tab bar does).
+ * Opened from it, go back, so it returns where you left it. Otherwise open /.
+ */
+export function useGoHome() {
+  const navigate = useNavigate();
+  const { pathname, search, state } = useLocation();
+  const from = (state as DayPageState | null)?.from;
+  return () => {
+    if (pathname === '/' && !search) scrollToTop();
+    else if (from === 'home') navigate(-1);
+    else navigate('/');
+  };
+}
 
 /** Previous/next among `items` (in order), and Home */
 export function usePageNavigation(
@@ -48,10 +86,7 @@ export function usePageNavigation(
     });
   };
 
-  const goHome = () => {
-    if (state.from === 'home') navigate(-1);
-    else navigate('/');
-  };
+  const goHome = useGoHome();
 
   return { prev, next, goTo, goHome, dir: state.dir };
 }

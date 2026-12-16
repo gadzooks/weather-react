@@ -15,11 +15,16 @@ import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import AlertDetail from '../alerts/AlertDetail';
+import AlertLetter from '../alerts/AlertLetter';
 import DayNavHeader from '../common/DayNavHeader';
 import DayStrip from '../common/DayStrip';
 import WeatherIcon from '../main_page/WeatherIcon';
 import { WindIndicator, AQIBadge } from './DetailedWeatherComponents';
-import { alertsForDate } from '../../../utils/alertDays';
+import {
+  alertDayFlags,
+  alertsForDate,
+  useAlertClock,
+} from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
 import { hikeScore, hikeScoreTooltip } from '../../../utils/hikeScore';
@@ -60,6 +65,7 @@ function DateDetail() {
   const navigate = useNavigate();
   const { showAqi } = useOutletContext<OutletContextType>();
   const forecastResponse = useAppSelector((state) => state.forecast.forecast);
+  const now = useAlertClock(forecastResponse?.alertsById);
 
   // Only today and later; past days are hidden everywhere
   const forecastDates = forecastResponse?.dates || [];
@@ -67,7 +73,7 @@ function DateDetail() {
     firstUpcomingIndex(forecastDates.map((d) => parse(d, 'YYYY-MM-DD'))),
   );
 
-  const { prevDate, nextDate, goToDay, goHome, dir } = useDayNavigation(
+  const { prevDate, nextDate, goToDay, dir } = useDayNavigation(
     allDates,
     date,
     (day) => `/${day}`,
@@ -103,14 +109,12 @@ function DateDetail() {
     .map(forecastFor)
     .find(Boolean);
 
-  // Alerts in effect on each day, anywhere
-  const alertDays = allDates.map(
-    (day) => alertsForDate(allAlertIds, alertsById, day).length > 0,
-  );
+  // Alerts in effect on each day, anywhere (ended ones don't flash)
+  const alertDays = alertDayFlags(allAlertIds, alertsById, allDates, now);
   const todaysAlertIds = alertsForDate(allAlertIds, alertsById, date).map(
     (a) => a.id,
   );
-  // The bolt column only shows when some location has an alert this day
+  // The letter column only shows when some location has an alert this day
   const hasAlertColumn = regions.some((r) =>
     r.locations?.some(
       (l) => alertsForDate(l.alertIds || [], alertsById, date).length > 0,
@@ -134,7 +138,6 @@ function DateDetail() {
         nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
         onPrev={() => goToDay(prevDate)}
         onNext={() => goToDay(nextDate)}
-        onHome={goHome}
       />
 
       <DayStrip
@@ -161,6 +164,8 @@ function DateDetail() {
         <AlertDetail
           alertsById={alertsById}
           allAlertIds={todaysAlertIds}
+          letterIds={allAlertIds}
+          now={now}
           groupAbove={1}
         />
 
@@ -217,6 +222,8 @@ function DateDetail() {
                         day={day}
                         date={date}
                         alertsById={alertsById}
+                        allAlertIds={allAlertIds}
+                        now={now}
                         hasAlertColumn={hasAlertColumn}
                         showAqi={showAqi}
                       />
@@ -237,6 +244,8 @@ interface DateRowProps {
   day: DailyForecastInterface;
   date: string;
   alertsById: AlertsById;
+  allAlertIds: string[];
+  now: number;
   hasAlertColumn: boolean;
   showAqi: boolean;
 }
@@ -246,12 +255,14 @@ function DateRow({
   day,
   date,
   alertsById,
+  allAlertIds,
+  now,
   hasAlertColumn,
   showAqi,
 }: DateRowProps) {
   const navigate = useNavigate();
   const slug = toSlug(location.description);
-  // Alerts in effect here today get a red bolt that opens them
+  // Alerts here today: their letters (as on the home grid) open them
   const dayAlerts = alertsForDate(location.alertIds || [], alertsById, date);
   const score = hikeScore(day);
   const rain = Math.round(day.precipprob);
@@ -264,18 +275,15 @@ function DateRow({
     >
       {hasAlertColumn && (
         <td className='alerts-col'>
-          {dayAlerts.length > 0 && (
-            <a
-              href={`#${dayAlerts[0].id}`}
-              className='alert-bolt'
-              aria-label={`Weather alert: ${dayAlerts
-                .map((a) => a.event)
-                .join(', ')}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <i className='wi wi-lightning' aria-hidden='true' />
-            </a>
-          )}
+          {dayAlerts.map((alert) => (
+            <AlertLetter
+              key={alert.id}
+              alert={alert}
+              allAlertIds={allAlertIds}
+              now={now}
+              className='alert-letter'
+            />
+          ))}
         </td>
       )}
       <th scope='row' className='location-cell'>

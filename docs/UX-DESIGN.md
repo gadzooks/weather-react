@@ -108,8 +108,16 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
 
 ## Navigation and gestures
 
-- **Page header** (`common/DayNavHeader`): Home ⌂ · ‹ · title / subtitle · ›,
-  all 44px. Used by the date, location and location-day pages.
+- **Bottom bar** (`common/BottomNav`): Home · Filter · Settings, always on
+  screen, like an app's tab bar. Home opens the full grid (on it already,
+  it scrolls to the top); Filter opens the filter sheet on the grid from any
+  page and shows a green dot while a filter is on; Settings opens the
+  drawer. The page pads by `--bottom-nav-height` (index.css) so nothing
+  ends up behind it, and the grid's own scroll box ends where the bar
+  starts (`useGridFitsScreen` in `SummaryTable`). Anything else fixed to
+  the bottom (toasts) sits above it.
+- **Page header** (`common/DayNavHeader`): ‹ · title / subtitle · ›, all
+  44px. Used by the date, location and location-day pages.
 - **Day strip** (`common/DayStrip`): every forecast day as a 44px chip; the
   current day is filled with the accent colour and kept centred; alert days
   flash.
@@ -121,7 +129,8 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   `touch-action: pan-y`.
 - **History:** stepping (‹ ›, swipe, day strip) replaces the history entry,
   so browser back leaves the page instead of walking back through days.
-  Home returns to the grid at its scroll position when you came from it.
+  Home returns to the grid at its scroll position when you came from the
+  full grid; from a one-region grid (`/?region=…`) it opens `/` instead.
 - New pages open at the top (`<ScrollRestoration />`); the grid restores its
   own scroll position.
 - Don't add swipe where horizontal scrolling already lives (the home grid).
@@ -131,20 +140,29 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
 Alerts are the one thing allowed to shout. Each view marks them in the way
 that fits it:
 
-| View              | Alert days / rows                                         | Alert text                                 |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------ |
-| Home grid         | Whole cell flashes red; letter in the alerts column       | Alert list under the grid                  |
-| Date page         | Red ⚡ in the first column of rows with an alert that day | One-line summaries at the top, tap to open |
-| Location page     | Table cells for covered days flash                        | One-line summaries at the top, tap to open |
-| Location-day page | Day-strip chips flash                                     | That day's alerts at the top               |
+| View              | Alert days / rows                                    | Alert text                                 |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------ |
+| Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list under the grid                  |
+| Date page         | Pulsing alert letters in the first column of the row | One-line summaries at the top, tap to open |
+| Location page     | Table cells for covered days flash                   | One-line summaries at the top, tap to open |
+| Location-day page | Day-strip chips flash                                | That day's alerts at the top               |
 
 - The flash is a tint over the cell's own background (an inset shadow), so
   weekends and the current day still read through it. All flashes run in
   step (`utils/syncAlertBlink.ts`).
-- Reduced motion: a steady light-red tint instead of a flash; the bolt stays
+- Reduced motion: a steady light-red tint instead of a flash; letters stay
   still.
+- Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
+  so an alert has the same letter on every page.
+- An alert that has ended stops flashing at that moment (`useAlertClock`).
+  Its letter stays, muted and struck through, and its summary reads
+  "expired …" in a faded box.
+- A filter fades a non-matching cell's contents, not the cell, so an alert
+  day still flashes full red.
 - One-line summary: event name and "until Tue 1pm". Full text opens in
-  place; an alert letter or bolt links to it (`#alert-id`).
+  place; an alert letter links to it (`#alert-id`), opening a collapsed
+  group if needed. Under the grid, an open alert and the list end with
+  "Back to top".
 
 ## The views
 
@@ -153,8 +171,10 @@ phone: high temperature and names 1rem, rain chance 0.8rem, about five days
 on screen with the rest a sideways scroll away (phone sizes live in one block
 at the end of `DayCell.scss`). Each cell is one answer: condition icon, high temperature, and rain chance or snow only
 when it matters. Lows live on the day pages and in the filter. Weekends
-tinted. A one-line filter bar ("Filter by weather") opens a sheet;
-non-matching cells fade. Tap a cell for that location's day; a date header
+tinted. The bottom bar's Filter opens a sheet; non-matching cells fade, and
+a one-line summary of the active filter (tap to edit, ✕ to clear) sits above
+the grid. With no filter on, nothing sits above the grid but the one-time
+"📍 My location" button. Tap a cell for that location's day; a date header
 for that date; a location name for the location.
 
 **My location**: opt-in, never asked for before the user taps "📍 My

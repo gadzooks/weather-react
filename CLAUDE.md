@@ -82,7 +82,7 @@ and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
 
 ### My location (current position)
 
-Opt-in ("📍 My location" beside the filter, or Settings). On every refresh
+Opt-in ("📍 My location" above the grid, or Settings). On every refresh
 (app open if older than 15 min, pull to refresh, Refresh) it takes one
 coarse, low-power position (`utils/geolocation.ts`: no GPS, 15-min-old fix
 OK, rounded to ~1 km) and fetches
@@ -232,8 +232,11 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   location's `alertIds` on the location entries inside `regions`, not on
   `locations.byId`. Covered days get the global `.alert-for-this-day` red
   flash (`src/styles/alerts.scss`) on grid cells, location-table cells and
-  day-strip chips; the date page marks alert rows with a red bolt
-  (`.alert-bolt`) instead. `utils/syncAlertBlink.ts` keeps every flash in step.
+  day-strip chips; the date page marks alert rows with their letters
+  (`alerts/AlertLetter`, `.alert-letter`) instead. Ended alerts don't flash
+  (`alertDayFlags(..., now)`, `useAlertClock` re-renders when the next one
+  ends); their letters show muted and struck through.
+  `utils/syncAlertBlink.ts` keeps every flash in step.
 
 ### Day and location page navigation
 
@@ -244,10 +247,15 @@ left = next, right = previous; a swipe may start on rows and buttons, but not
 on a strip that scrolls sideways, a chart or a form control
 (`useSwipeNavigation`). Swipe pages set `touch-action: pan-y`. A step
 (arrows, swipe, day strip) uses `navigate(..., { replace: true })`, so browser
-back leaves the page instead of stepping through days. Links from the home grid pass
-`state: { from: 'home' }`; the day page's Home button then calls
-`navigate(-1)`, so the grid comes back at its scroll position (saved in
-sessionStorage by `SummaryTable`). `<ScrollRestoration />` in `App` opens new
+back leaves the page instead of stepping through days. Links from the full
+home grid pass `state: { from: 'home' }` (`useFromHomeState`; not from a
+one-region grid); Home in the bottom bar (`common/BottomNav`, `useGoHome`)
+then calls `navigate(-1)`, so the grid comes back at its scroll position
+(saved in sessionStorage by `SummaryTable`).
+
+The bottom bar (Home · Filter · Settings) is fixed; `App` owns the filter
+criteria and whether the sheet is open, and passes them to the grid through
+the outlet context. `<ScrollRestoration />` in `App` opens new
 pages at the top.
 
 ## Docker Support

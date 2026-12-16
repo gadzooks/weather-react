@@ -8,12 +8,6 @@ import {
 } from 'react-router-dom';
 import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
 import findMatchedAreas from '../../../utils/filterMatchedAreas';
-import useLocalStorage from '../../../utils/localstorage';
-import { LS_WEATHER_CRITERIA_KEY } from '../Constants';
-import {
-  EMPTY_CRITERIA,
-  type WeatherCriteria,
-} from '../../../utils/weatherFilter';
 import SummaryTable, { type SummaryTableProps } from './SummaryTable';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
@@ -26,17 +20,13 @@ import './SummaryTableLoader.scss';
 
 export function SummaryTableLoader() {
   const navigate = useNavigate();
-  const { showAqi } = useOutletContext<OutletContextType>();
+  const { showAqi, criteria, setCriteria, isFilterOpen, setFilterOpen } =
+    useOutletContext<OutletContextType>();
   const [searchParams] = useSearchParams();
   const regionFilter = searchParams.get('region');
   const [activeRegionTab, setActiveRegionTab] =
     useState<RegionTabType>('forecast');
   const appState = useAppSelector((state) => state.forecast);
-
-  const [criteria, setCriteria] = useLocalStorage(
-    LS_WEATHER_CRITERIA_KEY,
-    EMPTY_CRITERIA,
-  ) as [WeatherCriteria, (c: WeatherCriteria) => void];
 
   const matchedAreas: MatchedAreas = useMemo(
     () =>
@@ -88,6 +78,8 @@ export function SummaryTableLoader() {
     onCriteriaChange: setCriteria,
     forecastResponse: appState.forecast,
     showAqi,
+    isFilterOpen,
+    onFilterOpenChange: setFilterOpen,
   };
 
   if (regionFilter && matchedAreas.totalMatchedLocations === 0) {

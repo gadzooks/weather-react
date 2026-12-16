@@ -1,14 +1,15 @@
 // AlertDetail.tsx
-// Weather alerts as a list of one-line summaries (icon, event, when it ends).
-// Tap one to read the full text; it also opens when an alert link (#id)
-// points at it. Used on every page that lists alerts.
+// Weather alerts as a list of one-line summaries (letter, event, when it
+// ends). Tap one to read the full text; it also opens when an alert letter
+// (#id) points at it. Used on every page that lists alerts.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { formatAlertExpiry } from '../../../utils/date';
-import { alertUntil } from '../../../utils/alertDays';
+import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
+import { scrollToTop } from '../../../utils/useDayNavigation';
 import convertToSentence from '../../../utils/string';
 import {
   parseAlertDescription,
@@ -19,11 +20,46 @@ import './AlertDetail.scss';
 export interface AlertDetailProps {
   alertsById: AlertsById | undefined;
   allAlertIds: string[] | undefined;
+  /**
+   * Every alert id in the forecast, for the letters, so an alert has the
+   * same letter here as on the grid. Defaults to allAlertIds.
+   */
+  letterIds?: string[];
+  /** Current time (ms), for showing ended alerts; defaults to now */
+  now?: number;
+  /** Offer "Back to top" (the home grid, where alerts sit under the grid) */
+  backToTop?: boolean;
   /** With more alerts than this, show one summary line that opens the list */
   groupAbove?: number;
 }
 
-function AlertBody({ alert }: { alert: AlertInterface }) {
+const hashIs = (id: string) => window.location.hash === `#${id}`;
+
+/**
+ * Scroll to the top of the page, and drop the #alert from the address so
+ * tapping the same letter again opens and scrolls to it again.
+ */
+function backToTop() {
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, '', pathname + search);
+  scrollToTop();
+}
+
+function BackToTop() {
+  return (
+    <button type='button' className='alert-back-to-top' onClick={backToTop}>
+      <span aria-hidden='true'>↑</span> Back to top
+    </button>
+  );
+}
+
+function AlertBody({
+  alert,
+  showBackToTop,
+}: {
+  alert: AlertInterface;
+  showBackToTop: boolean;
+}) {
   const parsed = parseAlertDescription(alert.description || '');
   return (
     <div className='alert-body'>
@@ -51,16 +87,19 @@ function AlertBody({ alert }: { alert: AlertInterface }) {
             .join('.')}
         </div>
       )}
-      {alert.link && (
-        <a
-          className='alert-link'
-          href={alert.link}
-          target='_blank'
-          rel='noreferrer'
-        >
-          Full alert at weather.gov
-        </a>
-      )}
+      <div className='alert-actions'>
+        {alert.link && (
+          <a
+            className='alert-link'
+            href={alert.link}
+            target='_blank'
+            rel='noreferrer'
+          >
+            Full alert at weather.gov
+          </a>
+        )}
+        {showBackToTop && <BackToTop />}
+      </div>
     </div>
   );
 }
@@ -68,32 +107,43 @@ function AlertBody({ alert }: { alert: AlertInterface }) {
 function AlertItem({
   alert,
   icon,
+  now,
+  showBackToTop,
 }: {
   alert: AlertInterface;
   icon: string | null;
+  now: number;
+  showBackToTop: boolean;
 }) {
-  const [open, setOpen] = useState(
-    () => window.location.hash === `#${alert.id}`,
-  );
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(() => hashIs(alert.id));
 
   // An alert letter elsewhere on the page links here: open when followed
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash === `#${alert.id}`) setOpen(true);
+      if (hashIs(alert.id)) setOpen(true);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [alert.id]);
 
-  const isExpired =
-    alert.endsEpoch != null && alert.endsEpoch * 1_000 < Date.now();
+  // Shown only now (a group just opened for this link): bring it into view
+  useEffect(() => {
+    if (hashIs(alert.id)) ref.current?.scrollIntoView?.({ block: 'start' });
+  }, [alert.id]);
+
+  const isExpired = isAlertExpired(alert, now);
   // "until Thu 4pm" says when to plan around; "expired 2 hours ago" once over
   const expiry = isExpired
     ? formatAlertExpiry(alert.endsEpoch)
     : alertUntil(alert);
 
   return (
-    <div className={`alert${isExpired ? ' expired' : ''}`} id={alert.id}>
+    <div
+      ref={ref}
+      className={`alert${isExpired ? ' expired' : ''}`}
+      id={alert.id}
+    >
       <button
         type='button'
         className='alert-summary'
@@ -109,7 +159,7 @@ function AlertItem({
         </span>
         <span className='alert-chevron' aria-hidden='true' />
       </button>
-      {open && <AlertBody alert={alert} />}
+      {open && <AlertBody alert={alert} showBackToTop={showBackToTop} />}
     </div>
   );
 }
@@ -117,23 +167,44 @@ function AlertItem({
 function AlertDetail({
   alertsById,
   allAlertIds,
+  letterIds,
+  now = Date.now(),
+  backToTop: showBackToTop = false,
   groupAbove = Infinity,
 }: AlertDetailProps) {
-  const [groupOpen, setGroupOpen] = useState(false);
   const alerts = (allAlertIds || [])
     .map((id) => alertsById?.[id])
     .filter((a): a is AlertInterface => !!a);
+  const linkedHere = () => alerts.some((a) => hashIs(a.id));
+  const [groupOpen, setGroupOpen] = useState(linkedHere);
+
+  // A letter linking to an alert inside the closed group opens the group
+  useEffect(() => {
+    const onHash = () => {
+      if (linkedHere()) setGroupOpen(true);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
+
   if (!allAlertIds || alerts.length === 0) return null;
 
   const list = alerts.map((alert) => (
     <AlertItem
       key={alert.id}
       alert={alert}
-      icon={getAlertIconFromAllAlerts(allAlertIds, alert.id)}
+      icon={getAlertIconFromAllAlerts(letterIds || allAlertIds, alert.id)}
+      now={now}
+      showBackToTop={showBackToTop}
     />
   ));
   if (alerts.length <= groupAbove) {
-    return <div className='alert-details alert-warning'>{list}</div>;
+    return (
+      <div className='alert-details alert-warning'>
+        {list}
+        {showBackToTop && <BackToTop />}
+      </div>
+    );
   }
 
   // Many alerts (often the same advisory for several zones): one line first
@@ -156,6 +227,7 @@ function AlertDetail({
         </button>
         {groupOpen && <div className='alert-group__list'>{list}</div>}
       </div>
+      {showBackToTop && <BackToTop />}
     </div>
   );
 }
