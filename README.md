@@ -1,6 +1,8 @@
 # Basics
-- this website is deployed on https://dashboard.render.com/
-- the Express JS api is deployed on : AWS API Gateway + Lambda
+- Production: https://weather.weekendwanderings.com, the Render static site
+  `prod-weather-react-static`, which auto-deploys every push to `master`.
+  See [DEPLOYMENT.md](DEPLOYMENT.md).
+- The API is the Cloudflare Worker in weather-expressjs.
 
 ## Render.com Deployment Configuration
 
@@ -8,7 +10,7 @@
 
 - **Node Version:** `24.x`
 - **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
-- **Publish Directory:** `dist`
+- **Publish Directory:** `build`
 - **Environment Variables:** `VITE_WEATHER_API`, `VITE_WEATHER_JWT_TOKEN`
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
@@ -24,7 +26,7 @@ export VITE_WEATHER_API=https://4gpn105y9k.execute-api.us-west-1.amazonaws.com/l
 yarn build
 
 # push changes to s3
-aws s3 sync dist s3://weather-react-static-site
+aws s3 sync build s3://weather-react-static-site
 ```
 
 # Study these more :
@@ -128,7 +130,7 @@ Use `yarn test:coverage` to generate a coverage report.
 
 ### `yarn build`
 
-Builds the app for production to the `dist` folder.\
+Builds the app for production to the `build` folder.\
 It correctly bundles React in production mode and optimizes the build for the best performance.
 
 The build is minified and the filenames include the hashes.\

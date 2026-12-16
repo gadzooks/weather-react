@@ -24,7 +24,7 @@ Weather forecast visualization app built with React 19.0 + TypeScript 5.x, using
 yarn dev                 # Start dev server on port 3000
 
 # Building
-yarn build               # Production build → dist/ directory
+yarn build               # Production build → build/ directory
 yarn build:qa            # QA environment build
 yarn build:production    # Production environment build
 yarn preview             # Preview production build on port 8080
@@ -332,37 +332,28 @@ docker run -it --rm \
 
 ## Deployment
 
-**Hosted on:**
+Full guide: [DEPLOYMENT.md](DEPLOYMENT.md).
 
-- Frontend: Render.com dashboard (auto-deploys on push to configured branches)
-- Backend API: AWS API Gateway + Lambda
+- **Production is Render static site `prod-weather-react-static`**, serving
+  https://weather.weekendwanderings.com (Render URL
+  `weather-react-static.onrender.com`, from before a rename). It
+  auto-deploys every push to **`master`**: to release, push or fast-forward
+  `master`. Render doesn't wait for GitHub CI, so test and build first.
+- QA (`qa` branch, qa-weather-react.onrender.com) and dev (`dev`,
+  dev-weather-react.onrender.com): `ci.yml` merges `master` into `qa` on
+  each master push, and open PRs into `dev`.
+- Not production: `weather-react.onrender.com` (old CRA service), the `prod`
+  branch and the manual "Deploy to Production" workflow (it pushes `prod`,
+  which nothing builds). CI's prod jobs are skipped (`ENABLE_PROD_DEPLOY`
+  unset).
+- Backend API: the Cloudflare Worker in weather-expressjs.
 
-**Render.com Configuration:**
-
-**Important:** This project uses Yarn 4.12.0 (specified in `package.json` via `packageManager` field). Corepack must be enabled before running Yarn commands.
-
-- **Node Version:** `24.x`
-- **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
-- **Publish Directory:** `dist`
-- **Environment Variables:**
-  - `VITE_WEATHER_API` - Backend API endpoint
-  - `VITE_WEATHER_JWT_TOKEN` - JWT authentication token
+**Render build settings:** `./build.sh` (`corepack yarn install && corepack
+yarn build`), publish directory **`build`** (Vite `outDir`), Node 24.x. Env
+vars per service: `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY` (Worker
+API), `VITE_DATA_SOURCE`; Vite bakes them in at build time.
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
-
-**Deploy to S3:**
-
-```bash
-# Set AWS profile
-export AWS_PROFILE=saa
-
-# Set backend endpoint for build
-export VITE_WEATHER_API=https://4gpn105y9k.execute-api.us-west-1.amazonaws.com/latest
-
-# Build and deploy
-yarn build
-aws s3 sync dist s3://weather-react-static-site
-```
 
 ## PWA & Offline Support
 
