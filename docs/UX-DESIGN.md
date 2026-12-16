@@ -109,7 +109,8 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
 ## Navigation and gestures
 
 - **Bottom bar** (`common/BottomNav`): Home · Filter · Settings, always on
-  screen, like an app's tab bar. Home opens the full grid (on it already,
+  screen, like an app's tab bar. One 44px row, icon beside label, over half
+  the home-indicator inset (the indicator only needs the bottom of it). Home opens the full grid (on it already,
   it scrolls to the top); Filter opens the filter sheet on the grid from any
   page and shows a green dot while a filter is on; Settings opens the
   drawer. The page pads by `--bottom-nav-height` (index.css) so nothing

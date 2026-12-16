@@ -7,7 +7,8 @@
 :root {
   /* The bottom bar (common/BottomNav) and the home-indicator inset under it.
      In rem so it grows with the font-size setting. */
-  --bottom-nav-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  /* One 44px row, plus half the home-indicator inset (BottomNav.scss) */
+  --bottom-nav-height: calc(2.75rem + env(safe-area-inset-bottom, 0px) * 0.5);
 }
 
 html {
