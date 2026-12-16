@@ -9,6 +9,7 @@ import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { formatAlertExpiry } from '../../../utils/date';
 import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
+import { isPassAlertId } from '../../../features/forecast/passAlerts';
 import { scrollToTop } from '../../../utils/useDayNavigation';
 import convertToSentence from '../../../utils/string';
 import {
@@ -60,10 +61,20 @@ function AlertBody({
   alert: AlertInterface;
   showBackToTop: boolean;
 }) {
-  const parsed = parseAlertDescription(alert.description || '');
+  // WSDOT pass reports (features/forecast/passAlerts) are already plain
+  // sentences, one per line; NWS text is ALL CAPS with * sections
+  const isPass = isPassAlertId(alert.id);
+  const parsed = isPass ? null : parseAlertDescription(alert.description || '');
   return (
     <div className='alert-body'>
-      {parsed ? (
+      {isPass && (
+        <div className='details'>
+          {(alert.description || '').split('\n').map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      )}
+      {!isPass && parsed && (
         <table className='alert-sections'>
           <tbody>
             {parsed.sections.map((section) => (
@@ -78,7 +89,8 @@ function AlertBody({
             ))}
           </tbody>
         </table>
-      ) : (
+      )}
+      {!isPass && !parsed && (
         <div className='details'>
           {(alert.description || '')
             .toLocaleLowerCase()
@@ -95,7 +107,7 @@ function AlertBody({
             target='_blank'
             rel='noreferrer'
           >
-            Full alert at weather.gov
+            {isPass ? 'Full report at WSDOT' : 'Full alert at weather.gov'}
           </a>
         )}
         {showBackToTop && <BackToTop />}

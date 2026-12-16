@@ -1,0 +1,96 @@
+import type { PassCondition } from '../interfaces/PassConditionInterface';
+import { passShortName, passStatus } from './passStatus';
+
+// Texts as WSDOT wrote them on 2026-12-15
+const pass = (roadCondition: string, ...texts: string[]): PassCondition => ({
+  id: 10,
+  name: 'Stevens Pass US 2',
+  elevationFt: 4061,
+  temperatureF: 24,
+  weather: '',
+  roadCondition,
+  restrictions: texts.map((text, i) => ({
+    direction: i ? 'Westbound' : 'Eastbound',
+    text,
+  })),
+  travelAdvisory: true,
+  updatedAt: null,
+});
+
+it('closed for the season or winter is muted, not an alert', () => {
+  expect(
+    passStatus(
+      pass(
+        'SR 410 Chinook Pass is closed for the season due to adverse conditions.',
+        'Closed for the season',
+      ),
+    ),
+  ).toEqual({ level: 'seasonal', label: 'Closed for winter', isAlert: false });
+  expect(
+    passStatus(
+      pass('SR 20 North Cascades Highway is closed for the winter from …'),
+    ).level,
+  ).toBe('seasonal');
+  expect(
+    passStatus(pass('Reports have ended for this season.', 'No restrictions')),
+  ).toMatchObject({ label: 'No reports this season', isAlert: false });
+});
+
+it('a closure now is an alert', () => {
+  expect(
+    passStatus(pass('Compact snow', 'Pass Closed', 'Pass Closed')),
+  ).toEqual({ level: 'closed', label: 'Closed', isAlert: true });
+  expect(
+    passStatus(
+      pass('Eastbound lanes closed at milepost 47 due to a collision.'),
+    ).isAlert,
+  ).toBe(true);
+});
+
+it('chains for cars are an alert; chains for trucks are not', () => {
+  expect(
+    passStatus(
+      pass(
+        'Compact snow and ice.',
+        'Chains are required on all vehicles except all wheel drive.',
+      ),
+    ),
+  ).toEqual({ level: 'chains', label: 'Chains required', isAlert: true });
+  expect(
+    passStatus(
+      pass(
+        'Bare and wet, with compacted snow and ice in places.',
+        'Traction Tires Required, Chains required on Vehicles over 10,000 gross vehicle weight.  Oversize Vehicles Prohibited.',
+      ),
+    ),
+  ).toEqual({
+    level: 'traction',
+    label: 'Traction tires required',
+    isAlert: false,
+  });
+});
+
+it('traction tires advised and no restrictions are plain', () => {
+  expect(
+    passStatus(
+      pass(
+        'Compact snow, slush and ice.',
+        'Traction Tires Advised, Oversize Vehicles Prohibited.',
+      ),
+    ),
+  ).toMatchObject({ label: 'Traction tires advised', isAlert: false });
+  expect(
+    passStatus(pass('Bare and wet', 'No restrictions', 'No restrictions')),
+  ).toEqual({ level: 'open', label: 'No restrictions', isAlert: false });
+  expect(passStatus(pass('Bare and wet'))).toMatchObject({
+    label: 'No restrictions',
+  });
+});
+
+it('shortens pass names', () => {
+  expect(passShortName('Stevens Pass US 2')).toBe('Stevens Pass');
+  expect(passShortName('Snoqualmie Pass I-90')).toBe('Snoqualmie Pass');
+  expect(passShortName('White Pass  US 12')).toBe('White Pass');
+  expect(passShortName('Mt. Baker Hwy SR 542')).toBe('Mt. Baker Hwy');
+  expect(passShortName('Tiger Mountain SR18')).toBe('Tiger Mountain');
+});

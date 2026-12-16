@@ -13,6 +13,7 @@ import SummaryTableLoader from './components/weather/forecast_summary/SummaryTab
 import DateDetail from './components/weather/forecast_summary/DateDetail';
 import LocationDetailWrapper from './components/weather/location_details/LocationDetailWrapper';
 import HourlyForecastPage from './components/weather/hourly_page/HourlyForecastPage';
+import RegionWebcamsPage from './components/weather/webcams/RegionWebcamsPage';
 import { store } from './app/store';
 import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
 
@@ -36,6 +37,10 @@ const router = createBrowserRouter([
       {
         path: 'location/:locationSlug/:date',
         element: <HourlyForecastPage />,
+      },
+      {
+        path: 'cams/:regionSlug',
+        element: <RegionWebcamsPage />,
       },
     ],
   },

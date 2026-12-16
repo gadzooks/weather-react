@@ -1,12 +1,15 @@
 // Region.tsx
 import './Region.scss';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { RegionInterface } from '../../../interfaces/RegionInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import Location from './Location';
 import WtaLink from '../location_details/WtaLink';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
+import { regionWebcams } from '../../../model/webcams';
+import { webcamsPath } from '../webcams/RegionWebcamsPage';
+import { useFromHomeState } from '../../../utils/useDayNavigation';
 
 export interface RegionProps {
   isWeekend: boolean[];
@@ -36,6 +39,7 @@ function Region({
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const currentRegionFilter = searchParams.get('region');
+  const fromHome = useFromHomeState();
 
   const regionSlug = region.name.toLowerCase().replace(/\s+/g, '-');
   const isFiltered = currentRegionFilter === regionSlug;
@@ -54,6 +58,16 @@ function Region({
         {alertProps.foundAlerts && <td className='region-alerts-cell' />}
         <td className='region-name-cell' colSpan={nameColSpan}>
           <WtaLink wtaRegion={searchKey} className='wta-link' />
+          {regionWebcams(region.name).length > 0 && (
+            <Link
+              to={webcamsPath(description)}
+              state={fromHome}
+              className='region-cams-link'
+              aria-label={`Webcams for ${description}`}
+            >
+              📷
+            </Link>
+          )}
           <button
             type='button'
             className='region-name-button'

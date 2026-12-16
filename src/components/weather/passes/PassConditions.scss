@@ -1,0 +1,77 @@
+// PassConditions.scss: one row per pass, two short lines, whole row tappable
+
+.passes {
+  margin: 0 0 8px;
+}
+
+.passes__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pass {
+  display: block;
+  min-height: 44px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.07));
+  color: var(--color-text-primary, #e8eaf0);
+  text-decoration: none;
+  line-height: 1.25;
+  touch-action: manipulation;
+}
+
+.pass__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.pass__name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pass__temp {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pass__status {
+  font-size: 1rem;
+}
+
+.pass__details {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--color-text-secondary, #b4b9c9);
+  font-size: 0.9rem;
+}
+
+// Chains required, closed: alerts, so alert red
+.pass--chains .pass__status,
+.pass--closed .pass__status {
+  color: #ff5a4a;
+  font-weight: 600;
+}
+
+// Closed for the season: expected, nothing to act on
+.pass--seasonal {
+  .pass__name,
+  .pass__status {
+    color: var(--color-text-secondary, #b4b9c9);
+    font-weight: 400;
+  }
+}
+
+// Alert red has its own light-theme shade
+[data-theme='light'] {
+  .pass--chains .pass__status,
+  .pass--closed .pass__status {
+    color: #c62828;
+  }
+}

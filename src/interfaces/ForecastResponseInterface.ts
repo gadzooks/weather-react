@@ -3,6 +3,7 @@ import type { RegionInterface } from './RegionInterface';
 import type { DailyForecastInterface } from './DailyForecastInterface';
 import type { AlertInterface } from './AlertInterface';
 import type { PointForecast } from '../features/forecast/pointForecast';
+import type { PassCondition } from './PassConditionInterface';
 
 /** Where the "My location" forecast is in its update */
 export type PointStatus = 'idle' | 'locating' | 'loading' | 'error';
@@ -73,6 +74,8 @@ export interface ForecastResponseStatus {
   point?: PointForecast | null;
   pointStatus?: PointStatus;
   pointError?: string | null;
+  /** WSDOT pass reports (GET /passes); chains/closed become alerts */
+  passes?: PassCondition[] | null;
 }
 
 export const DefaultForecastResponseStatus: ForecastResponseStatus = {
@@ -85,6 +88,7 @@ export const DefaultForecastResponseStatus: ForecastResponseStatus = {
   point: null,
   pointStatus: 'idle',
   pointError: null,
+  passes: null,
 };
 
 // dates: [

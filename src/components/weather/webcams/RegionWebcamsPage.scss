@@ -1,0 +1,12 @@
+// RegionWebcamsPage.scss: same frame as the date and location pages
+
+.region-webcams-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0.25rem 12px;
+  // The next region slides in from the side: never let that scroll the page
+  overflow-x: clip;
+  // Sideways moves are ours (swipe between regions); the page only scrolls
+  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+}

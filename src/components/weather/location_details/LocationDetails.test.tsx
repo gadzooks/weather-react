@@ -1,8 +1,10 @@
 // LocationDetails.test.tsx
 
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { parse } from 'fecha';
 import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { store } from '../../../app/store';
 import mockWeatherForecastNormalized from '../../../api/mockData';
 import type {
   ForecastDates,
@@ -49,9 +51,11 @@ function renderDetail(startIndex = 0) {
   return {
     forecast,
     ...render(
-      <MemoryRouter>
-        <LocationDetail {...props} />
-      </MemoryRouter>,
+      <Provider store={store}>
+        <MemoryRouter>
+          <LocationDetail {...props} />
+        </MemoryRouter>
+      </Provider>,
     ),
   };
 }
@@ -73,5 +77,15 @@ it('shows only the days it is given (past days are sliced off upstream)', () => 
   );
   expect(container.querySelector('.date-cell')?.textContent).toMatch(
     /^Mon\s*19$/,
+  );
+});
+
+it('has a Cams tab with the region webcams', () => {
+  const { getByRole, container } = renderDetail();
+  fireEvent.click(getByRole('button', { name: 'Cams' }));
+  const images = container.querySelectorAll('.webcams img');
+  expect(images.length).toBeGreaterThan(0);
+  expect(images[0].getAttribute('src')).toMatch(
+    /^https:\/\/images\.wsdot\.wa\.gov\/.+\.jpg\?t=\d+$/,
   );
 });

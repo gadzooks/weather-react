@@ -1,0 +1,90 @@
+// RegionWebcamsPage.tsx
+// /cams/:regionSlug: one region's pass reports and webcams (opened from
+// the 📷 link in a grid region heading). ‹ › and swipe step through the
+// regions that have cameras, in home-grid order.
+
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import { useAppSelector } from '../../../app/hooks';
+import { toSlug } from '../../../utils/slug';
+import { regionWebcams } from '../../../model/webcams';
+import {
+  usePageNavigation,
+  usePageSwipe,
+} from '../../../utils/useDayNavigation';
+import DayNavHeader from '../common/DayNavHeader';
+import Webcams from './Webcams';
+import PassConditions from '../passes/PassConditions';
+import { PASSES_BY_REGION } from '../../../model/passes';
+import './RegionWebcamsPage.scss';
+
+/** Path of a region's webcams page */
+export const webcamsPath = (regionDescription: string) =>
+  `/cams/${toSlug(regionDescription)}`;
+
+function RegionWebcamsPage() {
+  const { regionSlug } = useParams<{ regionSlug: string }>();
+  const regions = useAppSelector((state) => state.forecast.forecast?.regions);
+
+  // Regions with cameras, in home-grid order: slug → { name, description }
+  const camRegions = useMemo(() => {
+    const bySlug = new Map<string, { name: string; description: string }>();
+    (regions?.allIds || []).forEach((id) => {
+      const region = regions?.byId[id];
+      if (region && regionWebcams(region.name).length > 0) {
+        bySlug.set(toSlug(region.description), region);
+      }
+    });
+    return bySlug;
+  }, [regions]);
+  const slugs = [...camRegions.keys()];
+
+  const nav = usePageNavigation(slugs, regionSlug, (slug) => `/cams/${slug}`);
+  const prevLabel =
+    nav.prev && `Previous: ${camRegions.get(nav.prev)?.description}`;
+  const nextLabel =
+    nav.next && `Next: ${camRegions.get(nav.next)?.description}`;
+  const { swipe, dragStyle } = usePageSwipe({
+    hasPrev: !!nav.prev,
+    hasNext: !!nav.next,
+    onPrev: () => nav.goTo(nav.prev),
+    onNext: () => nav.goTo(nav.next),
+  });
+
+  const region = regionSlug ? camRegions.get(regionSlug) : undefined;
+  if (!region) {
+    return (
+      <div className='region-webcams-page'>
+        <p className='webcams__note'>No webcams for this area.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className='region-webcams-page'
+      onTouchStart={swipe.onTouchStart}
+      onTouchMove={swipe.onTouchMove}
+      onTouchEnd={swipe.onTouchEnd}
+    >
+      <DayNavHeader
+        title={region.description}
+        subtitle='Webcams'
+        prevLabel={prevLabel}
+        nextLabel={nextLabel}
+        onPrev={() => nav.goTo(nav.prev)}
+        onNext={() => nav.goTo(nav.next)}
+      />
+      <div
+        key={regionSlug}
+        className={`day-content${nav.dir ? ` day-content--from-${nav.dir}` : ''}`}
+        style={dragStyle}
+      >
+        <PassConditions passIds={PASSES_BY_REGION[region.name] || []} />
+        <Webcams cams={regionWebcams(region.name)} />
+      </div>
+    </div>
+  );
+}
+
+export default RegionWebcamsPage;
