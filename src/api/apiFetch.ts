@@ -49,8 +49,11 @@ export function createApiFetch(
       return fetcher(url, withAuth(options, legacyToken));
     }
 
-    const response = await fetcher(url, withAuth(options, await sessionToken()));
-    if (response.status !== 401) {
+    const token = await sessionToken();
+    const response = await fetcher(url, withAuth(options, token));
+    // No token means the challenge just failed: running it again would only
+    // double the wait before the caller shows its error
+    if (response.status !== 401 || !token) {
       return response;
     }
 
@@ -62,3 +65,15 @@ export function createApiFetch(
 
 const apiFetch = createApiFetch(sessionManager);
 export default apiFetch;
+
+/**
+ * Start the API session in the background, so the first request that needs
+ * the network (trip reports, a refresh) doesn't wait for the Turnstile
+ * challenge, which can take 10-15 s. The forecast often comes from the
+ * localStorage cache, so nothing else would start it. Failures are ignored:
+ * the next request tries again.
+ */
+export function warmUpApiSession(sessions: SessionManager = sessionManager) {
+  if (!sessions.enabled) return;
+  sessions.getSession().catch(() => {});
+}

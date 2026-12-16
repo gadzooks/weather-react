@@ -28,6 +28,7 @@ import {
   type WeatherCriteria,
 } from './utils/weatherFilter';
 import './components/weather/forecast_summary/SummaryTableLoader.scss';
+import { warmUpApiSession } from './api/apiFetch';
 
 // Forecast older than this gets the "may be outdated" banner
 const STALE_THRESHOLD_MS = 3 * 60 * 60 * 1000;
@@ -66,6 +67,9 @@ export function App() {
 
   // Alert days flash in step on every page
   useEffect(() => syncAlertBlink(), []);
+
+  // Have an API session ready before the first request needs one
+  useEffect(() => warmUpApiSession(), []);
 
   const [isStaleDismissed, setIsStaleDismissed] = useState(false);
   const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);

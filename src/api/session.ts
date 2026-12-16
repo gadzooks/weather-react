@@ -38,7 +38,9 @@ const TURNSTILE_SCRIPT =
 const STORAGE_KEY = 'weather-api-session';
 /** Renew this long before expiry so in-flight requests don't race it */
 const REFRESH_MARGIN_MS = 60_000;
-const CHALLENGE_TIMEOUT_MS = 15_000;
+// The invisible challenge has been measured at 10-15 s; at 15 s it timed out
+// often enough that the first request after opening the app failed
+const CHALLENGE_TIMEOUT_MS = 30_000;
 
 export interface SessionManagerOptions {
   siteKey?: string;
