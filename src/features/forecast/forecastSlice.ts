@@ -9,6 +9,20 @@ import {
 import type { DailyForecastInterface } from '../../interfaces/DailyForecastInterface';
 import type { PointStatus } from '../../interfaces/ForecastResponseInterface';
 import { injectPointForecast, type PointForecast } from './pointForecast';
+import { injectPassAlerts } from './passAlerts';
+import type { PassCondition } from '../../interfaces/PassConditionInterface';
+
+/** The API forecast plus "My location" and pass alerts, which are fetched
+ * separately and merged in whenever any of them changes */
+function withExtras(
+  forecast: ForecastResponse,
+  state: Pick<ForecastResponseStatus, 'point' | 'passes'>,
+): ForecastResponse {
+  return injectPassAlerts(
+    injectPointForecast(forecast, state.point),
+    state.passes,
+  );
+}
 
 const initialState: ForecastResponseStatus = DefaultForecastResponseStatus;
 
@@ -21,7 +35,7 @@ export const forecastSlice = createSlice({
       return {
         ...state,
         // "My location" stays at the top whatever the main forecast does
-        forecast: forecast ? injectPointForecast(forecast, state.point) : null,
+        forecast: forecast ? withExtras(forecast, state) : null,
         error: action.payload.error,
         isLoaded: action.payload.isLoaded,
         isFromCache: action.payload.isFromCache,
@@ -42,7 +56,7 @@ export const forecastSlice = createSlice({
     ) {
       return {
         ...state,
-        forecast: injectPointForecast(action.payload.forecast, state.point),
+        forecast: withExtras(action.payload.forecast, state),
         error: null,
         isLoaded: true,
         isFromCache: true,
@@ -81,7 +95,7 @@ export const forecastSlice = createSlice({
         state.pointStatus = 'idle';
         state.pointError = null;
         if (state.forecast) {
-          state.forecast = injectPointForecast(state.forecast, null);
+          state.forecast = withExtras(state.forecast, state);
         }
       }
     },
@@ -90,7 +104,14 @@ export const forecastSlice = createSlice({
       state.pointStatus = 'idle';
       state.pointError = null;
       if (state.forecast) {
-        state.forecast = injectPointForecast(state.forecast, action.payload);
+        state.forecast = withExtras(state.forecast, state);
+      }
+    },
+    /** New pass reports: their alerts replace the previous ones */
+    setPasses(state, action: PayloadAction<PassCondition[] | null>) {
+      state.passes = action.payload;
+      if (state.forecast) {
+        state.forecast = withExtras(state.forecast, state);
       }
     },
     setPointStatus(
@@ -112,5 +133,6 @@ export const {
   setPointEnabled,
   setPointForecast,
   setPointStatus,
+  setPasses,
 } = forecastSlice.actions;
 export default forecastSlice.reducer;

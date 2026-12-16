@@ -136,9 +136,26 @@ App (loads forecast, banners, settings)
 │       └── AlertDetail
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
-└── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
-                               charts in a collapsed <details>)
+├── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
+│                              charts in a collapsed <details>)
+└── /cams/:regionSlug          RegionWebcamsPage (📷 in a grid region heading)
 ```
+
+Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
+(keyed by region name). `webcams/Webcams` shows them on `/cams/:regionSlug`
+and in the location page's Cams tab (only for regions that have cameras).
+Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
+(`tapToLoad`) wait for a tap. They are not cached for offline use.
+
+Pass conditions: `app/passConditions.ts` fetches
+`{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
+refresh, in memory only. `utils/passStatus.ts` is the one place that reads a
+report (seasonal / closed / chains / traction / open; truck-only chains don't
+count). `model/passes.ts` maps WSDOT pass ids to regions and locations.
+Closed and chains-required become alerts (`features/forecast/passAlerts.ts`,
+ids `wsdot:<id>`, merged into the forecast like "My location", today only).
+`passes/PassConditions` shows one line per pass on `/cams/:regionSlug`, the
+Cams tab, and above the tabs on a pass location's page.
 
 ### API Integration
 

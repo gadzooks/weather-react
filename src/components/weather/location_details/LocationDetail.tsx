@@ -17,13 +17,17 @@ import LocationDetailChart, {
   type LocationDetailChartProps,
 } from './LocationDetailChart';
 import TripReports from './TripReports';
+import Webcams from '../webcams/Webcams';
+import { regionWebcams } from '../../../model/webcams';
+import PassConditions from '../passes/PassConditions';
+import { PASS_BY_LOCATION, PASSES_BY_REGION } from '../../../model/passes';
 import AlertDetail from '../alerts/AlertDetail';
 import { alertDayFlags, useAlertClock } from '../../../utils/alertDays';
 import LocationDayTable from './LocationDayTable';
 import { hikeScore } from '../../../utils/hikeScore';
 import { usePageSwipe } from '../../../utils/useDayNavigation';
 
-type TabType = 'forecast' | 'tripreports';
+type TabType = 'forecast' | 'cams' | 'tripreports';
 
 /** Previous/next location (home-grid order) */
 export interface LocationNav {
@@ -95,6 +99,15 @@ function LocationDetail(props: LocationDetailProps) {
     now,
   );
   const scores = forecast.map((day) => hikeScore(day));
+  const cams = regionWebcams(location.region);
+  // The location's own pass sits above the tabs; Cams lists the region's others
+  const ownPass = PASS_BY_LOCATION[location.name];
+  const regionPasses = (PASSES_BY_REGION[location.region] || []).filter(
+    (id) => id !== ownPass,
+  );
+  // Stepped to a location with no cameras while on Cams: show its forecast
+  const tab =
+    activeTab === 'cams' && cams.length === 0 ? 'forecast' : activeTab;
   const locProps: LocationDetailChartProps = {
     forecast,
     forecastDates,
@@ -130,24 +143,35 @@ function LocationDetail(props: LocationDetailProps) {
           now={now}
         />
 
+        {ownPass !== undefined && <PassConditions passIds={[ownPass]} />}
+
         <div className='tabs'>
           <button
             type='button'
-            className={`tab ${activeTab === 'forecast' ? 'active' : ''}`}
+            className={`tab ${tab === 'forecast' ? 'active' : ''}`}
             onClick={() => setActiveTab('forecast')}
           >
             Forecast
           </button>
+          {cams.length > 0 && (
+            <button
+              type='button'
+              className={`tab ${tab === 'cams' ? 'active' : ''}`}
+              onClick={() => setActiveTab('cams')}
+            >
+              Cams
+            </button>
+          )}
           <button
             type='button'
-            className={`tab ${activeTab === 'tripreports' ? 'active' : ''}`}
+            className={`tab ${tab === 'tripreports' ? 'active' : ''}`}
             onClick={() => setActiveTab('tripreports')}
           >
             Trip Reports
           </button>
         </div>
 
-        {activeTab === 'forecast' && (
+        {tab === 'forecast' && (
           <>
             <LocationDetailChart {...locProps} />
             <LocationDayTable
@@ -162,11 +186,18 @@ function LocationDetail(props: LocationDetailProps) {
           </>
         )}
 
-        {activeTab === 'tripreports' && (
+        {tab === 'cams' && (
+          <>
+            <PassConditions passIds={regionPasses} />
+            <Webcams cams={cams} />
+          </>
+        )}
+
+        {tab === 'tripreports' && (
           <TripReports
             wtaRegion={location.wtaRegionKey}
             wtaSubRegion={location.sub_region}
-            isActive={activeTab === 'tripreports'}
+            isActive={tab === 'tripreports'}
           />
         )}
       </div>

@@ -25,6 +25,7 @@ import {
 import { firstUpcomingIndex } from '../utils/date';
 import type { ForecastResponse } from '../interfaces/ForecastResponseInterface';
 import { restorePointForecast, updatePointForecast } from './usePointForecast';
+import { updatePassConditions } from './passConditions';
 
 const DATA_SOURCE = import.meta.env.VITE_DATA_SOURCE || 'real';
 const FORECAST_URL = `${import.meta.env.VITE_WEATHER_API}/forecasts/${DATA_SOURCE}`;
@@ -74,6 +75,8 @@ export function useForecastLoader() {
     // "My location" is one small request: start it too, so it can land even
     // when the big one fails on a weak signal
     if (pointEnabledRef.current) updatePointForecast(dispatch);
+    // Pass reports are small too, and change by the hour
+    updatePassConditions(dispatch);
 
     try {
       const json = await fetchForecastJson();
@@ -129,6 +132,8 @@ export function useForecastLoader() {
           dataSource: cached.dataSource,
         }),
       );
+      // The cached forecast is fine for a while; pass reports aren't
+      updatePassConditions(dispatch);
     } else {
       refresh();
     }

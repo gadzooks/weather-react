@@ -47,6 +47,25 @@ tr.region-details td.region-name-cell {
     display: inline;
     vertical-align: middle;
   }
+
+  // 📷 webcams for the region. The row stays short; the tap area reaches
+  // past it to 44px (::before).
+  .region-cams-link {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 8px;
+    font-size: 1.1rem;
+    line-height: 1;
+    text-decoration: none;
+    touch-action: manipulation;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -12px -10px;
+    }
+  }
 }
 
 // Clickable region name button
@@ -59,7 +78,9 @@ tr.region-details td.region-name-cell {
   text-transform: inherit;
   letter-spacing: inherit;
   cursor: pointer;
-  transition: color 0.15s ease, text-decoration 0.15s ease;
+  transition:
+    color 0.15s ease,
+    text-decoration 0.15s ease;
   text-decoration: underline;
   text-decoration-color: var(--color-accent-primary, #6b9bd1);
   text-decoration-thickness: 1px;

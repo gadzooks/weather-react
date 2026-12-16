@@ -104,13 +104,22 @@ export function useAlertClock(
   return now;
 }
 
-/** "until Thu 4pm" */
+/** "4pm", "6:30am" */
+export function shortTime(date: Date): string {
+  const hour = date.getHours();
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  const minutes = date.getMinutes();
+  return `${h12}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}${hour < 12 ? 'am' : 'pm'}`;
+}
+
+/** "until Thu 4pm" (a pass report: "WSDOT report 7:09pm") */
 export function alertUntil(alert: AlertInterface): string {
   if (!alert.endsEpoch) return '';
+  // A WSDOT pass report (features/forecast/passAlerts) has no end of its
+  // own: say how fresh it is instead
+  if (alert.id.startsWith('wsdot:') && alert.onsetEpoch) {
+    return `WSDOT report ${shortTime(new Date(alert.onsetEpoch * 1000))}`;
+  }
   const end = new Date(alert.endsEpoch * 1000);
-  const hour = end.getHours();
-  const h12 = hour % 12 === 0 ? 12 : hour % 12;
-  const minutes = end.getMinutes();
-  const time = `${h12}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}${hour < 12 ? 'am' : 'pm'}`;
-  return `until ${format(end, 'ddd')} ${time}`;
+  return `until ${format(end, 'ddd')} ${shortTime(end)}`;
 }

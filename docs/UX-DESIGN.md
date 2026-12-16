@@ -148,6 +148,10 @@ that fits it:
 | Location page     | Table cells for covered days flash                   | One-line summaries at the top, tap to open |
 | Location-day page | Day-strip chips flash                                | That day's alerts at the top               |
 
+- WSDOT pass reports become alerts only for chains required (for cars) or a
+  closure now (`utils/passStatus.ts`); they cover today and read "WSDOT
+  report 7:09pm" instead of "until …". Traction tires and "closed for
+  winter" never turn red.
 - The flash is a tint over the cell's own background (an inset shadow), so
   weekends and the current day still read through it. All flashes run in
   step (`utils/syncAlertBlink.ts`).
@@ -192,7 +196,17 @@ for that location's day.
 **Location page** (`/location/:slug`): header with ‹ › between locations,
 alerts first, then Forecast / Trip Reports tabs. Forecast: the chart, then a
 table with one row per day (day, condition over cloud, high over low, rain,
-hike). Tap a day for the hourly page.
+hike). Cams (only where the region has cameras): its webcams. Tap a day for
+the hourly page.
+
+**Webcams** (`/cams/:region`, and the location page's Cams tab): one card
+per camera, image edge to edge with its name and source under it, "Loaded
+8:24 pm" and Reload on top. Images load only when shown; big ones (over
+~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
+regions with cameras. Reached from 📷 in a grid region heading. Above the
+cameras, one line per mountain pass: name, temperature, what it means
+("Traction tires advised"; red "Chains required" or "Closed"; muted "Closed
+for winter"), then road condition and report time. Tap for WSDOT's page.
 
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain
