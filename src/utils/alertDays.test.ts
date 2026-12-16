@@ -3,6 +3,7 @@ import {
   alertDayFlags,
   alertsForDate,
   alertUntil,
+  isAlertExpired,
   locationAlertIds,
 } from './alertDays';
 import type { RegionsById } from '../interfaces/ForecastResponseInterface';
@@ -84,14 +85,55 @@ describe('locationAlertIds', () => {
 });
 
 describe('alertDayFlags', () => {
+  const tueMorning = epoch(2026, 12, 15, 8) * 1000;
+
   it('flags each covered day', () => {
     expect(
-      alertDayFlags(['storm'], alertsById, [
-        '2026-12-16',
-        '2026-12-17',
-        '2026-12-18',
-      ]),
+      alertDayFlags(
+        ['storm'],
+        alertsById,
+        ['2026-12-16', '2026-12-17', '2026-12-18'],
+        tueMorning,
+      ),
     ).toEqual([true, true, false]);
+  });
+
+  it('flags every day of a multi-day alert that started days ago', () => {
+    const long = {
+      ...alert('long', epoch(2026, 12, 17, 16)),
+      onsetEpoch: epoch(2026, 12, 12, 4),
+    };
+    expect(
+      alertDayFlags(
+        ['long'],
+        { long },
+        ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'],
+        tueMorning,
+      ),
+    ).toEqual([true, true, true, false]);
+  });
+
+  it('stops flagging an alert once it has ended', () => {
+    const tueNight = epoch(2026, 12, 15, 23) * 1000;
+    // wind ended Tue 10pm; storm still runs to Thu
+    expect(
+      alertDayFlags(['wind'], alertsById, ['2026-12-15'], tueMorning),
+    ).toEqual([true]);
+    expect(
+      alertDayFlags(['wind'], alertsById, ['2026-12-15'], tueNight),
+    ).toEqual([false]);
+    expect(
+      alertDayFlags(['wind', 'storm'], alertsById, ['2026-12-15'], tueNight),
+    ).toEqual([true]);
+  });
+});
+
+describe('isAlertExpired', () => {
+  it('is true from the moment the alert ends', () => {
+    const end = alertsById.wind.endsEpoch * 1000;
+    expect(isAlertExpired(alertsById.wind, end - 1)).toBe(false);
+    expect(isAlertExpired(alertsById.wind, end)).toBe(true);
+    expect(isAlertExpired(undefined, end)).toBe(false);
   });
 });
 

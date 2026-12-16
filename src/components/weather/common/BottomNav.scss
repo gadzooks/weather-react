@@ -1,0 +1,113 @@
+// BottomNav.scss
+// Fixed bottom bar. Its height (with the home-indicator inset) is
+// --bottom-nav-height in index.css; the page pads by it.
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-fixed, 30);
+  display: flex;
+  justify-content: space-around;
+  height: var(--bottom-nav-height);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  box-sizing: border-box;
+  background: var(--color-bg-elevated, #2d323d);
+  border-top: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.07));
+}
+
+.bottom-nav__item {
+  flex: 1;
+  max-width: 160px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary, #b4b9c9);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &[aria-current='page'],
+  &[aria-expanded='true'] {
+    color: var(--color-accent-primary, #6b9bd1);
+  }
+
+  &--on {
+    color: #4ade80;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary, #6b9bd1);
+    outline-offset: -4px;
+    border-radius: 8px;
+  }
+}
+
+.bottom-nav__icon {
+  position: relative;
+  display: inline-flex;
+}
+
+// A filter is on: green dot on the icon, as on the grid's match outline
+.bottom-nav__dot {
+  position: absolute;
+  top: -1px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.bottom-nav__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+[data-theme='light'] {
+  .bottom-nav {
+    background: #ffffff;
+    border-top-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .bottom-nav__item {
+    color: #555;
+
+    &[aria-current='page'],
+    &[aria-expanded='true'] {
+      color: #1976d2;
+    }
+
+    &--on {
+      color: #15803d;
+    }
+  }
+
+  .bottom-nav__dot {
+    background: #16a34a;
+  }
+}

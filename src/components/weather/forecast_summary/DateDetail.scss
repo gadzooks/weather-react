@@ -119,11 +119,13 @@ table.day-table.date-table {
   }
 }
 
-// Red bolt on rows with an alert today (styles/alerts.scss)
+// Alert letters on rows with an alert today (styles/alerts.scss)
 table.day-table.date-table .alerts-col {
   width: 28px;
   padding: 0 0 0 6px;
   text-align: center;
+  line-height: 1;
+  white-space: nowrap;
 
   .wi-lightning {
     color: var(--alert-bolt-color, #ff5a4a);

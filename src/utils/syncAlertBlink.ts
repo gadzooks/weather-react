@@ -4,7 +4,7 @@
 // opening) would flash out of step with the rest. Pinning every alert
 // animation's start to the same moment keeps them all in step.
 
-const SYNCED = new Set(['alertFlash', 'alertBoltPulse']);
+const SYNCED = new Set(['alertFlash', 'alertLetterPulse']);
 
 function onAnimationStart(e: AnimationEvent) {
   if (!SYNCED.has(e.animationName)) return;

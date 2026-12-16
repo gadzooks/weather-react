@@ -4,6 +4,12 @@
    Global Dark Mode Styles - Mobile Optimized
    ============================================ */
 
+:root {
+  /* The bottom bar (common/BottomNav) and the home-indicator inset under it.
+     In rem so it grows with the font-size setting. */
+  --bottom-nav-height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 html {
   /* Font size is set dynamically via JavaScript (useFontSize hook) */
   /* Allow horizontal scrolling when needed */
@@ -222,4 +228,6 @@ td.day-cell,
   padding-top: env(safe-area-inset-top, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
+  /* Scroll the last content clear of the bottom bar */
+  padding-bottom: calc(var(--bottom-nav-height) + 8px);
 }

@@ -18,21 +18,20 @@ import LocationDetailChart, {
 } from './LocationDetailChart';
 import TripReports from './TripReports';
 import AlertDetail from '../alerts/AlertDetail';
-import { alertDayFlags } from '../../../utils/alertDays';
+import { alertDayFlags, useAlertClock } from '../../../utils/alertDays';
 import LocationDayTable from './LocationDayTable';
 import { hikeScore } from '../../../utils/hikeScore';
 import { usePageSwipe } from '../../../utils/useDayNavigation';
 
 type TabType = 'forecast' | 'tripreports';
 
-/** Previous/next location (home-grid order) and Home */
+/** Previous/next location (home-grid order) */
 export interface LocationNav {
   /** Screen-reader label for ‹; null when this is the first location */
   prevLabel: string | null;
   nextLabel: string | null;
   onPrev: () => void;
   onNext: () => void;
-  onHome: () => void;
   /** Which way the last step went, for the slide-in */
   dir?: 'next' | 'prev';
 }
@@ -42,7 +41,6 @@ const NO_NAV: LocationNav = {
   nextLabel: null,
   onPrev: () => {},
   onNext: () => {},
-  onHome: () => {},
 };
 
 export interface LocationDetailProps {
@@ -69,6 +67,7 @@ function LocationDetail(props: LocationDetailProps) {
     nav = NO_NAV,
   } = props;
   const [activeTab, setActiveTab] = useState<TabType>('forecast');
+  const now = useAlertClock(props.alertsById);
 
   // Swipe left/right for the next/previous location
   const { swipe, dragStyle } = usePageSwipe({
@@ -83,7 +82,7 @@ function LocationDetail(props: LocationDetailProps) {
   const location: LocationDetailData = deserializeLocationData(
     forecastDetailsForLocation,
   );
-  const { forecast, forecastDates, alertsById } = props;
+  const { forecast, forecastDates, alertsById, allAlertIds } = props;
 
   const { description, alertIds } = location;
   const { weekends } = forecastDates;
@@ -93,6 +92,7 @@ function LocationDetail(props: LocationDetailProps) {
     alertIds,
     alertsById,
     forecast.map((day) => day.datetime),
+    now,
   );
   const scores = forecast.map((day) => hikeScore(day));
   const locProps: LocationDetailChartProps = {
@@ -114,7 +114,6 @@ function LocationDetail(props: LocationDetailProps) {
         nextLabel={nav.nextLabel}
         onPrev={nav.onPrev}
         onNext={nav.onNext}
-        onHome={nav.onHome}
       />
 
       {/* The location's content: follows a swipe, then the next one slides in */}
@@ -124,7 +123,12 @@ function LocationDetail(props: LocationDetailProps) {
         style={dragStyle}
       >
         {/* Alerts first, one line each; tap for the full text */}
-        <AlertDetail alertsById={alertsById} allAlertIds={alertIds} />
+        <AlertDetail
+          alertsById={alertsById}
+          allAlertIds={alertIds}
+          letterIds={allAlertIds}
+          now={now}
+        />
 
         <div className='tabs'>
           <button

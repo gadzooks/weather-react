@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom';
 import {
   FROM_HOME,
+  useFromHomeState,
   useDayNavigation,
   usePageNavigation,
   usePageSwipe,
@@ -59,6 +60,39 @@ it('goes to the home page when not opened from it', async () => {
   const router = setup();
   await act(async () => nav.goHome());
   expect(router.state.location.pathname).toBe('/');
+  expect(router.state.historyAction).toBe('PUSH');
+});
+
+it('on a one-region grid, links do not count as from home', async () => {
+  let fromState: unknown = 'unset';
+  function Grid() {
+    fromState = useFromHomeState();
+    return <p>grid</p>;
+  }
+  const router = createMemoryRouter([{ path: '/', element: <Grid /> }], {
+    initialEntries: ['/?region=cascades'],
+  });
+  render(<RouterProvider router={router} />);
+  expect(fromState).toBeUndefined();
+  await act(async () => router.navigate('/'));
+  expect(fromState).toEqual(FROM_HOME);
+});
+
+it('Home from a page opened on a one-region grid opens the full grid', async () => {
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <p>home</p> },
+      { path: '/:date', element: <DayPage /> },
+    ],
+    {
+      initialEntries: ['/', '/?region=cascades', '/2026-12-15'],
+      initialIndex: 2,
+    },
+  );
+  render(<RouterProvider router={router} />);
+  await act(async () => nav.goHome());
+  expect(router.state.location.pathname).toBe('/');
+  expect(router.state.location.search).toBe('');
   expect(router.state.historyAction).toBe('PUSH');
 });
 

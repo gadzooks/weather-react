@@ -1,6 +1,7 @@
 // DayNavHeader.tsx
 // Header for pages you step through (one-day pages, location pages):
-// Home · ‹ · title / subtitle · ›. Navigation comes from usePageNavigation.
+// ‹ · title / subtitle · ›. Navigation comes from usePageNavigation; Home
+// is in the bottom bar (common/BottomNav).
 
 import type { ReactNode } from 'react';
 import './DayNavHeader.scss';
@@ -14,7 +15,6 @@ interface DayNavHeaderProps {
   nextLabel: string | null;
   onPrev: () => void;
   onNext: () => void;
-  onHome: () => void;
 }
 
 function DayNavHeader({
@@ -24,18 +24,9 @@ function DayNavHeader({
   nextLabel,
   onPrev,
   onNext,
-  onHome,
 }: DayNavHeaderProps) {
   return (
     <header className='day-nav-header'>
-      <button
-        type='button'
-        className='day-nav-header__btn day-nav-header__home'
-        onClick={onHome}
-        aria-label='Home: all locations'
-      >
-        <span aria-hidden='true'>⌂</span>
-      </button>
       <button
         type='button'
         className='day-nav-header__btn'

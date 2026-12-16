@@ -6,16 +6,6 @@ exports[`renders a snapshot 1`] = `
     class="filter-bar"
   >
     <button
-      class="filter-bar__open"
-      type="button"
-    >
-      <i
-        aria-hidden="true"
-        class="wi wi-thermometer"
-      />
-       Filter by weather
-    </button>
-    <button
       class="my-location-add"
       type="button"
     >
@@ -29,6 +19,7 @@ exports[`renders a snapshot 1`] = `
   </div>
   <div
     class="table-wrapper summary-grid-wrapper"
+    style="--grid-top: 0px;"
   >
     <table
       class="table styled-table summary-grid"

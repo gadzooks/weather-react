@@ -2,7 +2,7 @@
 
 .day-nav-header {
   display: grid;
-  grid-template-columns: 44px 44px 1fr 44px;
+  grid-template-columns: 44px 1fr 44px;
   align-items: center;
   gap: 4px;
   margin-bottom: 6px;
@@ -28,10 +28,6 @@
   &:active:not(:disabled) {
     transform: scale(0.94);
   }
-}
-
-.day-nav-header__home {
-  font-size: 1.35rem;
 }
 
 .day-nav-header__title {

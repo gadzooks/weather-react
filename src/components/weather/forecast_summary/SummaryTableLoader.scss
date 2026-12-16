@@ -27,11 +27,15 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   margin: 0;
-  max-height: 100vh;
-  height: 100vh;
-  // The grid fills the screen below the filter bar, like an app screen
-  max-height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
-  height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+  // The grid fills the screen from its top (--grid-top, measured in
+  // SummaryTable) down to the bottom bar, like an app screen, so its last
+  // rows scroll into view above the bar instead of behind it
+  --grid-height: max(
+    280px,
+    calc(100dvh - var(--grid-top, 52px) - var(--bottom-nav-height, 0px))
+  );
+  max-height: var(--grid-height);
+  height: var(--grid-height);
   background: var(--color-bg-primary);
 
   // iOS-native scrolling behavior
@@ -45,7 +49,7 @@
     border-radius: var(--radius-lg);
     margin-top: var(--spacing-md);
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
-    max-height: calc(100vh - var(--spacing-md));
+    max-height: calc(var(--grid-height) - var(--spacing-md));
     height: auto;
     scroll-snap-type: none; // Disable snap on desktop
   }
