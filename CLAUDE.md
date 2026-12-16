@@ -145,7 +145,9 @@ Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
 (keyed by region name). `webcams/Webcams` shows them on `/cams/:regionSlug`
 and in the location page's Cams tab (only for regions that have cameras).
 Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
-(`tapToLoad`) wait for a tap. They are not cached for offline use.
+(`tapToLoad`) wait for a tap. `useWebcamStamp` reloads them every
+`WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
+app only if the last load is that old. They are not cached for offline use.
 
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every

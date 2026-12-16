@@ -1,5 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import Webcams, { freshUrl } from './Webcams';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import Webcams, {
+  freshUrl,
+  resetWebcamStamp,
+  WEBCAM_REFRESH_MS,
+} from './Webcams';
 import { WEBCAMS_BY_REGION, regionWebcams } from '../../../model/webcams';
 import type { Webcam } from '../../../model/webcams';
 
@@ -58,4 +62,89 @@ it('links to the camera page when an image fails, and Reload retries', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
   expect(screen.getByAltText('Pass summit')).toBeInTheDocument();
+});
+
+describe('freshness', () => {
+  const src = () => screen.getByAltText('Pass summit').getAttribute('src');
+  const setVisibility = (state: 'visible' | 'hidden') => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => state,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 15, 19, 0));
+    resetWebcamStamp();
+  });
+  afterEach(() => {
+    setVisibility('visible');
+    vi.useRealTimers();
+  });
+
+  it('reloads every few minutes while on screen', () => {
+    render(<Webcams cams={[small]} />);
+    const first = src();
+    act(() => vi.advanceTimersByTime(WEBCAM_REFRESH_MS - 1000));
+    expect(src()).toBe(first);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(src()).not.toBe(first);
+    expect(screen.getByText(/^Updated 7:05 pm · every 5 min$/)).toBeTruthy();
+  });
+
+  it('a quick revisit reuses the images; a later one reloads', () => {
+    const { unmount } = render(<Webcams cams={[small]} />);
+    const first = src();
+    unmount();
+
+    vi.setSystemTime(new Date(2026, 11, 15, 19, 2));
+    const again = render(<Webcams cams={[small]} />);
+    expect(src()).toBe(first);
+    again.unmount();
+
+    vi.setSystemTime(new Date(2026, 11, 15, 19, 6));
+    render(<Webcams cams={[small]} />);
+    expect(src()).not.toBe(first);
+  });
+
+  it('pauses in the background and catches up on return', () => {
+    render(<Webcams cams={[small]} />);
+    const first = src();
+    act(() => setVisibility('hidden'));
+    act(() => vi.advanceTimersByTime(WEBCAM_REFRESH_MS * 3));
+    expect(src()).toBe(first);
+
+    act(() => setVisibility('visible'));
+    expect(src()).not.toBe(first);
+  });
+
+  it('waits offline and reloads when back online', () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get');
+    render(<Webcams cams={[small]} />);
+    const first = src();
+    onLine.mockReturnValue(false);
+    act(() => vi.advanceTimersByTime(WEBCAM_REFRESH_MS * 3));
+    expect(src()).toBe(first);
+
+    onLine.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(src()).not.toBe(first);
+    onLine.mockRestore();
+  });
+
+  it('Reload reloads now and restarts the wait', () => {
+    render(<Webcams cams={[small]} />);
+    act(() => vi.advanceTimersByTime(60_000));
+    const before = src();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    const reloaded = src();
+    expect(reloaded).not.toBe(before);
+    // The old schedule (4 min left) doesn't reload again
+    act(() => vi.advanceTimersByTime(WEBCAM_REFRESH_MS - 1000));
+    expect(src()).toBe(reloaded);
+  });
 });

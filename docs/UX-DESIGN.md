@@ -200,8 +200,10 @@ hike). Cams (only where the region has cameras): its webcams. Tap a day for
 the hourly page.
 
 **Webcams** (`/cams/:region`, and the location page's Cams tab): one card
-per camera, image edge to edge with its name and source under it, "Loaded
-8:24 pm" and Reload on top. Images load only when shown; big ones (over
+per camera, image edge to edge with its name and source under it, "Updated
+8:24 pm · every 5 min" and Reload on top. Images reload every 5 minutes
+while on screen, and on a visit or return to the app only once 5 minutes
+have passed (paused in the background and offline). Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
 regions with cameras. Reached from 📷 in a grid region heading. Above the
 cameras, one line per mountain pass: name, temperature, what it means
