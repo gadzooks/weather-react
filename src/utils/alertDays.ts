@@ -1,6 +1,7 @@
 // alertDays.ts
-// Which days a location's weather alerts cover: from the day it takes effect
-// (or today, when the onset is unknown) through the day it ends.
+// Which days a location's weather alerts cover: every day from today through
+// the day it ends. An alert reads as "until Wed 6pm", so it marks today too,
+// even when it takes effect later (its onset is not used for the days).
 // Used by every view that marks (blinks) alert days. An alert that has
 // ended no longer flashes; views show its letter or summary as expired.
 
@@ -33,7 +34,7 @@ export function locationAlertIds(
   return [...ids];
 }
 
-/** The location's alerts that are in effect on `date` (YYYY-MM-DD). */
+/** The location's alerts that cover `date` (YYYY-MM-DD): any that end that day or later. */
 export function alertsForDate(
   alertIds: string[] | undefined,
   alertsById: AlertsById | null | undefined,
@@ -44,8 +45,7 @@ export function alertsForDate(
     .map((id) => alertsById[id])
     .filter((alert): alert is AlertInterface => {
       if (!alert?.endsEpoch) return false;
-      if (date > localDay(alert.endsEpoch)) return false;
-      return !alert.onsetEpoch || date >= localDay(alert.onsetEpoch);
+      return date <= localDay(alert.endsEpoch);
     });
 }
 
