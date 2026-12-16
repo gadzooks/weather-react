@@ -50,16 +50,18 @@ describe('alertsForDate', () => {
   });
 });
 
-describe('alertsForDate with an onset', () => {
-  it('starts on the onset day', () => {
+describe('alertsForDate with a later onset', () => {
+  it('covers every day through the end, before the onset too', () => {
+    // A Small Craft Advisory issued Tue for Wed 8am-6pm reads "until Wed
+    // 6pm": both Tue and Wed are marked
     const later = {
-      ...alert('later', epoch(2026, 12, 19, 10)),
-      onsetEpoch: epoch(2026, 12, 18, 4),
+      ...alert('later', epoch(2026, 12, 16, 18)),
+      onsetEpoch: epoch(2026, 12, 16, 8),
     };
     const byId = { later };
+    expect(alertsForDate(['later'], byId, '2026-12-15')).toEqual([later]);
+    expect(alertsForDate(['later'], byId, '2026-12-16')).toEqual([later]);
     expect(alertsForDate(['later'], byId, '2026-12-17')).toEqual([]);
-    expect(alertsForDate(['later'], byId, '2026-12-18')).toEqual([later]);
-    expect(alertsForDate(['later'], byId, '2026-12-19')).toEqual([later]);
   });
 });
 

@@ -227,8 +227,8 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   reuse `dayCondition`, so the score never disagrees with the icon.
 - `src/utils/icon.ts` only holds `moonPhaseIcon`; alert icons are in
   `src/model/alert.ts`.
-- **`src/utils/alertDays.ts`** – which days an alert covers (onset day, or
-  today, through its end day) and `locationAlertIds`: the API puts a
+- **`src/utils/alertDays.ts`** – which days an alert covers (today through
+  its end day, even if it starts later: it reads "until Wed 6pm") and `locationAlertIds`: the API puts a
   location's `alertIds` on the location entries inside `regions`, not on
   `locations.byId`. Covered days get the global `.alert-for-this-day` red
   flash (`src/styles/alerts.scss`) on grid cells, location-table cells and
