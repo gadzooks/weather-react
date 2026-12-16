@@ -3,7 +3,12 @@
 //
 // Flow: run an invisible Cloudflare Turnstile challenge, POST its token to
 // `${VITE_WEATHER_API}/auth/session`, and use the returned session token as
-// `Authorization: Bearer <token>` until it expires (default 60 minutes).
+// `Authorization: Bearer <token>` until it expires (the Worker's
+// SESSION_TTL_MINUTES: 24 h on staging).
+//
+// The session is kept in localStorage, not sessionStorage: a home-screen app
+// gets a fresh sessionStorage on every launch, so it ran the 10-15 s
+// challenge each time it opened. Any script on the page could read either.
 //
 // Enabled only when VITE_TURNSTILE_SITE_KEY is set. Without it getSession()
 // resolves to null and requests behave as before (e.g. against Lambda).
@@ -118,7 +123,7 @@ export function createSessionManager(options: SessionManagerOptions = {}) {
     apiBase,
     getTurnstileToken = invisibleTurnstileToken,
     fetchFn = (...args: Parameters<typeof fetch>) => fetch(...args),
-    storage = typeof sessionStorage === 'undefined' ? undefined : sessionStorage,
+    storage = typeof localStorage === 'undefined' ? undefined : localStorage,
     now = Date.now,
   } = options;
 
