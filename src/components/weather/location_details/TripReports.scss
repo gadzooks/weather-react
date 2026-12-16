@@ -167,29 +167,50 @@
   }
 }
 
-// Loading states
-.loading-spinner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem 1rem;
-  color: var(--text-secondary, #aaa);
-
-  .spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid var(--border-color, #333);
-    border-top-color: var(--accent-color, #4a9eff);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-bottom: 1rem;
+// Loading: static placeholder cards in the shape of the real ones. No
+// shimmer: motion is for alerts (docs/UX-DESIGN.md)
+.trip-report-skeleton {
+  &:hover {
+    border-color: var(--border-color, #333);
   }
 
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  .trip-report-header {
+    cursor: default;
+  }
+
+  .skel {
+    display: block;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .skel-thumb {
+    width: 80px;
+    height: 60px;
+    flex-shrink: 0;
+  }
+
+  .skel-title {
+    width: 70%;
+    height: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .skel-meta {
+    width: 45%;
+    height: 0.8rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .skel-chips {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .skel-chip {
+    width: 3.5rem;
+    height: 1rem;
+    border-radius: 12px;
   }
 }
 
@@ -231,6 +252,10 @@
 // ============================================
 
 [data-theme='light'] {
+  .trip-report-skeleton .skel {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
   .trip-reports-header {
     border-bottom-color: #ddd;
 
@@ -291,15 +316,6 @@
 
     .view-on-wta {
       color: #0066cc;
-    }
-  }
-
-  .loading-spinner {
-    color: #666;
-
-    .spinner {
-      border-color: #ddd;
-      border-top-color: #0066cc;
     }
   }
 
