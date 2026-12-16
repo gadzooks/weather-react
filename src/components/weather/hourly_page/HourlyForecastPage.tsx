@@ -40,11 +40,11 @@ import type { OutletContextType } from '../../../App';
 import { fromSlugById } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
 import { extractHourlyFromRedux } from '../../../utils/extractHourlyFromRedux';
+import { FEELS_LIKE_SHOWN } from '../../../utils/feelsLike';
 
 // Hour cards only show a metric when it is worth reading
 const HOUR_PRECIP_SHOWN = 20;
 const HOUR_GUST_SHOWN = 20;
-const FEELS_LIKE_SHOWN = 5;
 
 interface DayStats {
   tempMax: number;
@@ -479,6 +479,7 @@ function HourlyForecastPage() {
         <DaySummaryCard
           day={dayForecast}
           stats={dayStats}
+          hours={hours}
           sunrise={sunTimes.sunrise}
           sunset={sunTimes.sunset}
           bestWindow={bestWindow}

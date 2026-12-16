@@ -71,6 +71,25 @@ describe('hikeScore', () => {
     expect(r.score).toBe(0);
   });
 
+  it('uses the feels-like high for wind chill and heat index', () => {
+    const at = (h: number, feelslike: number) => ({
+      datetime: `${h}:00:00`,
+      feelslike,
+    });
+    // High 38 is "Chilly", but wind makes it feel like 29: "Cold"
+    const cold = hikeScore(day({ tempmax: 38, hours: [at(13, 29)] }));
+    expect(cold.score).toBe(80);
+    expect(cold.reasons).toEqual(['Cold, feels 29° (-20)']);
+    // Humid 88 feels like 97: "Very hot"
+    expect(
+      hikeScore(day({ tempmax: 88, hours: [at(15, 97)] })).reasons,
+    ).toEqual(['Very hot, feels 97° (-30)']);
+    // Within 5° of the high: the high decides
+    expect(
+      hikeScore(day({ tempmax: 38, hours: [at(13, 34)] })).reasons,
+    ).toEqual(['Chilly, high 38° (-10)']);
+  });
+
   it('builds a tooltip', () => {
     expect(hikeScoreTooltip(hikeScore(day()))).toBe(
       'Hiking: Great (100/100)\nNo concerns',

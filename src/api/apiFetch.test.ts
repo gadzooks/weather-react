@@ -1,4 +1,4 @@
-import { createApiFetch } from './apiFetch';
+import { createApiFetch, warmUpApiSession } from './apiFetch';
 import type { SessionManager } from './session';
 
 const ok = () => new Response('{}', { status: 200 });
@@ -69,6 +69,29 @@ describe('createApiFetch', () => {
 
     await createApiFetch(manager, fetcher)('/geo');
     expect(authOf(fetcher.mock.calls[0])).toBeUndefined();
+  });
+
+  it('does not run a second challenge when the first one failed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const manager = sessions(['x']);
+    manager.getSession.mockRejectedValue(new Error('Turnstile timed out'));
+    const fetcher = vi.fn(async () => unauthorized());
+
+    const res = await createApiFetch(manager, fetcher)('/geo');
+    expect(res.status).toBe(401);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(manager.getSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('warms up the session in the background and ignores failures', async () => {
+    const manager = sessions(['x']);
+    manager.getSession.mockRejectedValue(new Error('offline'));
+    warmUpApiSession(manager);
+    expect(manager.getSession).toHaveBeenCalledTimes(1);
+
+    const disabled = sessions([], false);
+    warmUpApiSession(disabled);
+    expect(disabled.getSession).not.toHaveBeenCalled();
   });
 
   it('uses the legacy token when session auth is disabled', async () => {

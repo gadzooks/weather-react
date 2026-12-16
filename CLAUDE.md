@@ -225,6 +225,10 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
 - **`src/utils/hikeScore.ts`** – the one hiking score (0–100, Great/Fair/Poor
   with reasons), used by the location and date pages. Rain/snow penalties
   reuse `dayCondition`, so the score never disagrees with the icon.
+- **`src/utils/feelsLike.ts`** – the day's feels-like high (warmest daytime
+  hourly `feelslike`), shown only when 5°+ off the high (`FEELS_LIKE_SHOWN`).
+  The hike score uses it for cold/heat, so wind chill and heat index count;
+  the location-day summary card shows it under the temps.
 - `src/utils/icon.ts` only holds `moonPhaseIcon`; alert icons are in
   `src/model/alert.ts`.
 - **`src/utils/alertDays.ts`** – which days an alert covers (today through

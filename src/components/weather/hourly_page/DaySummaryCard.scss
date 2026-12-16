@@ -30,6 +30,8 @@
 
 .day-summary__temps {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 6px;
   font-variant-numeric: tabular-nums;
@@ -43,6 +45,14 @@
 
 .day-summary__low {
   font-size: 1.2rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+// Daytime feels-like high, only when it is 5°+ off the high
+.day-summary__feels {
+  flex-basis: 100%;
+  text-align: right;
+  font-size: 0.9rem;
   color: var(--color-text-secondary, #b4b9c9);
 }
 

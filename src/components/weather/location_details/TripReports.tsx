@@ -1,6 +1,6 @@
 // TripReports.tsx - Displays WTA trip reports with lazy loading
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type {
   TripReport,
   TripReportResponse,
@@ -9,6 +9,60 @@ import './TripReports.scss';
 import apiFetch from '../../../api/apiFetch';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
+
+// Loaded reports, per region, for the life of the page: going back to the
+// tab (or to a location in the same region) shows them at once. Same 30
+// minutes as the API's own cache.
+const CACHE_MS = 30 * 60 * 1000;
+interface CachedReports {
+  reports: TripReport[];
+  totalCount: number;
+  fetchedAt: number;
+}
+const reportsCache = new Map<string, CachedReports>();
+
+const cacheKey = (region: string, subRegion?: string) =>
+  `${region}|${subRegion && subRegion !== 'all' ? subRegion : ''}`;
+
+function freshReports(key: string): CachedReports | undefined {
+  const hit = reportsCache.get(key);
+  return hit && Date.now() - hit.fetchedAt < CACHE_MS ? hit : undefined;
+}
+
+/** For tests */
+export function clearTripReportsCache() {
+  reportsCache.clear();
+}
+
+/** Placeholder cards in the shape of the real ones, while they load */
+function TripReportsSkeleton() {
+  return (
+    <div className='trip-reports-container' aria-busy='true'>
+      <div className='trip-reports-header'>
+        <span className='total-count' role='status'>
+          Loading trip reports…
+        </span>
+      </div>
+      <div className='trip-reports-list' aria-hidden='true'>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className='trip-report-card trip-report-skeleton'>
+            <div className='trip-report-header'>
+              <div className='skel skel-thumb' />
+              <div className='trip-report-info'>
+                <div className='skel skel-title' />
+                <div className='skel skel-meta' />
+                <div className='skel-chips'>
+                  <span className='skel skel-chip' />
+                  <span className='skel skel-chip' />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 interface TripReportsProps {
   wtaRegion?: string;
@@ -92,26 +146,38 @@ function TripReportCard({ report }: { report: TripReport }) {
 }
 
 function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
-  const [reports, setReports] = useState<TripReport[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [page, setPage] = useState(1);
-  const [loadingState, setLoadingState] = useState<LoadingState>('idle');
+  const key = wtaRegion ? cacheKey(wtaRegion, wtaSubRegion) : '';
+  const cached = key ? freshReports(key) : undefined;
+  const [reports, setReports] = useState<TripReport[]>(cached?.reports ?? []);
+  const [totalCount, setTotalCount] = useState(cached?.totalCount ?? 0);
+  const [loadingState, setLoadingState] = useState<LoadingState>(
+    cached ? 'success' : 'idle',
+  );
   const [error, setError] = useState<string | null>(null);
-  const [hasFetched, setHasFetched] = useState(false);
+  // Retry bumps this, which runs the fetch again
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    // Only fetch when tab becomes active and we haven't fetched yet
-    if (!isActive || hasFetched || !wtaRegion) return;
+    if (!isActive || !wtaRegion) return undefined;
+
+    // Seen recently: show it, no request
+    const hit = freshReports(key);
+    if (hit) {
+      setReports(hit.reports);
+      setTotalCount(hit.totalCount);
+      setLoadingState('success');
+      return undefined;
+    }
+
+    // A response for a region we've left (or a later attempt) is ignored
+    let stale = false;
 
     const fetchReports = async () => {
       setLoadingState('loading');
       setError(null);
 
       try {
-        const params = new URLSearchParams({
-          region: wtaRegion,
-          page: String(page),
-        });
+        const params = new URLSearchParams({ region: wtaRegion, page: '1' });
         if (wtaSubRegion && wtaSubRegion !== 'all') {
           params.append('subregion', wtaSubRegion);
         }
@@ -127,26 +193,28 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
 
         const json = await response.json();
         const data: TripReportResponse = json.data;
+        reportsCache.set(key, {
+          reports: data.reports,
+          totalCount: data.totalCount,
+          fetchedAt: Date.now(),
+        });
+        if (stale) return;
 
         setReports(data.reports);
         setTotalCount(data.totalCount);
         setLoadingState('success');
-        setHasFetched(true);
       } catch (err) {
+        if (stale) return;
         setError(err instanceof Error ? err.message : 'Unknown error');
         setLoadingState('error');
       }
     };
 
     fetchReports();
-  }, [isActive, hasFetched, wtaRegion, wtaSubRegion, page]);
-
-  // Reset when region changes
-  useEffect(() => {
-    setHasFetched(false);
-    setReports([]);
-    setPage(1);
-  }, [wtaRegion, wtaSubRegion]);
+    return () => {
+      stale = true;
+    };
+  }, [isActive, key, wtaRegion, wtaSubRegion, attempt]);
 
   if (!wtaRegion) {
     return (
@@ -156,15 +224,8 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
     );
   }
 
-  if (loadingState === 'idle' || (loadingState === 'loading' && !hasFetched)) {
-    return (
-      <div className='trip-reports-container'>
-        <div className='loading-spinner'>
-          <div className='spinner' />
-          <p>Loading trip reports...</p>
-        </div>
-      </div>
-    );
+  if (loadingState === 'idle' || loadingState === 'loading') {
+    return <TripReportsSkeleton />;
   }
 
   if (loadingState === 'error') {
@@ -173,13 +234,7 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
         <div className='error-message'>
           <p>Failed to load trip reports</p>
           <p className='error-detail'>{error}</p>
-          <button
-            type='button'
-            onClick={() => {
-              setHasFetched(false);
-              setLoadingState('idle');
-            }}
-          >
+          <button type='button' onClick={() => setAttempt((n) => n + 1)}>
             Retry
           </button>
         </div>
