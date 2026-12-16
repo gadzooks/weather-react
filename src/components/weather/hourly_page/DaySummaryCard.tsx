@@ -4,9 +4,11 @@
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type {
   ActivityWindow,
+  HourlyForecastInterface,
   RainWindow,
 } from '../../../interfaces/HourlyForecastInterface';
 import classify, { SNOW_AMOUNT } from '../../../utils/dayCondition';
+import { feelsLikeHigh } from '../../../utils/feelsLike';
 import './DaySummaryCard.scss';
 
 export interface DaySummaryStats {
@@ -24,6 +26,8 @@ interface DaySummaryCardProps {
   day: DailyForecastInterface | undefined;
   /** Fallback stats computed from hourly data */
   stats: DaySummaryStats;
+  /** The day's hours, for the feels-like high when `day` has none */
+  hours?: HourlyForecastInterface[];
   sunrise: string | null;
   sunset: string | null;
   bestWindow: ActivityWindow | null;
@@ -61,6 +65,7 @@ function uvLabel(uv: number): string {
 function DaySummaryCard({
   day,
   stats,
+  hours = [],
   sunrise,
   sunset,
   bestWindow,
@@ -73,6 +78,12 @@ function DaySummaryCard({
   const snow = day?.snow ?? 0;
   const gust = day?.windgust ?? stats.maxWindGust;
   const uv = day?.uvindex ?? stats.maxUvIndex;
+  const feels = feelsLikeHigh({
+    tempmax: high,
+    sunriseEpoch: day?.sunriseEpoch,
+    sunsetEpoch: day?.sunsetEpoch,
+    hours: day?.hours?.length ? day.hours : hours,
+  });
 
   const { iconClass, label } = classify({
     tempmax: high,
@@ -104,6 +115,9 @@ function DaySummaryCard({
         <div className='day-summary__temps'>
           <span className='day-summary__high'>{Math.round(high)}°</span>
           <span className='day-summary__low'>{Math.round(low)}°</span>
+          {feels !== null && (
+            <span className='day-summary__feels'>feels {feels}°</span>
+          )}
         </div>
       </div>
 

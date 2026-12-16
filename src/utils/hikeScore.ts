@@ -2,14 +2,17 @@
 //
 // One hiking score (0-100) for a day, used by the location and date pages.
 // Starts at 100 and subtracts for rain/snow, temperature, wind and visibility.
+// Temperature is the daytime feels-like high when it differs from the high
+// (feelsLike.ts), so wind chill and heat index count; otherwise the high.
 // Rain and snow use the same "likely" / "possible" rules as the weather icons
 // (dayCondition), so a score never disagrees with the icon beside it.
 
 import { classifyCondition, type ConditionInput } from './dayCondition';
+import { feelsLikeHigh, type FeelsLikeInput } from './feelsLike';
 
 export type HikeRating = 'great' | 'fair' | 'poor';
 
-export interface HikeScoreInput extends ConditionInput {
+export interface HikeScoreInput extends ConditionInput, FeelsLikeInput {
   tempmax: number;
   windspeed?: number | null;
   windgust?: number | null;
@@ -48,12 +51,14 @@ export function hikeScore(day: HikeScoreInput): HikeScoreResult {
   else if (day.precipprob > 10)
     take(5, `${Math.round(day.precipprob)}% precip`);
 
-  const high = Math.round(day.tempmax);
-  if (high < 25) take(30, `Very cold, high ${high}°`);
-  else if (high < 35) take(20, `Cold, high ${high}°`);
-  else if (high < 45) take(10, `Chilly, high ${high}°`);
-  else if (high > 95) take(30, `Very hot, high ${high}°`);
-  else if (high > 85) take(15, `Hot, high ${high}°`);
+  const feels = feelsLikeHigh(day);
+  const high = feels ?? Math.round(day.tempmax);
+  const temp = feels === null ? `high ${high}°` : `feels ${high}°`;
+  if (high < 25) take(30, `Very cold, ${temp}`);
+  else if (high < 35) take(20, `Cold, ${temp}`);
+  else if (high < 45) take(10, `Chilly, ${temp}`);
+  else if (high > 95) take(30, `Very hot, ${temp}`);
+  else if (high > 85) take(15, `Hot, ${temp}`);
 
   const gust = day.windgust ?? 0;
   const wind = day.windspeed ?? 0;
