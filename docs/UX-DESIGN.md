@@ -80,6 +80,7 @@ Dark theme first; every colour has a light-theme counterpart.
 | Alert               | `#ff5a4a`, flash `rgba(255,69,58,.42)`  | `#c62828`, `rgba(229,57,53,.26)` | Alerts only. Red means "alert", nothing else. |
 | Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                           |
 | Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter         |
+| Pass open           | green `#8fd694`                         | `#2e7d32`                        | "No restrictions" on a pass line              |
 | Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                 |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
@@ -207,8 +208,10 @@ have passed (paused in the background and offline). Images load only when shown;
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
 regions with cameras. Reached from 📷 in a grid region heading. Above the
 cameras, one line per mountain pass: name, temperature, what it means
-("Traction tires advised"; red "Chains required" or "Closed"; muted "Closed
-for winter"), then road condition and report time. Tap for WSDOT's page.
+("Traction tires advised"; green "No restrictions"; red "Chains required" or
+"Closed"; muted "Closed for winter"), then road condition and report time.
+When WSDOT reports no temperature, this hour's forecast at the pass shows
+as "28° forecast". Tap for WSDOT's page.
 
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain

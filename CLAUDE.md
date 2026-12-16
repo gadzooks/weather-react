@@ -152,12 +152,16 @@ app only if the last load is that old. They are not cached for offline use.
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
 refresh, in memory only. `utils/passStatus.ts` is the one place that reads a
-report (seasonal / closed / chains / traction / open; truck-only chains don't
+report (seasonal / closed / chains / traction / clear / open; truck-only chains don't
 count). `model/passes.ts` maps WSDOT pass ids to regions and locations.
 Closed and chains-required become alerts (`features/forecast/passAlerts.ts`,
 ids `wsdot:<id>`, merged into the forecast like "My location", today only).
 `passes/PassConditions` shows one line per pass on `/cams/:regionSlug`, the
 Cams tab, and above the tabs on a pass location's page.
+WSDOT often has no temperature: the line then shows this hour's forecast at
+the pass (`PASS_FORECAST_LOCATION`, `utils/hourNow.ts`), marked "forecast".
+The Cams tab goes by the region that lists the location in `regions.byId`
+(as the grid's 📷 does), not the location's own `region` field.
 
 ### API Integration
 
