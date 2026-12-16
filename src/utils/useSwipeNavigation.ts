@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 
 interface SwipeNavigationConfig {
   onSwipeLeft?: () => void;
@@ -75,76 +75,74 @@ export function useSwipeNavigation(
     swipeVelocityThreshold = 0.3,
   } = config;
 
-  const [touchStart, setTouchStart] = useState<TouchPoint | null>(null);
-  const [currentTouch, setCurrentTouch] = useState<{
-    x: number;
-    y: number;
-  } | null>(null);
-  const [isSwipping, setIsSwipping] = useState(false);
-  const [swipeDirection, setSwipeDirection] = useState<'left' | 'right' | null>(
-    null,
-  );
+  // The finger's path lives in refs: a tap must not re-render the page (on a
+  // phone that re-render, chart and all, delayed the tap's click by a second
+  // or more). State changes only once the finger moves sideways, so the
+  // content can follow it.
+  const start = useRef<TouchPoint | null>(null);
+  const last = useRef<{ x: number; y: number } | null>(null);
+  const swiping = useRef(false);
+  const [offsetX, setOffsetX] = useState(0);
 
-  const resetState = useCallback(() => {
-    setTouchStart(null);
-    setCurrentTouch(null);
-    setIsSwipping(false);
-    setSwipeDirection(null);
+  const reset = useCallback(() => {
+    start.current = null;
+    last.current = null;
+    if (swiping.current) {
+      swiping.current = false;
+      setOffsetX(0);
+    }
   }, []);
 
   const onTouchStart = useCallback(
     (e: React.TouchEvent) => {
+      reset();
       if (disabled) return;
-
       if (startsInOwnGesture(e.target as HTMLElement, e.currentTarget)) {
         return;
       }
-
       const touch = e.touches[0];
-      setTouchStart({
-        x: touch.clientX,
-        y: touch.clientY,
-        time: Date.now(),
-      });
-      setCurrentTouch({ x: touch.clientX, y: touch.clientY });
+      start.current = { x: touch.clientX, y: touch.clientY, time: Date.now() };
+      last.current = { x: touch.clientX, y: touch.clientY };
     },
-    [disabled],
+    [disabled, reset],
   );
 
   const onTouchMove = useCallback(
     (e: React.TouchEvent) => {
-      if (!touchStart || disabled) return;
+      if (!start.current || disabled) return;
 
       const touch = e.touches[0];
-      const deltaX = touch.clientX - touchStart.x;
-      const deltaY = touch.clientY - touchStart.y;
+      last.current = { x: touch.clientX, y: touch.clientY };
+      const deltaX = touch.clientX - start.current.x;
+      const deltaY = touch.clientY - start.current.y;
 
-      // Determine if this is a horizontal swipe
-      const isHorizontal = Math.abs(deltaX) > Math.abs(deltaY) * 1.5;
-      const significantMove = Math.abs(deltaX) > 10; // 10px threshold
-
-      if (isHorizontal && significantMove) {
-        setIsSwipping(true);
-        setSwipeDirection(deltaX > 0 ? 'right' : 'left');
-        // React's touch listeners are passive, so preventDefault() can't stop
-        // scrolling here: swipe containers set `touch-action: pan-y` instead
+      // A horizontal move of more than 10px starts a swipe
+      if (
+        !swiping.current &&
+        Math.abs(deltaX) > Math.abs(deltaY) * 1.5 &&
+        Math.abs(deltaX) > 10
+      ) {
+        swiping.current = true;
       }
-
-      setCurrentTouch({ x: touch.clientX, y: touch.clientY });
+      // React's touch listeners are passive, so preventDefault() can't stop
+      // scrolling here: swipe containers set `touch-action: pan-y` instead
+      if (swiping.current) setOffsetX(deltaX);
     },
-    [touchStart, disabled],
+    [disabled],
   );
 
   const onTouchEnd = useCallback(
     (_e: React.TouchEvent) => {
-      if (!touchStart || !currentTouch || disabled) {
-        resetState();
+      const from = start.current;
+      const to = last.current;
+      if (!from || !to || disabled) {
+        reset();
         return;
       }
 
-      const deltaX = currentTouch.x - touchStart.x;
-      const deltaY = currentTouch.y - touchStart.y;
-      const deltaTime = Date.now() - touchStart.time;
+      const deltaX = to.x - from.x;
+      const deltaY = to.y - from.y;
+      const deltaTime = Date.now() - from.time;
       const velocity = Math.abs(deltaX) / deltaTime;
 
       const isHorizontal = Math.abs(deltaX) > Math.abs(deltaY) * 1.5;
@@ -153,7 +151,6 @@ export function useSwipeNavigation(
 
       if (isHorizontal && (meetsDistance || meetsVelocity)) {
         swallowNextClick();
-        // Execute swipe action
         if (deltaX < 0 && onSwipeLeft) {
           onSwipeLeft();
         } else if (deltaX > 0 && onSwipeRight) {
@@ -161,31 +158,24 @@ export function useSwipeNavigation(
         }
       }
 
-      resetState();
+      reset();
     },
     [
-      touchStart,
-      currentTouch,
       disabled,
       minSwipeDistance,
       swipeVelocityThreshold,
       onSwipeLeft,
       onSwipeRight,
-      resetState,
+      reset,
     ],
   );
-
-  const offsetX =
-    isSwipping && touchStart && currentTouch
-      ? currentTouch.x - touchStart.x
-      : 0;
 
   return {
     onTouchStart,
     onTouchMove,
     onTouchEnd,
-    isSwipping,
-    swipeDirection,
+    isSwipping: offsetX !== 0,
+    swipeDirection: offsetX === 0 ? null : offsetX > 0 ? 'right' : 'left',
     offsetX,
   };
 }

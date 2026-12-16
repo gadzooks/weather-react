@@ -157,3 +157,41 @@ it('leaves form controls their own gestures', () => {
   swipeLeft(getByLabelText('slider'));
   expect(onNext).not.toHaveBeenCalled();
 });
+
+it('does not re-render the page for a tap, only for a sideways drag', () => {
+  const onNext = vi.fn();
+  let areaRenders = 0;
+  function CountingArea() {
+    areaRenders += 1;
+    const { swipe } = usePageSwipe({
+      hasPrev: false,
+      hasNext: true,
+      onPrev: () => {},
+      onNext,
+    });
+    return (
+      <div
+        onTouchStart={swipe.onTouchStart}
+        onTouchMove={swipe.onTouchMove}
+        onTouchEnd={swipe.onTouchEnd}
+      >
+        <button type='button'>row</button>
+      </div>
+    );
+  }
+  const { getByRole } = render(<CountingArea />);
+  const row = getByRole('button');
+  const before = areaRenders;
+
+  // A tap, with the small jitter a finger makes
+  fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 100 }] });
+  fireEvent.touchMove(row, { touches: [{ clientX: 102, clientY: 101 }] });
+  fireEvent.touchEnd(row, { touches: [] });
+  expect(areaRenders).toBe(before);
+  expect(onNext).not.toHaveBeenCalled();
+
+  // A swipe re-renders (the content follows the finger) and steps
+  swipeLeft(row);
+  expect(areaRenders).toBeGreaterThan(before);
+  expect(onNext).toHaveBeenCalledTimes(1);
+});
