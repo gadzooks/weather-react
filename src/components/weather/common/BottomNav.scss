@@ -11,8 +11,11 @@
   display: flex;
   justify-content: space-around;
   height: var(--bottom-nav-height);
-  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
-    env(safe-area-inset-left, 0px);
+  // Half the home-indicator inset: the indicator takes only the bottom ~13px
+  // of the 34px, so the buttons stay clear of it and the bar is a third
+  // shorter than with the full inset
+  padding: 0 env(safe-area-inset-right, 0px)
+    calc(env(safe-area-inset-bottom, 0px) * 0.5) env(safe-area-inset-left, 0px);
   box-sizing: border-box;
   background: var(--color-bg-elevated, #2d323d);
   border-top: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.07));
@@ -22,11 +25,12 @@
   flex: 1;
   max-width: 160px;
   min-height: 44px;
+  // Icon beside its label: one 44px row instead of two stacked lines
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -37,8 +41,8 @@
   -webkit-tap-highlight-color: transparent;
 
   svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -83,7 +87,7 @@
 }
 
 .bottom-nav__label {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.1;
 }
