@@ -8,8 +8,10 @@
 //   3. no usable cache → fetch from the API
 // Coming back to the app (or back online) also refreshes a forecast older
 // than AUTO_REFRESH_MS, without asking.
-// Returns `refresh`, which fetches fresh data, saves it to the cache and keeps
-// the old data on screen if the request fails (the error banner says so).
+// `load` fetches fresh data, saves it to the cache and keeps the old data on
+// screen if the request fails (the error banner says so, whoever asked).
+// Returns `refresh`: `load` for when the user asked, which also confirms a
+// success ("Forecast updated"). Automatic loads succeed quietly.
 
 import { useCallback, useEffect, useRef } from 'react';
 import { parse } from 'fecha';
@@ -80,7 +82,10 @@ export function useForecastLoader() {
   const cacheTimestampRef = useRef(cacheTimestamp);
   cacheTimestampRef.current = cacheTimestamp;
 
-  const refresh = useCallback(async () => {
+  // The user asked for the load in progress (or joined an automatic one)
+  const userAsked = useRef(false);
+
+  const load = useCallback(async () => {
     if (inFlight.current) return;
     inFlight.current = true;
     const scrollY = window.scrollY;
@@ -107,11 +112,13 @@ export function useForecastLoader() {
         }),
       );
       window.scrollTo(0, scrollY);
-      window.dispatchEvent(
-        new CustomEvent('forecast-updated', {
-          detail: { timestamp: cacheTimestamp },
-        }),
-      );
+      if (userAsked.current) {
+        window.dispatchEvent(
+          new CustomEvent('forecast-updated', {
+            detail: { timestamp: cacheTimestamp },
+          }),
+        );
+      }
     } catch (err) {
       const error =
         err instanceof Error ? err : new Error('Failed to load forecast');
@@ -124,8 +131,14 @@ export function useForecastLoader() {
       }
     } finally {
       inFlight.current = false;
+      userAsked.current = false;
     }
   }, [dispatch]);
+
+  const refresh = useCallback(() => {
+    userAsked.current = true;
+    return load();
+  }, [load]);
 
   // First load: cache if there is one, otherwise the API
   useEffect(() => {
@@ -147,22 +160,22 @@ export function useForecastLoader() {
       );
       if (isOlderThanAutoRefresh(cached.timestamp) && navigator.onLine) {
         // Old: keep it on screen and fetch a new one (passes included)
-        refresh();
+        load();
       } else {
         // The cached forecast is fine for a while; pass reports aren't
         updatePassConditions(dispatch);
       }
     } else {
-      refresh();
+      load();
     }
-  }, [dispatch, refresh]);
+  }, [dispatch, load]);
 
   // Back to the app (an iPhone keeps it in memory for days) or back online:
   // refresh an old forecast. Offline it waits for the `online` event.
   useEffect(() => {
     const refreshIfOld = () => {
       if (document.visibilityState !== 'visible' || !navigator.onLine) return;
-      if (isOlderThanAutoRefresh(cacheTimestampRef.current)) refresh();
+      if (isOlderThanAutoRefresh(cacheTimestampRef.current)) load();
     };
     document.addEventListener('visibilitychange', refreshIfOld);
     window.addEventListener('online', refreshIfOld);
@@ -170,7 +183,7 @@ export function useForecastLoader() {
       document.removeEventListener('visibilitychange', refreshIfOld);
       window.removeEventListener('online', refreshIfOld);
     };
-  }, [refresh]);
+  }, [load]);
 
   // The offline banner asks for a refresh with a window event
   useEffect(() => {

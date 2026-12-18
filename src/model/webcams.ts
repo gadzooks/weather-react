@@ -4,7 +4,8 @@
 // `image` is the camera's live JPEG: WSDOT and NPS overwrite it every few
 // minutes at the same URL, so a plain <img> shows the current view. The
 // WSDOT list comes from the pass pages on wsdot.com
-// (travel/real-time/mountainpasses/<pass>); NPS from each park's
+// (travel/real-time/mountainpasses/<pass>; names, mileposts and images in
+// travel/real-time/service/api/Camera); NPS from each park's
 // learn/photosmultimedia/webcams.htm. If a camera goes dark, find its new URL
 // there.
 
@@ -22,51 +23,90 @@ export interface Webcam {
    * data.
    */
   tapToLoad?: string;
+  /** Where along the road, e.g. "I-90, milepost 52" */
+  place?: string;
+  /**
+   * Cameras with the same title here show as one carousel, in list order
+   * (a pass road, west to east), instead of a card each.
+   */
+  carousel?: string;
+  /** The carousel opens at this camera */
+  start?: boolean;
 }
 
 const WSDOT_PASS = 'https://wsdot.com/travel/real-time/mountainpasses';
 
-const snoqualmie: Webcam[] = [
-  {
-    label: 'Snoqualmie Pass summit (I-90)',
-    image: 'https://images.wsdot.wa.gov/sc/090VC05200.jpg',
-    link: `${WSDOT_PASS}/snoqualmie`,
+/** One pass's road cameras, west to east: [label, milepost, image file] */
+function passCarousel(
+  title: string,
+  road: string,
+  page: string,
+  summit: string,
+  cams: [label: string, milepost: number, file: string][],
+): Webcam[] {
+  return cams.map(([label, milepost, file]) => ({
+    label,
+    place: `${road}, milepost ${milepost}`,
+    image: `https://images.wsdot.wa.gov/${file}.jpg`,
+    link: `${WSDOT_PASS}/${page}`,
     source: 'WSDOT',
-  },
-  {
-    label: 'Franklin Falls (I-90)',
-    image: 'https://images.wsdot.wa.gov/sc/090VC05130.jpg',
-    link: `${WSDOT_PASS}/snoqualmie`,
-    source: 'WSDOT',
-  },
-  {
-    label: 'Denny Creek (I-90)',
-    image: 'https://images.wsdot.wa.gov/sc/090VC04680.jpg',
-    link: `${WSDOT_PASS}/snoqualmie`,
-    source: 'WSDOT',
-  },
-];
+    carousel: title,
+    start: label === summit,
+  }));
+}
 
-const stevens: Webcam[] = [
-  {
-    label: 'Stevens Pass summit (US 2)',
-    image: 'https://images.wsdot.wa.gov/nc/002vc06458.jpg',
-    link: `${WSDOT_PASS}/stevens`,
-    source: 'WSDOT',
-  },
-  {
-    label: 'Stevens Pass ski lodge (US 2)',
-    image: 'https://images.wsdot.wa.gov/nc/002vc06430.jpg',
-    link: `${WSDOT_PASS}/stevens`,
-    source: 'WSDOT',
-  },
-];
+const snoqualmie = passCarousel(
+  'Snoqualmie Pass (I-90)',
+  'I-90',
+  'snoqualmie',
+  'Snoqualmie Pass summit',
+  [
+    ['Tinkham Road', 45, 'sc/090VC04526'],
+    ['Denny Creek', 47, 'sc/090VC04680'],
+    ['Rockdale', 49, 'sc/090VC04938'],
+    ['Franklin Falls', 51, 'sc/090VC05130'],
+    ['Snoqualmie Pass summit', 52, 'sc/090VC05200'],
+    ['East of the summit', 53, 'sc/090VC05347'],
+    ['Hyak', 55, 'sc/090VC05517'],
+    ['Old Keechelus snow shed', 58, 'sc/090VC05771'],
+    ['Avalanche bridge', 58, 'sc/090vc05820'],
+    ['Resort Creek', 60, 'sc/090VC05990'],
+    ['Price Creek', 61, 'sc/090vc06112'],
+    ['Stampede Pass', 62, 'sc/090VC06173'],
+    ['Easton', 71, 'sc/090VC07060'],
+    ['West Nelson', 73, 'sc/090VC07319'],
+    ['Bullfrog', 80, 'rweather/Medium_bullfrog'],
+    ['Cle Elum', 85, 'sc/090VC08460'],
+    ['Indian John Hill', 89, 'sc/090VC08940'],
+    ['Elk Heights', 92, 'sc/090VC09212'],
+  ],
+);
+
+const stevens = passCarousel(
+  'Stevens Pass (US 2)',
+  'US 2',
+  'stevens',
+  'Stevens Pass summit',
+  [
+    ['Old Faithful avalanche zone', 62, 'nc/002vc06190'],
+    ['Big Windy', 63, 'nc/002vc06300'],
+    ['Stevens Pass ski lodge', 64, 'nc/002vc06430'],
+    ['Stevens Pass summit', 65, 'nc/002vc06458'],
+    ['Coles Corner, looking west', 85, 'nc/002vc08456'],
+    ['Coles Corner, looking east', 85, 'nc/002vc08457'],
+  ],
+);
 
 export const WEBCAMS_BY_REGION: Record<string, Webcam[]> = {
   snowqualmie_region: snoqualmie,
   central_cascades: [
     ...stevens,
-    snoqualmie[0],
+    {
+      label: 'Snoqualmie Pass summit (I-90)',
+      image: 'https://images.wsdot.wa.gov/sc/090VC05200.jpg',
+      link: `${WSDOT_PASS}/snoqualmie`,
+      source: 'WSDOT',
+    },
     {
       label: 'Blewett Pass summit (US 97)',
       image: 'https://images.wsdot.wa.gov/nc/097vc16375.jpg',

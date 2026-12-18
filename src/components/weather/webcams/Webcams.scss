@@ -19,7 +19,9 @@
 }
 
 .webcams__reload {
+  flex-shrink: 0;
   min-height: 44px;
+  white-space: nowrap;
   padding: 0 14px;
   border: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.12));
   border-radius: 22px;
@@ -29,6 +31,33 @@
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
+
+  .webcam-spinner {
+    margin-right: 8px;
+  }
+}
+
+.webcam-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: webcam-spin 0.8s linear infinite;
+
+  // The words ("Reloading…") say it without the motion
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes webcam-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .webcams__list {
@@ -54,6 +83,26 @@
     display: block;
     width: 100%;
     height: auto;
+    transition: opacity 150ms ease-out;
+  }
+}
+
+// Reload tapped: the old picture dims until the new one is in
+.webcam__frame--updating {
+  position: relative;
+
+  img {
+    opacity: 0.5;
+  }
+
+  .webcam-spinner {
+    position: absolute;
+    top: calc(50% - 1rem);
+    left: calc(50% - 1rem);
+    width: 2rem;
+    height: 2rem;
+    border-width: 3px;
+    color: #fff;
   }
 }
 

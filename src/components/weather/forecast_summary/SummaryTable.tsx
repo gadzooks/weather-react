@@ -64,6 +64,7 @@ function useGridScrollRestoration() {
  * starts down to the bottom bar, so its last rows are never hidden behind
  * the bar. Its top moves with whatever sits above it (banners, the filter
  * line, region tabs): measure it and hand it to the CSS as --grid-top.
+ * --grid-width is its visible width, for the alerts inside it.
  */
 function useGridFitsScreen(ref: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
@@ -72,6 +73,7 @@ function useGridFitsScreen(ref: RefObject<HTMLDivElement | null>) {
     const measure = () => {
       const top = el.getBoundingClientRect().top + window.scrollY;
       el.style.setProperty('--grid-top', `${Math.max(0, Math.round(top))}px`);
+      el.style.setProperty('--grid-width', `${el.clientWidth}px`);
     };
     measure();
     window.addEventListener('resize', measure);
@@ -167,6 +169,17 @@ function SummaryTable({
     })
     .filter((r) => r.locations.length > 0);
 
+  const alerts = (
+    <div className='all-alerts'>
+      <AlertDetail
+        allAlertIds={forecastResponse?.allAlertIds}
+        alertsById={forecastResponse?.alertsById}
+        now={now}
+        backToTop
+      />
+    </div>
+  );
+
   const clearFilter = () => onCriteriaChange({ ...EMPTY_CRITERIA });
 
   return (
@@ -191,89 +204,89 @@ function SummaryTable({
       />
 
       {filterActive && matches.matchingDays === 0 ? (
-        <div className='filter-empty'>
-          <p>No days match these conditions.</p>
-          <button
-            type='button'
-            className='filter-btn filter-btn--secondary'
-            onClick={clearFilter}
-          >
-            Clear filter
-          </button>
-        </div>
+        <>
+          <div className='filter-empty'>
+            <p>No days match these conditions.</p>
+            <button
+              type='button'
+              className='filter-btn filter-btn--secondary'
+              onClick={clearFilter}
+            >
+              Clear filter
+            </button>
+          </div>
+          {alerts}
+        </>
       ) : (
         <div
           ref={gridRef}
           className={`table-wrapper summary-grid-wrapper${foundAlerts ? ' has-alerts' : ''}`}
         >
-          <table
-            className='table styled-table summary-grid'
-            data-has-alerts={foundAlerts || undefined}
-          >
-            <thead className='table-heading'>
-              <tr>
-                {foundAlerts && (
-                  <td className='alerts-header'>
-                    <i className='wi wi-lightning' title='Weather alerts' />
-                  </td>
-                )}
-                <td className='location-header'>Location</td>
-                {parsedDates.map((date, index) => {
-                  if (date === null) return null;
-                  const isWeekendDate = weekends[index];
-                  const dimmed = filterActive && !matches.byDay[index];
-                  const dateKey = format(date, 'YYYY-MM-DD');
-                  const classes = [
-                    'date-head',
-                    isWeekendDate ? 'weekend-header' : '',
-                    dimmed ? 'no-match-day' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
-
-                  return (
-                    <td key={dateKey} align='center' className={classes}>
-                      <div className='day-of-week'>
-                        {format(date, 'ddd').toUpperCase()}
-                      </div>
-                      <button
-                        type='button'
-                        className={`button-2${isWeekendDate ? ' weekend' : ''}`}
-                        onClick={() => navigate(`/${dateKey}`, fromHome)}
-                      >
-                        {format(date, 'DD')}
-                      </button>
+          {/* The alerts scroll with the grid, after its last region: the grid
+              fills the screen, so nothing below it would be reachable */}
+          <div className='summary-grid-content'>
+            <table
+              className='table styled-table summary-grid'
+              data-has-alerts={foundAlerts || undefined}
+            >
+              <thead className='table-heading'>
+                <tr>
+                  {foundAlerts && (
+                    <td className='alerts-header'>
+                      <i className='wi wi-lightning' title='Weather alerts' />
                     </td>
-                  );
-                })}
-              </tr>
-            </thead>
-            {forecastResponse?.forecasts &&
-              visibleRegions.map(({ region, locations }) => (
-                <Region
-                  key={region.name}
-                  isWeekend={weekends}
-                  region={region}
-                  locations={locations}
-                  forecastsByLocation={forecastsByLocation}
-                  alertProps={alertProps}
-                  showAqi={showAqi}
-                  matchesByLocation={
-                    filterActive ? matches.byLocation : undefined
-                  }
-                />
-              ))}
-          </table>
+                  )}
+                  <td className='location-header'>Location</td>
+                  {parsedDates.map((date, index) => {
+                    if (date === null) return null;
+                    const isWeekendDate = weekends[index];
+                    const dimmed = filterActive && !matches.byDay[index];
+                    const dateKey = format(date, 'YYYY-MM-DD');
+                    const classes = [
+                      'date-head',
+                      isWeekendDate ? 'weekend-header' : '',
+                      dimmed ? 'no-match-day' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+
+                    return (
+                      <td key={dateKey} align='center' className={classes}>
+                        <div className='day-of-week'>
+                          {format(date, 'ddd').toUpperCase()}
+                        </div>
+                        <button
+                          type='button'
+                          className={`button-2${isWeekendDate ? ' weekend' : ''}`}
+                          onClick={() => navigate(`/${dateKey}`, fromHome)}
+                        >
+                          {format(date, 'DD')}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              </thead>
+              {forecastResponse?.forecasts &&
+                visibleRegions.map(({ region, locations }) => (
+                  <Region
+                    key={region.name}
+                    isWeekend={weekends}
+                    region={region}
+                    locations={locations}
+                    forecastsByLocation={forecastsByLocation}
+                    alertProps={alertProps}
+                    showAqi={showAqi}
+                    matchesByLocation={
+                      filterActive ? matches.byLocation : undefined
+                    }
+                  />
+                ))}
+            </table>
+            {alerts}
+          </div>
         </div>
       )}
-      <div className='all-alerts'>
-        <AlertDetail
-          allAlertIds={forecastResponse?.allAlertIds}
-          alertsById={forecastResponse?.alertsById}
-          now={now}
-          backToTop
-        />
-      </div>
     </>
   );
 }

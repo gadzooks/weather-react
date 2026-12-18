@@ -2,14 +2,16 @@
 
 import './RegionTabs.scss';
 
-export type RegionTabType = 'forecast' | 'tripreports';
+export type RegionTabType = 'forecast' | 'cams' | 'tripreports';
 
 export interface RegionTabsProps {
   activeTab: RegionTabType;
   onTabChange: (tab: RegionTabType) => void;
+  /** The region has webcams */
+  hasCams: boolean;
 }
 
-function RegionTabs({ activeTab, onTabChange }: RegionTabsProps) {
+function RegionTabs({ activeTab, onTabChange, hasCams }: RegionTabsProps) {
   return (
     <div className='region-tabs'>
       <div className='tabs'>
@@ -20,6 +22,15 @@ function RegionTabs({ activeTab, onTabChange }: RegionTabsProps) {
         >
           Forecast
         </button>
+        {hasCams && (
+          <button
+            type='button'
+            className={`tab ${activeTab === 'cams' ? 'active' : ''}`}
+            onClick={() => onTabChange('cams')}
+          >
+            Cams
+          </button>
+        )}
         <button
           type='button'
           className={`tab ${activeTab === 'tripreports' ? 'active' : ''}`}

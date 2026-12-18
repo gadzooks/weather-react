@@ -14,7 +14,8 @@
     .tab {
       background: transparent;
       border: none;
-      padding: 0.75rem 1.5rem;
+      // Three tabs (Forecast · Cams · Trip Reports) fit at 390px
+      padding: 0.75rem 1.1rem;
       font-size: 0.95rem;
       font-weight: 500;
       color: var(--color-text-secondary, #888);

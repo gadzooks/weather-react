@@ -41,8 +41,8 @@ function setup(cacheAgeMs: number) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Provider store={store}>{children}</Provider>
   );
-  renderHook(() => useForecastLoader(), { wrapper });
-  return store;
+  const { result } = renderHook(() => useForecastLoader(), { wrapper });
+  return Object.assign(store, { refresh: () => result.current.refresh() });
 }
 
 beforeEach(() => {
@@ -94,4 +94,48 @@ it('refreshes an old forecast when the app comes back to the screen', () => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+describe('"Forecast updated" message', () => {
+  const updated = vi.fn();
+  beforeEach(() => {
+    updated.mockReset();
+    window.addEventListener('forecast-updated', updated);
+  });
+  afterEach(() => window.removeEventListener('forecast-updated', updated));
+
+  const idle = (store: ReturnType<typeof setup>) =>
+    waitFor(() => expect(store.getState().forecast.isRefreshing).toBeFalsy());
+
+  it('stays quiet after an automatic refresh', async () => {
+    const store = setup(2 * AUTO_REFRESH_MS);
+    await idle(store);
+    expect(store.getState().forecast.lastUpdateTime).toBeTruthy();
+    expect(updated).not.toHaveBeenCalled();
+  });
+
+  it('shows after a refresh the user asked for', async () => {
+    const store = setup(1000);
+    await act(() => store.refresh());
+    expect(updated).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows when the user asks during an automatic refresh', async () => {
+    const store = setup(2 * AUTO_REFRESH_MS);
+    await act(() => store.refresh());
+    await idle(store);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(updated).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed automatic refresh still reports the error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockRejectedValue(new Error('Timeout'));
+    const store = setup(2 * AUTO_REFRESH_MS);
+    await waitFor(() =>
+      expect(store.getState().forecast.refreshError).toBeTruthy(),
+    );
+    expect(store.getState().forecast.forecast).toBeTruthy();
+    expect(updated).not.toHaveBeenCalled();
+  });
 });

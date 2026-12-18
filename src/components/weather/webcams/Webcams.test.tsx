@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import Webcams, {
-  freshUrl,
+  RELOAD_MAX_MS,
+  RELOAD_MIN_MS,
   resetWebcamStamp,
   WEBCAM_REFRESH_MS,
 } from './Webcams';
+import { freshUrl } from './WebcamPicture';
 import { WEBCAMS_BY_REGION, regionWebcams } from '../../../model/webcams';
 import type { Webcam } from '../../../model/webcams';
 
@@ -146,5 +148,86 @@ describe('freshness', () => {
     // The old schedule (4 min left) doesn't reload again
     act(() => vi.advanceTimersByTime(WEBCAM_REFRESH_MS - 1000));
     expect(src()).toBe(reloaded);
+  });
+
+  describe('Reload feedback', () => {
+    const button = () => screen.getByRole('button', { name: /^Reload/ });
+    const start = () => {
+      render(<Webcams cams={[small]} />);
+      fireEvent.load(screen.getByAltText('Pass summit'));
+      act(() => vi.advanceTimersByTime(60_000));
+      fireEvent.click(button());
+      expect(button()).toHaveTextContent('Reloading…');
+      expect(button()).toBeDisabled();
+      expect(document.querySelector('.webcam__frame--updating')).toBeTruthy();
+    };
+
+    it.each(['load', 'error'] as const)('ends on %s, not too fast', (event) => {
+      start();
+      fireEvent[event](screen.getByAltText('Pass summit'));
+      expect(document.querySelector('.webcam__frame--updating')).toBeNull();
+      expect(button()).toHaveTextContent('Reloading…');
+      act(() => vi.advanceTimersByTime(RELOAD_MIN_MS));
+      expect(button()).toHaveTextContent(/^Reload$/);
+      expect(screen.getByText(/^Updated 7:01 pm/)).toBeTruthy();
+    });
+
+    it('gives up waiting on a dead connection', () => {
+      start();
+      act(() => vi.advanceTimersByTime(RELOAD_MAX_MS));
+      expect(button()).toHaveTextContent(/^Reload$/);
+      expect(button()).toBeEnabled();
+    });
+
+    it('automatic reloads are quiet', () => {
+      render(<Webcams cams={[small]} />);
+      fireEvent.load(screen.getByAltText('Pass summit'));
+      act(() => vi.advanceTimersByTime(WEBCAM_REFRESH_MS));
+      expect(button()).toHaveTextContent(/^Reload$/);
+      expect(document.querySelector('.webcam__frame--updating')).toBeNull();
+    });
+  });
+});
+
+describe('pass carousel', () => {
+  const step = (name: RegExp) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  const images = () =>
+    screen.getAllByRole('img').map((i) => i.getAttribute('alt'));
+
+  it('opens at the summit, loads only the cameras next to it, and steps', () => {
+    render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
+    expect(screen.getByText('I-90, milepost 52 · 5 of 18')).toBeTruthy();
+    expect(images()).toEqual([
+      'Franklin Falls',
+      'Snoqualmie Pass summit',
+      'East of the summit',
+    ]);
+    step(/^East: East of the summit/);
+    expect(screen.getByText('I-90, milepost 53 · 6 of 18')).toBeTruthy();
+  });
+
+  it('stops at both ends', () => {
+    render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
+    for (let i = 0; i < 4; i += 1) step(/^West/);
+    expect(screen.getByText(/1 of 18/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^West/ })).toBeDisabled();
+    for (let i = 0; i < 17; i += 1) step(/^East/);
+    expect(screen.getByText(/18 of 18/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^East/ })).toBeDisabled();
+  });
+
+  it('each carousel has one start camera; others stay cards', () => {
+    Object.values(WEBCAMS_BY_REGION).forEach((cams) => {
+      const titles = new Set(cams.map((c) => c.carousel).filter(Boolean));
+      titles.forEach((title) =>
+        expect(
+          cams.filter((c) => c.carousel === title && c.start),
+        ).toHaveLength(1),
+      );
+    });
+    render(<Webcams cams={regionWebcams('central_cascades')} />);
+    expect(screen.getByText(/4 of 6/)).toBeTruthy();
+    expect(screen.getByText('Blewett Pass summit (US 97)')).toBeTruthy();
   });
 });

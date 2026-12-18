@@ -78,7 +78,8 @@ from `useOutletContext<OutletContextType>()` (exported from `App.tsx`); use
 banner also lives in `App`, so it shows on every page. A forecast older than
 `AUTO_REFRESH_MS` (1 h) refreshes by itself, without asking, on app open, on
 return to the app (`visibilitychange`) and on `online`; the user hears about
-it only if it fails.
+it only if it fails. `refreshForecast` is for refreshes the user asked for: it
+also confirms success (`UpdateToast`, "Forecast updated").
 
 Past days: the API returns a day or two of history. Every view slices dates
 and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
@@ -133,10 +134,11 @@ ForecastResponse {
 ```
 App (loads forecast, banners, settings)
 ├── /                          SummaryTableLoader (region filter, filter criteria)
+│   ├── RegionTabs             (/?region=…: Forecast, Cams, Trip Reports)
 │   └── SummaryTable           (FilterBar + FilterSheet, weather grid)
 │       ├── Region             (one per region)
 │       │   └── Location       (row: alert badges + name, one DayCell per day)
-│       └── AlertDetail
+│       └── AlertDetail        (inside the grid's scroll box, after the rows)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
 ├── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
@@ -146,11 +148,15 @@ App (loads forecast, banners, settings)
 
 Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
 (keyed by region name). `webcams/Webcams` shows them on `/cams/:regionSlug`
-and in the location page's Cams tab (only for regions that have cameras).
+and in the Cams tab of the location page and the one-region page (only for
+regions that have cameras). Cameras with the same `carousel` title (Snoqualmie,
+Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
+one; it loads only the current camera and its neighbours.
 Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 (`tapToLoad`) wait for a tap. `useWebcamStamp` reloads them every
 `WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
-app only if the last load is that old. They are not cached for offline use.
+app only if the last load is that old. Reload shows "Reloading…" until the
+first new image settles; automatic reloads are quiet. They are not cached for offline use.
 
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
@@ -399,6 +405,13 @@ VitePWA({
   }
 })
 ```
+
+### App updates
+
+`checkForUpdatesOnReturn` (`src/utils/appUpdates.ts`) looks for a new
+version when the user returns to the app, at most once an hour: an iPhone keeps
+an installed app in memory for days, and the browser itself only checks on page
+load. `autoUpdate` then installs it and reloads the page.
 
 ### Caching Strategies
 

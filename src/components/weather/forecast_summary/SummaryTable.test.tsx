@@ -95,3 +95,16 @@ it('shows an empty state when nothing matches', () => {
   expect(screen.getByText('No days match these conditions.')).toBeTruthy();
   expect(container.querySelector('table')).toBeNull();
 });
+
+it('lists the alerts inside the grid scroll box, so they can be reached', () => {
+  const { container } = renderTable();
+  expect(
+    container.querySelector('.summary-grid-wrapper .all-alerts'),
+  ).toBeTruthy();
+});
+
+it('still lists the alerts when the filter matches nothing', () => {
+  const { container } = renderTable({ highMin: 200 });
+  expect(container.querySelector('.filter-empty')).toBeTruthy();
+  expect(container.querySelectorAll('.all-alerts')).toHaveLength(1);
+});

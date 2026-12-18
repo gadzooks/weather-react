@@ -144,7 +144,7 @@ that fits it:
 
 | View              | Alert days / rows                                    | Alert text                                 |
 | ----------------- | ---------------------------------------------------- | ------------------------------------------ |
-| Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list under the grid                  |
+| Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list after the grid's last row       |
 | Date page         | Pulsing alert letters in the first column of the row | One-line summaries at the top, tap to open |
 | Location page     | Covered days flash; letters in the first column      | One-line summaries at the top, tap to open |
 | Location-day page | Day-strip chips flash                                | That day's alerts at the top               |
@@ -170,7 +170,8 @@ that fits it:
   day still flashes full red.
 - One-line summary: event name and "until Tue 1pm". Full text opens in
   place; an alert letter links to it (`#alert-id`), opening a collapsed
-  group if needed. Under the grid, an open alert and the list end with
+  group if needed. The grid's list is inside its scroll box (the grid fills
+  the screen, so nothing below it could be reached); there, an open alert and the list end with
   "Back to top".
 
 ## The views
@@ -194,7 +195,8 @@ forecast from 2 h ago").
 
 **Refresh**: a forecast over an hour old refreshes by itself on open, on
 return to the app and on coming back online; nothing asks first. Only a
-failure shows ("Failed to update forecast", with Retry).
+failure shows ("Failed to update forecast", with Retry, stuck to the top of
+the screen). "Forecast updated" confirms only a refresh the user asked for.
 
 **Date page** (`/:date`): one day, every location. Header, day strip, a
 sunrise/sunset/moon line, alerts, then a compact table: location, weather
@@ -211,9 +213,13 @@ the hourly page.
 per camera, image edge to edge with its name and source under it, "Updated
 8:24 pm · every 5 min" and Reload on top. Images reload every 5 minutes
 while on screen, and on a visit or return to the app only once 5 minutes
-have passed (paused in the background and offline). Images load only when shown; big ones (over
+have passed (paused in the background and offline). Reload answers the tap:
+"Reloading…", and each picture dims until its new image is in. A pass road
+with many cameras (Snoqualmie, Stevens) is one carousel: swipe or ‹ West /
+East ›, with the place, milepost and "5 of 18" between them. Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
-regions with cameras. Reached from 📷 in a grid region heading. Above the
+regions with cameras. Reached from 📷 in a grid region heading; a one-region
+grid (`/?region=…`) shows the same in its Cams tab. Above the
 cameras, one line per mountain pass: name, temperature, what it means
 ("Traction tires advised"; green "No restrictions"; red "Chains required" or
 "Closed"; muted "Closed for winter"), then road condition and report time.

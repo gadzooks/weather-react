@@ -2,6 +2,7 @@
 // Uses vite-plugin-pwa for automatic service worker management
 
 import { registerSW } from 'virtual:pwa-register';
+import { checkForUpdatesOnReturn } from './appUpdates';
 
 type Config = {
   onSuccess?: () => void;
@@ -12,6 +13,7 @@ export function register(config?: Config) {
   const updateSW = registerSW({
     onRegistered(registration) {
       console.log('[SW] Service Worker registered:', registration);
+      if (registration) checkForUpdatesOnReturn(registration);
     },
     onRegisterError(error) {
       console.error('[SW] Service Worker registration error:', error);

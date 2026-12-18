@@ -720,6 +720,32 @@ thead td.weekend-header {
   border-radius: var(--radius-md);
   margin-top: var(--spacing-lg);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+
+  // No alerts: no empty box
+  &:empty {
+    display: none;
+  }
+}
+
+// Inside the grid's scroll box: the content is as wide as the table, and the
+// alerts stay on screen, as wide as the box, when the grid scrolls sideways
+.summary-grid-content {
+  width: max-content;
+  min-width: 100%;
+
+  .all-alerts {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--grid-width, 100%);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  // A jump from an alert letter lands below the sticky date header
+  div.alert {
+    scroll-margin-top: 64px;
+  }
 }
 
 // Light mode override for alerts container
