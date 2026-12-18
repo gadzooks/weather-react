@@ -1,0 +1,95 @@
+// WebcamCarousel.scss: one picture at a time, its name between ‹ and ›
+
+.webcam-carousel {
+  max-width: 640px;
+  margin: 0 auto 16px;
+}
+
+.webcam-carousel__title {
+  margin: 0 0 6px;
+  color: var(--color-text-primary, #e8eaf0);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.webcam-carousel__strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  // Sideways is the strip's, up and down the page's (which is pan-y only)
+  touch-action: pan-x pan-y pinch-zoom;
+  scrollbar-width: none;
+  border-radius: 6px;
+  background: var(--color-bg-surface, #242831);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.webcam-carousel__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  // Cameras differ a little in shape: same box for all, nothing cut off
+  .webcam__frame {
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 0;
+  }
+
+  .webcam__frame img {
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.webcam-carousel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.webcam-carousel__step {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.12));
+  border-radius: 22px;
+  background: var(--color-bg-surface, #242831);
+  color: var(--color-primary, #6b9bd1);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.webcam-carousel__caption {
+  flex: 1;
+  min-width: 0;
+  // Two lines for the longest name, so the buttons don't move between cameras
+  min-height: 3.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+  text-align: center;
+}

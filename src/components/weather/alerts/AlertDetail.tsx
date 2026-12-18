@@ -11,6 +11,7 @@ import { formatAlertExpiry } from '../../../utils/date';
 import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
 import { isPassAlertId } from '../../../features/forecast/passAlerts';
 import { scrollToTop } from '../../../utils/useDayNavigation';
+import { hashIs, onAlertLink } from '../../../utils/alertLink';
 import convertToSentence from '../../../utils/string';
 import {
   parseAlertDescription,
@@ -33,8 +34,6 @@ export interface AlertDetailProps {
   /** With more alerts than this, show one summary line that opens the list */
   groupAbove?: number;
 }
-
-const hashIs = (id: string) => window.location.hash === `#${id}`;
 
 /**
  * Scroll to the top of the page, and drop the #alert from the address so
@@ -131,13 +130,13 @@ function AlertItem({
   const [open, setOpen] = useState(() => hashIs(alert.id));
 
   // An alert letter elsewhere on the page links here: open when followed
-  useEffect(() => {
-    const onHash = () => {
-      if (hashIs(alert.id)) setOpen(true);
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, [alert.id]);
+  useEffect(
+    () =>
+      onAlertLink((id) => {
+        if (id === alert.id) setOpen(true);
+      }),
+    [alert.id],
+  );
 
   // Shown only now (a group just opened for this link): bring it into view
   useEffect(() => {
@@ -187,17 +186,18 @@ function AlertDetail({
   const alerts = (allAlertIds || [])
     .map((id) => alertsById?.[id])
     .filter((a): a is AlertInterface => !!a);
-  const linkedHere = () => alerts.some((a) => hashIs(a.id));
-  const [groupOpen, setGroupOpen] = useState(linkedHere);
+  const idsKey = alerts.map((a) => a.id).join('\n');
+  const [groupOpen, setGroupOpen] = useState(() =>
+    alerts.some((a) => hashIs(a.id)),
+  );
 
   // A letter linking to an alert inside the closed group opens the group
   useEffect(() => {
-    const onHash = () => {
-      if (linkedHere()) setGroupOpen(true);
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  });
+    const ids = new Set(idsKey.split('\n'));
+    return onAlertLink((id) => {
+      if (ids.has(id)) setGroupOpen(true);
+    });
+  }, [idsKey]);
 
   if (!allAlertIds || alerts.length === 0) return null;
 

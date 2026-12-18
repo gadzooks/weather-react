@@ -1,24 +1,23 @@
 // Webcams.tsx
-// A region's live camera images (model/webcams.ts), one card each: the
-// image (tap for the operator's page) and what it shows. The images load
+// A region's live camera images (model/webcams.ts): a pass road's cameras
+// as a carousel, others one card each, the image (tap for the operator's
+// page) and what it shows. The images load
 // only when this mounts (the Cams tab or /cams/:region) and lazily as they
 // scroll in; big ones wait for a tap.
 //
 // Freshness (useWebcamStamp): while on screen they reload every
 // WEBCAM_REFRESH_MS; on a revisit, or back to the app, they reload only if
 // the last load is that old (a quick return reuses the cached images).
-// Paused in the background and offline. "Reload" reloads now.
+// Paused in the background and offline. "Reload" reloads now, and shows that
+// it is working; the automatic reloads are quiet.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { format } from 'fecha';
 import type { Webcam } from '../../../model/webcams';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
+import WebcamCarousel from './WebcamCarousel';
+import WebcamPicture from './WebcamPicture';
 import './Webcams.scss';
-
-/** The image URL with a stamp, so Reload (and a new visit) skips the cache */
-export function freshUrl(image: string, stamp: number): string {
-  return `${image}${image.includes('?') ? '&' : '?'}t=${stamp}`;
-}
 
 /** How often camera images reload (WSDOT and NPS update every few minutes) */
 export const WEBCAM_REFRESH_MS = 5 * 60 * 1000;
@@ -74,72 +73,46 @@ export function useWebcamStamp() {
   const reload = useCallback(() => {
     sharedStamp = Date.now();
     setStamp(sharedStamp);
+    return sharedStamp;
   }, []);
 
   return { stamp, reload };
 }
 
-function WebcamCard({ cam, stamp }: { cam: Webcam; stamp: number }) {
-  const [wanted, setWanted] = useState(!cam.tapToLoad);
-  // Which load (stamp) finished or failed: a Reload starts over by itself
-  const [loadedAt, setLoadedAt] = useState<number | null>(null);
-  const [failedAt, setFailedAt] = useState<number | null>(null);
-  let state: 'loading' | 'loaded' | 'error' = 'loading';
-  if (failedAt === stamp) state = 'error';
-  else if (loadedAt !== null) state = 'loaded';
+/** Reload's feedback shows at least this long, so a fast one is noticed */
+export const RELOAD_MIN_MS = 600;
+/** ...and at most this long, on a connection that doesn't answer */
+export const RELOAD_MAX_MS = 10_000;
 
-  let picture;
-  if (!wanted) {
-    picture = (
-      <button
-        type='button'
-        className='webcam__frame webcam__load'
-        onClick={() => setWanted(true)}
-      >
-        Show image · {cam.tapToLoad}
-      </button>
-    );
-  } else if (state === 'error') {
-    picture = (
-      <a
-        className='webcam__frame webcam__error'
-        href={cam.link}
-        target='_blank'
-        rel='noreferrer'
-      >
-        Image didn&apos;t load. Open on {cam.source} ›
-      </a>
-    );
-  } else {
-    picture = (
-      <a
-        className={`webcam__frame${state === 'loading' ? ' webcam__frame--loading' : ''}`}
-        href={cam.link}
-        target='_blank'
-        rel='noreferrer'
-        aria-label={`${cam.label}, open on ${cam.source}`}
-      >
-        <img
-          src={freshUrl(cam.image, stamp)}
-          alt={cam.label}
-          loading='lazy'
-          decoding='async'
-          onLoad={() => setLoadedAt(stamp)}
-          onError={() => setFailedAt(stamp)}
-        />
-      </a>
-    );
-  }
+/**
+ * Feedback for the Reload button: `isReloading` from the tap until the first
+ * new image is in (or failed). `reloadStamp` is the stamp that tap asked for,
+ * so each picture can show that its own new image is still on the way.
+ */
+function useReloadFeedback(reload: () => number) {
+  const [reloadStamp, setReloadStamp] = useState<number | null>(null);
+  const [isReloading, setIsReloading] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const startedAt = useRef(0);
 
-  return (
-    <li className='webcam'>
-      {picture}
-      <div className='webcam__caption'>
-        <span className='webcam__label'>{cam.label}</span>
-        <span className='webcam__source'>{cam.source}</span>
-      </div>
-    </li>
-  );
+  const finishIn = (ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setIsReloading(false), ms);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const onReload = () => {
+    startedAt.current = Date.now();
+    setReloadStamp(reload());
+    setIsReloading(true);
+    finishIn(RELOAD_MAX_MS);
+  };
+  const onSettled = (stamp: number) => {
+    if (!isReloading || stamp !== reloadStamp) return;
+    finishIn(Math.max(0, startedAt.current + RELOAD_MIN_MS - Date.now()));
+  };
+
+  return { isReloading, reloadStamp, onReload, onSettled };
 }
 
 interface WebcamsProps {
@@ -148,29 +121,70 @@ interface WebcamsProps {
 
 function Webcams({ cams }: WebcamsProps) {
   const { stamp, reload } = useWebcamStamp();
+  const { isReloading, reloadStamp, onReload, onSettled } =
+    useReloadFeedback(reload);
   const isOnline = useOfflineStatus();
 
   if (cams.length === 0) {
     return <p className='webcams__note'>No webcams for this area yet.</p>;
   }
 
+  const carousels = [
+    ...new Set(cams.flatMap((cam) => (cam.carousel ? [cam.carousel] : []))),
+  ];
+  const cards = cams.filter((cam) => !cam.carousel);
+  const pictureProps = {
+    stamp,
+    isReload: stamp === reloadStamp,
+    onSettled,
+  };
+
+  let status = 'Cameras need a connection';
+  if (isOnline) {
+    status = isReloading
+      ? 'Getting new pictures…'
+      : `Updated ${format(new Date(stamp), 'h:mm A').toLowerCase()} · every ${WEBCAM_REFRESH_MS / 60000} min`;
+  }
+
   return (
     <section className='webcams' aria-label='Webcams'>
       <div className='webcams__bar'>
-        <span className='webcams__time'>
-          {isOnline
-            ? `Updated ${format(new Date(stamp), 'h:mm A').toLowerCase()} · every ${WEBCAM_REFRESH_MS / 60000} min`
-            : 'Cameras need a connection'}
+        <span className='webcams__time' role='status'>
+          {status}
         </span>
-        <button type='button' className='webcams__reload' onClick={reload}>
-          Reload
+        <button
+          type='button'
+          className='webcams__reload'
+          onClick={onReload}
+          disabled={isReloading}
+        >
+          {isReloading && (
+            <span className='webcam-spinner' aria-hidden='true' />
+          )}
+          {isReloading ? 'Reloading…' : 'Reload'}
         </button>
       </div>
-      <ul className='webcams__list'>
-        {cams.map((cam) => (
-          <WebcamCard key={cam.image} cam={cam} stamp={stamp} />
-        ))}
-      </ul>
+      {carousels.map((title) => (
+        <WebcamCarousel
+          key={title}
+          title={title}
+          cams={cams.filter((cam) => cam.carousel === title)}
+          {...pictureProps}
+        />
+      ))}
+      {cards.length > 0 && (
+        <ul className='webcams__list'>
+          {cards.map((cam) => (
+            <li key={cam.image} className='webcam'>
+              <WebcamPicture cam={cam} {...pictureProps} />
+              <div className='webcam__caption'>
+                <span className='webcam__label'>{cam.label}</span>
+                <span className='webcam__source'>{cam.source}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

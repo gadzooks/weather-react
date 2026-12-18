@@ -58,6 +58,9 @@ export interface LocationDetailProps {
   locationSlug?: string;
   showAqi: boolean;
   regionName?: string;
+  /** Key of the region that lists this location (regions.byId), as the grid
+   * uses it; webcams and passes go by it. Defaults to location.region. */
+  regionKey?: string;
   nav?: LocationNav;
 }
 
@@ -67,6 +70,7 @@ function LocationDetail(props: LocationDetailProps) {
     onDayClick,
     showAqi,
     regionName,
+    regionKey,
     locationSlug,
     nav = NO_NAV,
   } = props;
@@ -99,10 +103,13 @@ function LocationDetail(props: LocationDetailProps) {
     now,
   );
   const scores = forecast.map((day) => hikeScore(day));
-  const cams = regionWebcams(location.region);
+  // Same region as the grid row (and its 📷 link), so the Cams tab shows
+  // wherever the grid offers cameras
+  const region = regionKey || location.region;
+  const cams = regionWebcams(region);
   // The location's own pass sits above the tabs; Cams lists the region's others
   const ownPass = PASS_BY_LOCATION[location.name];
-  const regionPasses = (PASSES_BY_REGION[location.region] || []).filter(
+  const regionPasses = (PASSES_BY_REGION[region] || []).filter(
     (id) => id !== ownPass,
   );
   // Stepped to a location with no cameras while on Cams: show its forecast
@@ -179,6 +186,10 @@ function LocationDetail(props: LocationDetailProps) {
               parsedDates={parsedDates}
               weekends={weekends}
               alertDays={alertDays}
+              alertIds={alertIds}
+              alertsById={alertsById}
+              letterIds={allAlertIds}
+              now={now}
               scores={scores}
               showAqi={showAqi}
               onDayClick={onDayClick}

@@ -75,6 +75,13 @@
   }
 }
 
+// Cams tab of a one-region page: same frame as /cams/:region
+.region-cams {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
 // ============================================
 // Region Filter Banner
 // ============================================

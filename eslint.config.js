@@ -77,6 +77,8 @@ export default [
         ...globals.browser,
         ...globals.node,
         ...globals.es2021,
+        // Defined by vite.config.ts (scripts/buildInfo.ts)
+        __BUILD_INFO__: 'readonly',
       },
     },
     plugins: {

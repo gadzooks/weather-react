@@ -42,6 +42,18 @@
   font-size: 1rem;
 }
 
+// "34° forecast": our forecast, WSDOT had no reading
+.pass__temp-source {
+  color: var(--color-text-secondary, #b4b9c9);
+  font-size: 0.9rem;
+}
+
+// No restrictions: the hike score's "Great" green
+.pass--clear .pass__status {
+  color: #8fd694;
+  font-weight: 600;
+}
+
 .pass__details {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -68,10 +80,14 @@
   }
 }
 
-// Alert red has its own light-theme shade
+// Alert red and green have their own light-theme shades
 [data-theme='light'] {
   .pass--chains .pass__status,
   .pass--closed .pass__status {
     color: #c62828;
+  }
+
+  .pass--clear .pass__status {
+    color: #2e7d32;
   }
 }

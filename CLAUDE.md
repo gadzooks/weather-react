@@ -24,7 +24,7 @@ Weather forecast visualization app built with React 19.0 + TypeScript 5.x, using
 yarn dev                 # Start dev server on port 3000
 
 # Building
-yarn build               # Production build → dist/ directory
+yarn build               # Production build → build/ directory
 yarn build:qa            # QA environment build
 yarn build:production    # Production environment build
 yarn preview             # Preview production build on port 8080
@@ -74,8 +74,12 @@ Routes (SummaryTableLoader, DateDetail, LocationDetailWrapper, HourlyForecastPag
 API. It renders the loading/error state itself, so routes can assume
 `state.forecast.forecast` is set. Routes get `{ showAqi, refreshForecast }`
 from `useOutletContext<OutletContextType>()` (exported from `App.tsx`); use
-`refreshForecast` for any refresh/retry/pull-to-refresh. The stale-data and
-refresh-error banners also live in `App`, so they show on every page.
+`refreshForecast` for any refresh/retry/pull-to-refresh. The refresh-error
+banner also lives in `App`, so it shows on every page. A forecast older than
+`AUTO_REFRESH_MS` (1 h) refreshes by itself, without asking, on app open, on
+return to the app (`visibilitychange`) and on `online`; the user hears about
+it only if it fails. `refreshForecast` is for refreshes the user asked for: it
+also confirms success (`UpdateToast`, "Forecast updated").
 
 Past days: the API returns a day or two of history. Every view slices dates
 and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
@@ -130,10 +134,11 @@ ForecastResponse {
 ```
 App (loads forecast, banners, settings)
 ├── /                          SummaryTableLoader (region filter, filter criteria)
+│   ├── RegionTabs             (/?region=…: Forecast, Cams, Trip Reports)
 │   └── SummaryTable           (FilterBar + FilterSheet, weather grid)
 │       ├── Region             (one per region)
 │       │   └── Location       (row: alert badges + name, one DayCell per day)
-│       └── AlertDetail
+│       └── AlertDetail        (inside the grid's scroll box, after the rows)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
 ├── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
@@ -143,21 +148,29 @@ App (loads forecast, banners, settings)
 
 Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
 (keyed by region name). `webcams/Webcams` shows them on `/cams/:regionSlug`
-and in the location page's Cams tab (only for regions that have cameras).
+and in the Cams tab of the location page and the one-region page (only for
+regions that have cameras). Cameras with the same `carousel` title (Snoqualmie,
+Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
+one; it loads only the current camera and its neighbours.
 Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 (`tapToLoad`) wait for a tap. `useWebcamStamp` reloads them every
 `WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
-app only if the last load is that old. They are not cached for offline use.
+app only if the last load is that old. Reload shows "Reloading…" until the
+first new image settles; automatic reloads are quiet. They are not cached for offline use.
 
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
 refresh, in memory only. `utils/passStatus.ts` is the one place that reads a
-report (seasonal / closed / chains / traction / open; truck-only chains don't
+report (seasonal / closed / chains / traction / clear / open; truck-only chains don't
 count). `model/passes.ts` maps WSDOT pass ids to regions and locations.
 Closed and chains-required become alerts (`features/forecast/passAlerts.ts`,
 ids `wsdot:<id>`, merged into the forecast like "My location", today only).
 `passes/PassConditions` shows one line per pass on `/cams/:regionSlug`, the
 Cams tab, and above the tabs on a pass location's page.
+WSDOT often has no temperature: the line then shows this hour's forecast at
+the pass (`PASS_FORECAST_LOCATION`, `utils/hourNow.ts`), marked "forecast".
+The Cams tab goes by the region that lists the location in `regions.byId`
+(as the grid's 📷 does), not the location's own `region` field.
 
 ### API Integration
 
@@ -167,6 +180,14 @@ Cams tab, and above the tabs on a pass location's page.
 - **Auth:** Bearer token from `VITE_WEATHER_JWT_TOKEN`
 - **Retry logic:** 6 retries with 10-second timeout per request
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
+
+**Settings → About** shows what is deployed: the app's commit and last 5
+changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
+`__BUILD_INFO__`) and the Worker's, from `GET /health` → `build` (written at
+deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
+shows how fresh the data is: `forecast.fetchedAt`, set by the Worker's full
+build to when the oldest location was fetched from Visual Crossing (kept in
+the cached body, so it doesn't reset on a cache hit).
 
 ### Key Directories
 
@@ -317,37 +338,28 @@ docker run -it --rm \
 
 ## Deployment
 
-**Hosted on:**
+Full guide: [DEPLOYMENT.md](DEPLOYMENT.md).
 
-- Frontend: Render.com dashboard (auto-deploys on push to configured branches)
-- Backend API: AWS API Gateway + Lambda
+- **Production is Render static site `prod-weather-react-static`**, serving
+  https://weather.weekendwanderings.com (Render URL
+  `weather-react-static.onrender.com`, from before a rename). It
+  auto-deploys every push to **`master`**: to release, push or fast-forward
+  `master`. Render doesn't wait for GitHub CI, so test and build first.
+- QA (`qa` branch, qa-weather-react.onrender.com) and dev (`dev`,
+  dev-weather-react.onrender.com): `ci.yml` merges `master` into `qa` on
+  each master push, and open PRs into `dev`.
+- Not production: `weather-react.onrender.com` (old CRA service), the `prod`
+  branch and the manual "Deploy to Production" workflow (it pushes `prod`,
+  which nothing builds). CI's prod jobs are skipped (`ENABLE_PROD_DEPLOY`
+  unset).
+- Backend API: the Cloudflare Worker in weather-expressjs.
 
-**Render.com Configuration:**
-
-**Important:** This project uses Yarn 4.12.0 (specified in `package.json` via `packageManager` field). Corepack must be enabled before running Yarn commands.
-
-- **Node Version:** `24.x`
-- **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
-- **Publish Directory:** `dist`
-- **Environment Variables:**
-  - `VITE_WEATHER_API` - Backend API endpoint
-  - `VITE_WEATHER_JWT_TOKEN` - JWT authentication token
+**Render build settings:** `./build.sh` (`corepack yarn install && corepack
+yarn build`), publish directory **`build`** (Vite `outDir`), Node 24.x. Env
+vars per service: `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY` (Worker
+API), `VITE_DATA_SOURCE`; Vite bakes them in at build time.
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
-
-**Deploy to S3:**
-
-```bash
-# Set AWS profile
-export AWS_PROFILE=saa
-
-# Set backend endpoint for build
-export VITE_WEATHER_API=https://4gpn105y9k.execute-api.us-west-1.amazonaws.com/latest
-
-# Build and deploy
-yarn build
-aws s3 sync dist s3://weather-react-static-site
-```
 
 ## PWA & Offline Support
 
@@ -394,6 +406,13 @@ VitePWA({
 })
 ```
 
+### App updates
+
+`checkForUpdatesOnReturn` (`src/utils/appUpdates.ts`) looks for a new
+version when the user returns to the app, at most once an hour: an iPhone keeps
+an installed app in memory for days, and the browser itself only checks on page
+load. `autoUpdate` then installs it and reloads the page.
+
 ### Caching Strategies
 
 | Resource                      | Strategy        | Reason                           |
@@ -413,7 +432,7 @@ VitePWA({
 
 ### Offline Data Flow
 
-1. **First load**: `useForecastLoader` shows the localStorage cache if there is one (`loadForecastFromCache()`), otherwise fetches from the API and saves via `saveForecastToCache()`
+1. **First load**: `useForecastLoader` shows the localStorage cache if there is one (`loadForecastFromCache()`), and refreshes it in the background if older than `AUTO_REFRESH_MS` (1 h, when online); otherwise fetches from the API and saves via `saveForecastToCache()`
 2. **Refresh**: `refreshForecast` fetches, saves to the cache, and keeps showing the old data with an error banner if the request fails
 3. **Banner display**: `OfflineStatusBanner` shows when `!navigator.onLine` or `isFromCache`
 

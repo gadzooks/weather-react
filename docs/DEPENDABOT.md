@@ -200,14 +200,14 @@ Enable:
 ### 5. QA Deployment Triggers
 
 - Automatically runs on merge to master
-- Uses `deploy-qa.yml` workflow
+- The `deploy-qa` job in `ci.yml` merges master into `qa`
 - No manual intervention needed
 
 ### 6. Production Deployment
 
-- Still requires manual trigger
-- Gives you control over production releases
-- Run from Actions tab when QA is verified
+- Automatic: production (`prod-weather-react-static` on Render) deploys
+  every push to `master`, so a merged Dependabot PR goes live without a
+  manual step. See [DEPLOYMENT.md](../DEPLOYMENT.md).
 
 ## Monitoring Dependabot
 

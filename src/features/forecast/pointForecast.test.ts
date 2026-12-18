@@ -42,6 +42,13 @@ function point(dates: string[]): PointForecast {
 }
 
 describe('injectPointForecast', () => {
+  it("keeps the service's fetch time through inject and strip", () => {
+    const forecast = { ...base(), fetchedAt: 1_700_000_000_000 };
+    const merged = injectPointForecast(forecast, point(forecast.dates));
+    expect(merged.fetchedAt).toBe(forecast.fetchedAt);
+    expect(stripPointForecast(merged).fetchedAt).toBe(forecast.fetchedAt);
+  });
+
   it('adds "Near you" as the first region with its own alerts', () => {
     const forecast = base();
     const merged = injectPointForecast(forecast, point(forecast.dates));

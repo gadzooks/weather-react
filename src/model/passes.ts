@@ -23,6 +23,19 @@ export const PASS_BY_LOCATION: Record<string, number> = {
   mt_baker: 6,
 };
 
+/** Forecast locations at (or right by) a pass summit: their forecast
+ * temperature stands in when WSDOT's report has none. Stevens (10) has no
+ * location near the summit (Gold Bar and Stevens East sit far lower and
+ * would read warm), White (12) has none at all. */
+export const PASS_FORECAST_LOCATION: Record<number, string> = {
+  1: 'blewett pass',
+  2: 'cayuse pass',
+  3: 'chinook pass',
+  6: 'mt_baker',
+  7: 'hwy_20',
+  11: 'snowqualmie_pass',
+};
+
 const PASS_PAGES: Record<number, string> = {
   1: 'blewett',
   2: 'cayuse',

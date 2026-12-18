@@ -121,6 +121,7 @@ function LocationDetailWrapper() {
         locationSlug={locationSlug}
         showAqi={showAqi}
         regionName={regionName}
+        regionKey={regionEntry?.[0] ?? location.region}
         nav={{
           prevLabel: nav.prev && `Previous location: ${names.get(nav.prev)}`,
           nextLabel: nav.next && `Next location: ${names.get(nav.next)}`,

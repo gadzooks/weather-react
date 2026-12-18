@@ -80,6 +80,7 @@ Dark theme first; every colour has a light-theme counterpart.
 | Alert               | `#ff5a4a`, flash `rgba(255,69,58,.42)`  | `#c62828`, `rgba(229,57,53,.26)` | Alerts only. Red means "alert", nothing else. |
 | Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                           |
 | Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter         |
+| Pass open           | green `#8fd694`                         | `#2e7d32`                        | "No restrictions" on a pass line              |
 | Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                 |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
@@ -143,9 +144,9 @@ that fits it:
 
 | View              | Alert days / rows                                    | Alert text                                 |
 | ----------------- | ---------------------------------------------------- | ------------------------------------------ |
-| Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list under the grid                  |
+| Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list after the grid's last row       |
 | Date page         | Pulsing alert letters in the first column of the row | One-line summaries at the top, tap to open |
-| Location page     | Table cells for covered days flash                   | One-line summaries at the top, tap to open |
+| Location page     | Covered days flash; letters in the first column      | One-line summaries at the top, tap to open |
 | Location-day page | Day-strip chips flash                                | That day's alerts at the top               |
 
 - WSDOT pass reports become alerts only for chains required (for cars) or a
@@ -158,7 +159,10 @@ that fits it:
 - Reduced motion: a steady light-red tint instead of a flash; letters stay
   still.
 - Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
-  so an alert has the same letter on every page.
+  so an alert has the same letter on every page. Two alerts on one day
+  stack in the letter column rather than widening it.
+- A letter jumps to its alert in place (`utils/alertLink.ts`): no router
+  navigation, so the page doesn't re-render.
 - An alert that has ended stops flashing at that moment (`useAlertClock`).
   Its letter stays, muted and struck through, and its summary reads
   "expired …" in a faded box.
@@ -166,7 +170,8 @@ that fits it:
   day still flashes full red.
 - One-line summary: event name and "until Tue 1pm". Full text opens in
   place; an alert letter links to it (`#alert-id`), opening a collapsed
-  group if needed. Under the grid, an open alert and the list end with
+  group if needed. The grid's list is inside its scroll box (the grid fills
+  the screen, so nothing below it could be reached); there, an open alert and the list end with
   "Back to top".
 
 ## The views
@@ -188,6 +193,11 @@ quietly; a status line shows only while finding the position or when an
 update fails, and the last forecast stays visible with its age ("Showing the
 forecast from 2 h ago").
 
+**Refresh**: a forecast over an hour old refreshes by itself on open, on
+return to the app and on coming back online; nothing asks first. Only a
+failure shows ("Failed to update forecast", with Retry, stuck to the top of
+the screen). "Forecast updated" confirms only a refresh the user asked for.
+
 **Date page** (`/:date`): one day, every location. Header, day strip, a
 sunrise/sunset/moon line, alerts, then a compact table: location, weather
 (icon + high over low), rain (chance over cloud), wind, hike score. Tap a row
@@ -203,12 +213,18 @@ the hourly page.
 per camera, image edge to edge with its name and source under it, "Updated
 8:24 pm · every 5 min" and Reload on top. Images reload every 5 minutes
 while on screen, and on a visit or return to the app only once 5 minutes
-have passed (paused in the background and offline). Images load only when shown; big ones (over
+have passed (paused in the background and offline). Reload answers the tap:
+"Reloading…", and each picture dims until its new image is in. A pass road
+with many cameras (Snoqualmie, Stevens) is one carousel: swipe or ‹ West /
+East ›, with the place, milepost and "5 of 18" between them. Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
-regions with cameras. Reached from 📷 in a grid region heading. Above the
+regions with cameras. Reached from 📷 in a grid region heading; a one-region
+grid (`/?region=…`) shows the same in its Cams tab. Above the
 cameras, one line per mountain pass: name, temperature, what it means
-("Traction tires advised"; red "Chains required" or "Closed"; muted "Closed
-for winter"), then road condition and report time. Tap for WSDOT's page.
+("Traction tires advised"; green "No restrictions"; red "Chains required" or
+"Closed"; muted "Closed for winter"), then road condition and report time.
+When WSDOT reports no temperature, this hour's forecast at the pass shows
+as "28° forecast". Tap for WSDOT's page.
 
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain

@@ -25,7 +25,17 @@ beforeAll(() => {
   } as unknown as typeof ResizeObserver;
 });
 
-function renderDetail(startIndex = 0) {
+interface RenderOptions {
+  /** The location's own region field */
+  region?: string;
+  /** The grid's region key, as LocationDetailWrapper passes it */
+  regionKey?: string;
+}
+
+function renderDetail(
+  startIndex = 0,
+  { region = 'snowqualmie_region', regionKey }: RenderOptions = {},
+) {
   const response = mockWeatherForecastNormalized()
     .data as unknown as ForecastResponse;
   const dates = response.dates.slice(startIndex);
@@ -39,13 +49,21 @@ function renderDetail(startIndex = 0) {
 
   const props: LocationDetailProps = {
     forecast,
-    forecastDetailsForLocation:
-      '{"name":"seattle","description":"Cle Elum Area1","latitude":47.196943,"longitude":-120.939134,"sub_region":"767d751df8b6495999e96486d4d32d49","region":"snowqualmie_region","wtaRegionKey":"04d37e830680c65b61df474e7e655d64"}',
+    forecastDetailsForLocation: JSON.stringify({
+      name: 'seattle',
+      description: 'Cle Elum Area1',
+      latitude: 47.196943,
+      longitude: -120.939134,
+      sub_region: '767d751df8b6495999e96486d4d32d49',
+      region,
+      wtaRegionKey: '04d37e830680c65b61df474e7e655d64',
+    }),
     forecastDates,
     alertsById: undefined,
     allAlertIds: undefined,
     locationSlug: 'cle-elum-area1',
     showAqi: true,
+    regionKey,
   };
 
   return {
@@ -88,4 +106,28 @@ it('has a Cams tab with the region webcams', () => {
   expect(images[0].getAttribute('src')).toMatch(
     /^https:\/\/images\.wsdot\.wa\.gov\/.+\.jpg\?t=\d+$/,
   );
+});
+
+it.each([
+  'snowqualmie_region',
+  'central_cascades',
+  'mt_rainier',
+  'olympic_np',
+  'north_cascades',
+])('has a Cams tab in %s', (region) => {
+  const { queryByRole } = renderDetail(0, { region });
+  expect(queryByRole('button', { name: 'Cams' })).not.toBeNull();
+});
+
+it('has no Cams tab where the region has no cameras', () => {
+  const { queryByRole } = renderDetail(0, { region: 'cities' });
+  expect(queryByRole('button', { name: 'Cams' })).toBeNull();
+});
+
+it("goes by the grid's region key over the location's own field", () => {
+  const { queryByRole } = renderDetail(0, {
+    region: 'unknown',
+    regionKey: 'mt_rainier',
+  });
+  expect(queryByRole('button', { name: 'Cams' })).not.toBeNull();
 });

@@ -70,7 +70,45 @@ it('chains for cars are an alert; chains for trucks are not', () => {
   });
 });
 
-it('traction tires advised and no restrictions are plain', () => {
+it('reads chains required in its different wordings', () => {
+  [
+    'Chains Required',
+    'Chains required.',
+    'Chains are required on all vehicles except all wheel drive.',
+    'Traction tires required, chain required on all vehicles',
+    'Oversize Vehicles Prohibited. CHAINS  REQUIRED except AWD.',
+  ].forEach((text) =>
+    expect(passStatus(pass('Compact snow', text))).toMatchObject({
+      level: 'chains',
+      isAlert: true,
+    }),
+  );
+});
+
+it('chains only for trucks, trailers or oversize are not an alert', () => {
+  [
+    'Chains required on vehicles over 10,000 GVW.',
+    'Chains required on all vehicles towing.',
+    'Chains required on commercial vehicles; traction tires advised',
+    'Chains required for oversize vehicles',
+  ].forEach((text) =>
+    expect(passStatus(pass('Compact snow', text)).isAlert).toBe(false),
+  );
+});
+
+it('chains in one direction are an alert', () => {
+  expect(
+    passStatus(
+      pass(
+        'Snow and ice.',
+        'Traction Tires Required, Chains required on Vehicles over 10,000 gross vehicle weight.',
+        'Chains required on all vehicles except all wheel drive.',
+      ),
+    ).level,
+  ).toBe('chains');
+});
+
+it('traction tires advised is plain; no restrictions is clear', () => {
   expect(
     passStatus(
       pass(
@@ -81,9 +119,17 @@ it('traction tires advised and no restrictions are plain', () => {
   ).toMatchObject({ label: 'Traction tires advised', isAlert: false });
   expect(
     passStatus(pass('Bare and wet', 'No restrictions', 'No restrictions')),
-  ).toEqual({ level: 'open', label: 'No restrictions', isAlert: false });
+  ).toEqual({ level: 'clear', label: 'No restrictions', isAlert: false });
   expect(passStatus(pass('Bare and wet'))).toMatchObject({
+    level: 'clear',
     label: 'No restrictions',
+  });
+  expect(
+    passStatus(pass('Bare and wet', 'Oversize Vehicles Prohibited.')),
+  ).toEqual({
+    level: 'open',
+    label: 'Oversize Vehicles Prohibited',
+    isAlert: false,
   });
 });
 

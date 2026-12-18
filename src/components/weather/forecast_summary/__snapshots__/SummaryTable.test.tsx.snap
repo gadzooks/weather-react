@@ -19,1155 +19,1159 @@ exports[`renders a snapshot 1`] = `
   </div>
   <div
     class="table-wrapper summary-grid-wrapper"
-    style="--grid-top: 0px;"
+    style="--grid-top: 0px; --grid-width: 0px;"
   >
-    <table
-      class="table styled-table summary-grid"
+    <div
+      class="summary-grid-content"
     >
-      <thead
-        class="table-heading"
+      <table
+        class="table styled-table summary-grid"
       >
-        <tr>
-          <td
-            class="location-header"
-          >
-            Location
-          </td>
-          <td
-            align="center"
-            class="date-head weekend-header"
-          >
-            <div
-              class="day-of-week"
-            >
-              SAT
-            </div>
-            <button
-              class="button-2 weekend"
-              type="button"
-            >
-              17
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head weekend-header"
-          >
-            <div
-              class="day-of-week"
-            >
-              SUN
-            </div>
-            <button
-              class="button-2 weekend"
-              type="button"
-            >
-              18
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              MON
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              19
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              TUE
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              20
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              WED
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              21
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              THU
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              22
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              FRI
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              23
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head weekend-header"
-          >
-            <div
-              class="day-of-week"
-            >
-              SAT
-            </div>
-            <button
-              class="button-2 weekend"
-              type="button"
-            >
-              24
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head weekend-header"
-          >
-            <div
-              class="day-of-week"
-            >
-              SUN
-            </div>
-            <button
-              class="button-2 weekend"
-              type="button"
-            >
-              25
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              MON
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              26
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              TUE
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              27
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              WED
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              28
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              THU
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              29
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head"
-          >
-            <div
-              class="day-of-week"
-            >
-              FRI
-            </div>
-            <button
-              class="button-2"
-              type="button"
-            >
-              30
-            </button>
-          </td>
-          <td
-            align="center"
-            class="date-head weekend-header"
-          >
-            <div
-              class="day-of-week"
-            >
-              SAT
-            </div>
-            <button
-              class="button-2 weekend"
-              type="button"
-            >
-              01
-            </button>
-          </td>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          class="region-details"
+        <thead
+          class="table-heading"
         >
-          <td
-            class="region-name-cell"
-            colspan="5"
-          >
-            <button
-              class="region-name-button"
-              title="Show only Cities"
-              type="button"
+          <tr>
+            <td
+              class="location-header"
             >
-              Cities
-            </button>
-          </td>
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-          <td
-            class="region-date-cell"
-          />
-        </tr>
-        <tr
-          class="weather-cell"
-        >
-          <td
-            class="location-name"
-          >
-            <button
-              class="forecast-button"
-              type="button"
-            >
-              Seattle city
-            </button>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+              Location
+            </td>
+            <td
+              align="center"
+              class="date-head weekend-header"
             >
               <div
-                class="weather-icon-wrap"
-                title="Sunny"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-sunny cond cond-sunny"
-                />
+                SAT
               </div>
-              <span
-                class="day-cell__high"
-                title="High 75° / low 47°"
+              <button
+                class="button-2 weekend"
+                type="button"
               >
-                75°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+                17
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head weekend-header"
             >
               <div
-                class="weather-icon-wrap"
-                title="Sunny"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-sunny cond cond-sunny"
-                />
+                SUN
               </div>
-              <span
-                class="day-cell__high"
-                title="High 73° / low 52°"
+              <button
+                class="button-2 weekend"
+                type="button"
               >
-                73°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                18
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Sunny"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-sunny cond cond-sunny"
-                />
+                MON
               </div>
-              <span
-                class="day-cell__high"
-                title="High 70° / low 52°"
+              <button
+                class="button-2"
+                type="button"
               >
-                70°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                19
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Partly sunny"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-cloudy cond cond-partly-sunny"
-                />
+                TUE
               </div>
-              <span
-                class="day-cell__high"
-                title="High 66° / low 51°"
+              <button
+                class="button-2"
+                type="button"
               >
-                66°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                20
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Partly sunny"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-cloudy cond cond-partly-sunny"
-                />
+                WED
               </div>
-              <span
-                class="day-cell__high"
-                title="High 65° / low 49°"
+              <button
+                class="button-2"
+                type="button"
               >
-                65°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                21
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                THU
               </div>
-              <span
-                class="day-cell__high"
-                title="High 61° / low 49°"
+              <button
+                class="button-2"
+                type="button"
               >
-                61°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                48%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                22
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                FRI
               </div>
-              <span
-                class="day-cell__high"
-                title="High 59° / low 49°"
+              <button
+                class="button-2"
+                type="button"
               >
-                59°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                86%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+                23
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head weekend-header"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                SAT
               </div>
-              <span
-                class="day-cell__high"
-                title="High 66° / low 50°"
+              <button
+                class="button-2 weekend"
+                type="button"
               >
-                66°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                76%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+                24
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head weekend-header"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                SUN
               </div>
-              <span
-                class="day-cell__high"
-                title="High 56° / low 49°"
+              <button
+                class="button-2 weekend"
+                type="button"
               >
-                56°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                71%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                25
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                MON
               </div>
-              <span
-                class="day-cell__high"
-                title="High 56° / low 46°"
+              <button
+                class="button-2"
+                type="button"
               >
-                56°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                48%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                26
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                TUE
               </div>
-              <span
-                class="day-cell__high"
-                title="High 58° / low 43°"
+              <button
+                class="button-2"
+                type="button"
               >
-                58°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                43%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                27
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                WED
               </div>
-              <span
-                class="day-cell__high"
-                title="High 51° / low 47°"
+              <button
+                class="button-2"
+                type="button"
               >
-                51°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                43%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                28
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                THU
               </div>
-              <span
-                class="day-cell__high"
-                title="High 62° / low 50°"
+              <button
+                class="button-2"
+                type="button"
               >
-                62°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                29
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                FRI
               </div>
-              <span
-                class="day-cell__high"
-                title="High 60° / low 51°"
+              <button
+                class="button-2"
+                type="button"
               >
-                60°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+                30
+              </button>
+            </td>
+            <td
+              align="center"
+              class="date-head weekend-header"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-of-week"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                SAT
               </div>
-              <span
-                class="day-cell__high"
-                title="High 56° / low 46°"
+              <button
+                class="button-2 weekend"
+                type="button"
               >
-                56°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-        </tr>
-        <tr
-          class="weather-cell"
-        >
-          <td
-            class="location-name"
+                01
+              </button>
+            </td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            class="region-details"
           >
-            <button
-              class="forecast-button"
-              type="button"
+            <td
+              class="region-name-cell"
+              colspan="5"
             >
-              Bonney Lake
-            </button>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
+              <button
+                class="region-name-button"
+                title="Show only Cities"
+                type="button"
+              >
+                Cities
+              </button>
+            </td>
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+            <td
+              class="region-date-cell"
+            />
+          </tr>
+          <tr
+            class="weather-cell"
           >
-            <div
-              class="day-cell__inner"
+            <td
+              class="location-name"
             >
-              <div
-                class="weather-icon-wrap"
-                title="Sunny"
+              <button
+                class="forecast-button"
+                type="button"
               >
-                <i
-                  class="wi weather-icon wi-day-sunny cond cond-sunny"
-                />
-              </div>
-              <span
-                class="day-cell__high"
-                title="High 77° / low 46°"
-              >
-                77°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
-            >
-              <div
-                class="weather-icon-wrap"
-                title="Sunny"
-              >
-                <i
-                  class="wi weather-icon wi-day-sunny cond cond-sunny"
-                />
-              </div>
-              <span
-                class="day-cell__high"
-                title="High 76° / low 49°"
-              >
-                76°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+                Seattle city
+              </button>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
             >
               <div
-                class="weather-icon-wrap"
-                title="Sunny"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-sunny cond cond-sunny"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-sunny cond cond-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 75° / low 47°"
+                >
+                  75°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 70° / low 48°"
-              >
-                70°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-sunny cond cond-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 73° / low 52°"
+                >
+                  73°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 66° / low 46°"
-              >
-                66°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                52%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Partly sunny"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-cloudy cond cond-partly-sunny"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-sunny cond cond-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 70° / low 52°"
+                >
+                  70°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 65° / low 45°"
-              >
-                65°
-              </span>
-              <span
-                class="day-cell__precip day-cell__precip--none"
-              >
-                 
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Partly sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-cloudy cond cond-partly-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 66° / low 51°"
+                >
+                  66°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 61° / low 44°"
-              >
-                61°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                52%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Partly sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-cloudy cond cond-partly-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 65° / low 49°"
+                >
+                  65°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 60° / low 46°"
-              >
-                60°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                100%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 61° / low 49°"
+                >
+                  61°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  48%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 65° / low 49°"
-              >
-                65°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                95%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 59° / low 49°"
+                >
+                  59°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  86%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 58° / low 48°"
-              >
-                58°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                86%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 66° / low 50°"
+                >
+                  66°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  76%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 56° / low 45°"
-              >
-                56°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                62%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 56° / low 49°"
+                >
+                  56°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  71%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 60° / low 41°"
-              >
-                60°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                52%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 56° / low 46°"
+                >
+                  56°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  48%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 52° / low 47°"
-              >
-                52°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                52%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Chance of showers"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-day-showers cond cond-showers"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 58° / low 43°"
+                >
+                  58°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  43%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 64° / low 49°"
-              >
-                64°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                33%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 51° / low 47°"
+                >
+                  51°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  43%
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 58° / low 50°"
-              >
-                58°
-              </span>
-              <span
-                class="day-cell__precip"
-              >
-                38%
-              </span>
-            </div>
-          </td>
-          <td
-            class="weather-cell center day-cell weekend"
-          >
-            <div
-              class="day-cell__inner"
+            </td>
+            <td
+              class="weather-cell center day-cell"
             >
               <div
-                class="weather-icon-wrap"
-                title="Rain likely"
+                class="day-cell__inner"
               >
-                <i
-                  class="wi weather-icon wi-rain cond cond-rain"
-                />
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 62° / low 50°"
+                >
+                  62°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
               </div>
-              <span
-                class="day-cell__high"
-                title="High 55° / low 44°"
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
               >
-                55°
-              </span>
-              <span
-                class="day-cell__precip"
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 60° / low 51°"
+                >
+                  60°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
+            >
+              <div
+                class="day-cell__inner"
               >
-                33%
-              </span>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 56° / low 46°"
+                >
+                  56°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
+              </div>
+            </td>
+          </tr>
+          <tr
+            class="weather-cell"
+          >
+            <td
+              class="location-name"
+            >
+              <button
+                class="forecast-button"
+                type="button"
+              >
+                Bonney Lake
+              </button>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-sunny cond cond-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 77° / low 46°"
+                >
+                  77°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-sunny cond cond-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 76° / low 49°"
+                >
+                  76°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-sunny cond cond-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 70° / low 48°"
+                >
+                  70°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 66° / low 46°"
+                >
+                  66°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  52%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Partly sunny"
+                >
+                  <i
+                    class="wi weather-icon wi-day-cloudy cond cond-partly-sunny"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 65° / low 45°"
+                >
+                  65°
+                </span>
+                <span
+                  class="day-cell__precip day-cell__precip--none"
+                >
+                   
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 61° / low 44°"
+                >
+                  61°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  52%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 60° / low 46°"
+                >
+                  60°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  100%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 65° / low 49°"
+                >
+                  65°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  95%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 58° / low 48°"
+                >
+                  58°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  86%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 56° / low 45°"
+                >
+                  56°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  62%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 60° / low 41°"
+                >
+                  60°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  52%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 52° / low 47°"
+                >
+                  52°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  52%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Chance of showers"
+                >
+                  <i
+                    class="wi weather-icon wi-day-showers cond cond-showers"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 64° / low 49°"
+                >
+                  64°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  33%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 58° / low 50°"
+                >
+                  58°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  38%
+                </span>
+              </div>
+            </td>
+            <td
+              class="weather-cell center day-cell weekend"
+            >
+              <div
+                class="day-cell__inner"
+              >
+                <div
+                  class="weather-icon-wrap"
+                  title="Rain likely"
+                >
+                  <i
+                    class="wi weather-icon wi-rain cond cond-rain"
+                  />
+                </div>
+                <span
+                  class="day-cell__high"
+                  title="High 55° / low 44°"
+                >
+                  55°
+                </span>
+                <span
+                  class="day-cell__precip"
+                >
+                  33%
+                </span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div
+        class="all-alerts"
+      />
+    </div>
   </div>
-  <div
-    class="all-alerts"
-  />
 </DocumentFragment>
 `;

@@ -58,6 +58,34 @@ table.day-table {
   }
 }
 
+// Alert letters (styles/alerts.scss): the date page's rows with an alert
+// that day, the location page's days an alert covers
+// (th/td: beats the first-column padding above)
+table.day-table th.alerts-col,
+table.day-table td.alerts-col {
+  width: 28px;
+  padding: 0 0 0 6px;
+  text-align: center;
+  line-height: 1;
+  white-space: nowrap;
+
+  .wi-lightning {
+    color: var(--alert-bolt-color, #ff5a4a);
+  }
+}
+
+// Two or more alerts on one day stack, so the column stays one letter wide
+// and the row fits a 390px phone. Each still fills half the 56px row.
+.alert-letters {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+
+  .alert-letter:not(:only-child) {
+    min-height: 26px;
+  }
+}
+
 // Day
 .day-table .date-cell {
   white-space: nowrap;
