@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: './src/setupTests.js',
+    setupFiles: './src/setupTests.ts',
     exclude: ['e2e/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',

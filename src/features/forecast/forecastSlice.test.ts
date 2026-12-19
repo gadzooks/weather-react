@@ -9,50 +9,65 @@ import type {
 } from '../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../interfaces/DailyForecastInterface';
 
+const LOC1 = {
+  name: 'loc1',
+  description: 'Test Location',
+  region: 'region1',
+  latitude: 47.0,
+  longitude: -122.0,
+};
+
+const makeDay = (
+  datetime: string,
+  day: Partial<DailyForecastInterface> = {},
+): DailyForecastInterface => ({
+  datetime,
+  tempmax: 60,
+  tempmin: 45,
+  precip: 0,
+  precipprob: 0,
+  cloudcover: 0,
+  sunrise: '07:50:00',
+  sunset: '16:45:00',
+  moonphase: 0.5,
+  conditions: 'Clear',
+  description: '',
+  pm2p5: 5,
+  aqius: 20,
+  icon: 'clear-day',
+  ...day,
+});
+
 const createMockForecast = (): ForecastResponse => ({
   dates: ['2024-01-15', '2024-01-16'],
   regions: {
     byId: {
       region1: {
-        id: 'region1',
+        name: 'region1',
         description: 'Test Region',
-        regionId: 'region1',
-        locations: ['loc1'],
+        locations: [LOC1],
       },
     },
     allIds: ['region1'],
   },
   locations: {
     byId: {
-      loc1: {
-        name: 'loc1',
-        description: 'Test Location',
-        region: 'region1',
-        latitude: 47.0,
-        longitude: -122.0,
-      },
+      loc1: LOC1,
     },
     allIds: ['loc1'],
   },
   forecasts: {
     byId: {
       loc1: [
-        {
-          time: '2024-01-15',
-          summary: 'Clear',
+        makeDay('2024-01-15', {
+          conditions: 'Clear',
           icon: 'clear-day',
-          precipProbability: 0,
-          temperature: 55,
-          apparentTemperature: 55,
-          dewPoint: 40,
-          visibility: 10,
-          cloudCover: 0,
-          temperatureHigh: 60,
-          temperatureLow: 45,
-          sunsetTime: 1705363200,
-          sunriseTime: 1705334400,
-          precipAmount: 0,
-        } as DailyForecastInterface,
+          precipprob: 0,
+          tempmax: 60,
+          tempmin: 45,
+          cloudcover: 0,
+          precip: 0,
+        }),
       ],
     },
   },
@@ -221,22 +236,15 @@ describe('forecastSlice', () => {
       };
 
       const newForecastData: DailyForecastInterface[] = [
-        {
-          time: '2024-01-15',
-          summary: 'Rainy',
+        makeDay('2024-01-15', {
+          conditions: 'Rainy',
           icon: 'rain',
-          precipProbability: 80,
-          temperature: 50,
-          apparentTemperature: 48,
-          dewPoint: 45,
-          visibility: 5,
-          cloudCover: 90,
-          temperatureHigh: 52,
-          temperatureLow: 42,
-          sunsetTime: 1705363200,
-          sunriseTime: 1705334400,
-          precipAmount: 0.5,
-        } as DailyForecastInterface,
+          precipprob: 80,
+          tempmax: 52,
+          tempmin: 42,
+          cloudcover: 90,
+          precip: 0.5,
+        }),
       ];
 
       const state = forecastReducer(
@@ -272,11 +280,7 @@ describe('forecastSlice', () => {
       const mockForecast = createMockForecast();
       // Add another location
       mockForecast.forecasts.byId.loc2 = [
-        {
-          time: '2024-01-15',
-          summary: 'Cloudy',
-          icon: 'cloudy',
-        } as DailyForecastInterface,
+        makeDay('2024-01-15', { conditions: 'Cloudy', icon: 'cloudy' }),
       ];
 
       const initialState: ForecastResponseStatus = {
@@ -286,11 +290,7 @@ describe('forecastSlice', () => {
       };
 
       const newForecastData: DailyForecastInterface[] = [
-        {
-          time: '2024-01-15',
-          summary: 'Updated',
-          icon: 'clear-day',
-        } as DailyForecastInterface,
+        makeDay('2024-01-15', { conditions: 'Updated', icon: 'clear-day' }),
       ];
 
       const state = forecastReducer(
@@ -302,9 +302,9 @@ describe('forecastSlice', () => {
       );
 
       // loc1 should be updated
-      expect(state.forecast?.forecasts.byId.loc1[0].summary).toBe('Updated');
+      expect(state.forecast?.forecasts.byId.loc1[0].conditions).toBe('Updated');
       // loc2 should be preserved
-      expect(state.forecast?.forecasts.byId.loc2[0].summary).toBe('Cloudy');
+      expect(state.forecast?.forecasts.byId.loc2[0].conditions).toBe('Cloudy');
     });
   });
 });
