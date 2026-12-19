@@ -67,3 +67,27 @@
     }
   }
 }
+
+// In the "Near you" heading row of the grid. The row is short; the tap area
+// reaches past it to 44px.
+.nearby-headline-link {
+  position: relative;
+  margin-left: 10px;
+  color: var(--color-accent-primary, #6b9bd1);
+  // Narrower than the grid's mono, so a whole headline fits on a phone
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  vertical-align: middle;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
+
+[data-theme='light'] .nearby-headline-link {
+  color: #1565c0;
+}

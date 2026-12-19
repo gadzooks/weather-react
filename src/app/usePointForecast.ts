@@ -20,6 +20,7 @@ import {
   savePointToCache,
 } from '../features/forecast/pointForecast';
 import { fetchPointForecast } from '../api/pointForecast';
+import { clearNearby } from './useNearby';
 import { getCoarsePosition, positionErrorMessage } from '../utils/geolocation';
 
 /** Don't update on app open if the last update is this recent */
@@ -89,6 +90,7 @@ export function usePointActions() {
         saveFlag(LS_POINT_ENABLED_KEY, false);
         savePointToCache(null);
         dispatch(setPointEnabled(false));
+        clearNearby(dispatch);
       },
     }),
     [dispatch],

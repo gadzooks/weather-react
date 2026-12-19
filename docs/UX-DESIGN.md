@@ -109,9 +109,10 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
 
 ## Navigation and gestures
 
-- **Bottom bar** (`common/BottomNav`): Home · Filter · Settings, always on
+- **Bottom bar** (`common/BottomNav`): Near me · Places · Filter · Settings, always on
   screen, like an app's tab bar. One 44px row, icon beside label, over half
-  the home-indicator inset (the indicator only needs the bottom of it). Home opens the full grid (on it already,
+  the home-indicator inset (the indicator only needs the bottom of it). Near me opens the forecast
+  where you are; Places opens the full grid (on it already,
   it scrolls to the top); Filter opens the filter sheet on the grid from any
   page and shows a green dot while a filter is on; Settings opens the
   drawer. The page pads by `--bottom-nav-height` (index.css) so nothing
@@ -131,7 +132,7 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   `touch-action: pan-y`.
 - **History:** stepping (‹ ›, swipe, day strip) replaces the history entry,
   so browser back leaves the page instead of walking back through days.
-  Home returns to the grid at its scroll position when you came from the
+  Places returns to the grid at its scroll position when you came from the
   full grid; from a one-region grid (`/?region=…`) it opens `/` instead.
 - New pages open at the top (`<ScrollRestoration />`); the grid restores its
   own scroll position.
@@ -186,6 +187,18 @@ a one-line summary of the active filter (tap to edit, ✕ to clear) sits above
 the grid. With no filter on, nothing sits above the grid but the one-time
 "📍 My location" button. Tap a cell for that location's day; a date header
 for that date; a location name for the location.
+
+**Near me** (`/near-me`): the next hours where you are, and where the app opens
+once "My location" is on. One sentence leads, in the largest type in the app:
+"Rain in about 40 min", "Rain for about 90 min", "Dry until about 7pm",
+"Rain tonight". It always says "about", gets rounder with distance, and puts
+storms first; a quieter line adds until when, how much, or a chance of some
+sooner. Then alerts, the 24-hour strip (one bar per 15 min, full width, night
+shaded, snow paler than rain, faded where estimated; left out when dry), now,
+tonight (low, rain or snow, strongest gust, freezing level), and 48 hours by
+the hour; tap an hour for its 15-minute steps. Offline it keeps the last
+forecast, says so and how old it is, and drops "now" after 3 h. Before opting
+in it explains itself in a few lines with one button, and asks for nothing.
 
 **My location**: opt-in, never asked for before the user taps "📍 My
 location". It is a normal grid row under "Near you", at the top. It updates

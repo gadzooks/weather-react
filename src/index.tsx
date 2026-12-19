@@ -14,8 +14,12 @@ import DateDetail from './components/weather/forecast_summary/DateDetail';
 import LocationDetailWrapper from './components/weather/location_details/LocationDetailWrapper';
 import HourlyForecastPage from './components/weather/hourly_page/HourlyForecastPage';
 import RegionWebcamsPage from './components/weather/webcams/RegionWebcamsPage';
+import NearbyPage from './components/weather/nearby/NearbyPage';
 import { store } from './app/store';
+import { openOnNearMe } from './utils/launch';
 import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
+
+openOnNearMe();
 
 const router = createBrowserRouter([
   {
@@ -25,6 +29,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <SummaryTableLoader />,
+      },
+      {
+        path: 'near-me',
+        element: <NearbyPage />,
       },
       {
         path: ':date',

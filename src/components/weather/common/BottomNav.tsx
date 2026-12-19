@@ -1,13 +1,15 @@
 // BottomNav.tsx
-// The app's bottom bar, always on screen: Home, Filter, Settings.
-// - Home opens the full grid (see useGoHome); on it already, scrolls to top.
+// The app's bottom bar, always on screen: Near me, Places, Filter, Settings.
+// - Near me opens the forecast where the user is; on it already, scrolls to top.
+// - Places (home) opens the full grid (see useGoHome); on it already, scrolls to top.
 // - Filter opens the weather filter sheet on the grid, from any page.
 // - Settings opens the settings drawer.
 // The page keeps clear of it with padding (--bottom-nav-height, index.css).
 
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGoHome } from '../../../utils/useDayNavigation';
+import { NEAR_ME_PATH } from '../../../utils/launch';
+import { scrollToTop, useGoHome } from '../../../utils/useDayNavigation';
 import './BottomNav.scss';
 
 interface BottomNavProps {
@@ -18,11 +20,19 @@ interface BottomNavProps {
   onToggleSettings: () => void;
 }
 
-function HomeIcon() {
+function NearMeIcon() {
   return (
     <svg viewBox='0 0 24 24' aria-hidden='true'>
-      <path d='M3 10.5 12 3l9 7.5' />
-      <path d='M5.5 9v11h5v-6h3v6h5V9' />
+      <path d='M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21z' />
+      <circle cx='12' cy='9.5' r='2.5' />
+    </svg>
+  );
+}
+
+function PlacesIcon() {
+  return (
+    <svg viewBox='0 0 24 24' aria-hidden='true'>
+      <path d='M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14' />
     </svg>
   );
 }
@@ -56,6 +66,7 @@ function BottomNav({
   const goHome = useGoHome();
   const onGrid = pathname === '/';
   const isHome = onGrid && !search;
+  const isNearMe = pathname === NEAR_ME_PATH;
 
   const openFilter = () => {
     // The filter works on the grid: go there first from any other page
@@ -69,11 +80,20 @@ function BottomNav({
       <button
         type='button'
         className='bottom-nav__item'
+        onClick={() => (isNearMe ? scrollToTop() : navigate(NEAR_ME_PATH))}
+        aria-current={isNearMe ? 'page' : undefined}
+      >
+        <NearMeIcon />
+        <span className='bottom-nav__label'>Near me</span>
+      </button>
+      <button
+        type='button'
+        className='bottom-nav__item'
         onClick={goHome}
         aria-current={isHome ? 'page' : undefined}
       >
-        <HomeIcon />
-        <span className='bottom-nav__label'>Home</span>
+        <PlacesIcon />
+        <span className='bottom-nav__label'>Places</span>
       </button>
       <button
         type='button'

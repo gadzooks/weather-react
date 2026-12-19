@@ -4,6 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { RegionInterface } from '../../../interfaces/RegionInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import Location from './Location';
+import { NearbyHeadline } from '../my_location/MyLocation';
+import { POINT_REGION } from '../../../features/forecast/pointForecast';
 import WtaLink from '../location_details/WtaLink';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
@@ -76,6 +78,7 @@ function Region({
           >
             {description}
           </button>
+          {region.name === POINT_REGION && <NearbyHeadline />}
         </td>
         {Array.from({ length: fillerCols }).map((_, i) => (
           <td
