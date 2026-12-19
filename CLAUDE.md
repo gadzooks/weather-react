@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
+- **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place (not started)
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
 
