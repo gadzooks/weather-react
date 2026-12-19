@@ -64,15 +64,21 @@ function useGridScrollRestoration() {
  * starts down to the bottom bar, so its last rows are never hidden behind
  * the bar. Its top moves with whatever sits above it (banners, the filter
  * line, region tabs): measure it and hand it to the CSS as --grid-top.
- * --grid-width is its visible width, for the alerts inside it.
+ * --grid-width is its visible width, for the alerts inside it. offsetTop, not
+ * getBoundingClientRect: a pull to refresh moves the grid for a moment.
  */
 function useGridFitsScreen(ref: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
     const measure = () => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      el.style.setProperty('--grid-top', `${Math.max(0, Math.round(top))}px`);
+      let top = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      el.style.setProperty('--grid-top', `${Math.max(0, top)}px`);
       el.style.setProperty('--grid-width', `${el.clientWidth}px`);
     };
     measure();

@@ -34,24 +34,6 @@
     text-align: center;
   }
 
-  /* Pull-to-refresh indicator */
-  .pull-refresh-indicator {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(31, 34, 50, 0.95);
-    color: #6b9bd1;
-    font-size: 12px;
-    font-weight: 500;
-    z-index: 1000;
-    transition: opacity 0.2s ease;
-  }
-
   /* Back button - compact */
   .back-button {
     display: flex;

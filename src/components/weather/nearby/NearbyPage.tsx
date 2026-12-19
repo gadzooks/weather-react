@@ -18,6 +18,7 @@ import { elevationText, isStale } from '../../../utils/nowcast';
 import { useNow } from '../../../utils/useNow';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 import { PullToRefresh } from '../../ui/PullToRefresh';
+import RefreshButton from '../../ui/RefreshButton';
 import AlertDetail from '../alerts/AlertDetail';
 import ForecastDetail from './ForecastDetail';
 import './NearbyPage.scss';
@@ -84,14 +85,12 @@ function NearbyPage() {
       <div className='nearby-message' role='alert'>
         <h1>No forecast here yet</h1>
         <p>{isOnline ? error : 'No connection'}.</p>
-        <button
-          type='button'
+        <RefreshButton
           className='nearby-message__main'
+          label='Try again'
+          isBusy={isUpdating}
           onClick={refresh}
-          disabled={isUpdating}
-        >
-          Try again
-        </button>
+        />
       </div>
     );
   }

@@ -16,6 +16,8 @@ import type { HourlyForecastInterface } from '../../../interfaces/HourlyForecast
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import DayHours, { calculateDayStats } from './DayHours';
 import ForecastDetail from '../nearby/ForecastDetail';
+import { PullToRefresh } from '../../ui/PullToRefresh';
+import RefreshButton from '../../ui/RefreshButton';
 import AlertDetail from '../alerts/AlertDetail';
 import DayStrip from '../common/DayStrip';
 import DayNavHeader from '../common/DayNavHeader';
@@ -64,9 +66,6 @@ function HourlyForecastPage() {
   const wasToday = useRef<string | null>(null);
   const [showAllHours, setShowAllHours] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [pullDistance, setPullDistance] = useState(0);
-  const [touchStart, setTouchStart] = useState(0);
   const [locationName, setLocationName] = useState<string>('');
   const [locationDescription, setLocationDescription] = useState<string>('');
   const [sunrise, setSunrise] = useState<string | null>(null);
@@ -153,7 +152,7 @@ function HourlyForecastPage() {
     prevDate,
     nextDate,
     goToDay,
-    refreshing || loading,
+    loading,
   );
 
   const dayStats = useMemo(() => calculateDayStats(hours), [hours]);
@@ -212,44 +211,12 @@ function HourlyForecastPage() {
   // Pull-to-refresh fetches a fresh forecast for the whole app. Today's
   // detail is a small request of its own; the big one only if it is due
   const handleRefresh = async () => {
-    setRefreshing(true);
     const isMainOld =
       Date.now() - (appState.cacheTimestamp ?? 0) > AUTO_REFRESH_MS;
     await Promise.all([
       isToday && detail.refresh(),
       (!isToday || isMainOld) && refreshForecast(),
     ]);
-    setRefreshing(false);
-  };
-
-  // Pull-to-refresh handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    // Only enable pull-to-refresh when at the top of the page
-    // and not interacting with buttons (which have their own touch handling)
-    const target = e.target as HTMLElement;
-    if (window.scrollY === 0 && !target.closest('button')) {
-      setTouchStart(e.touches[0].clientY);
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (touchStart === 0) return;
-
-    const currentTouch = e.touches[0].clientY;
-    const distance = currentTouch - touchStart;
-
-    if (distance > 0 && window.scrollY === 0) {
-      setPullDistance(Math.min(distance, 100));
-    }
-  };
-
-  const handleTouchEnd = async () => {
-    if (pullDistance > 60) {
-      await handleRefresh();
-    }
-    // Only update state if values are non-zero to avoid unnecessary re-renders
-    if (touchStart !== 0) setTouchStart(0);
-    if (pullDistance !== 0) setPullDistance(0);
   };
 
   // One page for where you are
@@ -301,135 +268,108 @@ function HourlyForecastPage() {
   }
 
   return (
-    <div
-      className='hourly-forecast-page'
-      onTouchStart={(e) => {
-        handleTouchStart(e);
-        swipeHandlers.onTouchStart(e);
-      }}
-      onTouchMove={(e) => {
-        handleTouchMove(e);
-        swipeHandlers.onTouchMove(e);
-      }}
-      onTouchEnd={(e) => {
-        handleTouchEnd();
-        swipeHandlers.onTouchEnd(e);
-      }}
-    >
-      {/* Pull-to-refresh indicator */}
-      {pullDistance > 0 && (
-        <div
-          className='pull-refresh-indicator'
-          style={{
-            opacity: Math.min(pullDistance / 60, 1),
-            transform: `translateY(${pullDistance}px)`,
-          }}
-        >
-          {pullDistance > 60 ? '↻ Release to refresh' : '↓ Pull to refresh'}
-        </div>
-      )}
-
-      <DayNavHeader
-        title={
-          <Link
-            to={`/location/${locationSlug}`}
-            title='Forecast, chart and trip reports for this location'
-          >
-            {locationDescription || locationName || locationSlug}
-            <span className='day-nav-header__chevron' aria-hidden='true'>
-              ›
-            </span>
-          </Link>
-        }
-        subtitle={formattedDate}
-        prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
-        nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
-        onPrev={() => goToDay(prevDate)}
-        onNext={() => goToDay(nextDate)}
-      />
-
-      <DayStrip
-        dates={forecastDates}
-        current={date || ''}
-        alertDays={alertDays}
-        onSelect={goToDay}
-      />
-
-      {/* The day's content: follows a swipe, then the new day slides in */}
-      <div
-        key={date}
-        className={`day-content${dir ? ` day-content--from-${dir}` : ''}`}
-        style={dragStyle}
-      >
-        <AlertDetail
-          alertsById={dayAlertsById}
-          allAlertIds={dayAlerts.map((a) => a.id)}
-          letterIds={letterIds}
-          now={now}
+    <div className='hourly-forecast-page' {...swipeHandlers}>
+      <PullToRefresh onRefresh={handleRefresh}>
+        <DayNavHeader
+          title={
+            <Link
+              to={`/location/${locationSlug}`}
+              title='Forecast, chart and trip reports for this location'
+            >
+              {locationDescription || locationName || locationSlug}
+              <span className='day-nav-header__chevron' aria-hidden='true'>
+                ›
+              </span>
+            </Link>
+          }
+          subtitle={formattedDate}
+          prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
+          nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
+          onPrev={() => goToDay(prevDate)}
+          onNext={() => goToDay(nextDate)}
         />
 
-        {showDetail && (
-          <div className='nearby nearby--place'>
-            <ForecastDetail
-              forecast={detail.forecast!}
-              now={clock}
-              where={`Elevation ${elevationText(detail.forecast!)}`}
-              titleAs='h2'
-              error={detail.error}
-              isUpdating={detail.isUpdating}
-              onRefresh={detail.refresh}
-              note={DETAIL_NOTE}
-            />
-          </div>
-        )}
-        {isToday && !showDetail && (
-          <div className='detail-status' role='status'>
-            {detailStatus}
-            {detailFailed && isOnline && (
-              <button
-                type='button'
-                onClick={detail.refresh}
-                disabled={detail.isUpdating}
-              >
-                {detail.isUpdating ? 'Trying…' : 'Try again'}
-              </button>
-            )}
-          </div>
-        )}
-        {(!isToday || detailFailed) && (
-          <DayHours
-            day={dayForecast}
-            hours={hours}
-            stats={dayStats}
-            sunrise={sunrise}
-            sunset={sunset}
-            showAll={showAllHours}
-            onShowAll={setShowAllHours}
-          />
-        )}
+        <DayStrip
+          dates={forecastDates}
+          current={date || ''}
+          alertDays={alertDays}
+          onSelect={goToDay}
+        />
 
-        {/* Charts are useful, but not first: shown on request (and only
-          rendered then, so the page stays light) */}
-        <section className='more-details'>
-          <button
-            type='button'
-            className='more-details__toggle'
-            aria-expanded={showDetails}
-            onClick={() => setShowDetails((v) => !v)}
-          >
-            {showDetails ? 'Hide details' : 'More details'}: temperature, wind,
-            rain, visibility
-          </button>
-          {showDetails && (
-            <HourlyMetricCharts
+        {/* The day's content: follows a swipe, then the new day slides in */}
+        <div
+          key={date}
+          className={`day-content${dir ? ` day-content--from-${dir}` : ''}`}
+          style={dragStyle}
+        >
+          <AlertDetail
+            alertsById={dayAlertsById}
+            allAlertIds={dayAlerts.map((a) => a.id)}
+            letterIds={letterIds}
+            now={now}
+          />
+
+          {showDetail && (
+            <div className='nearby nearby--place'>
+              <ForecastDetail
+                forecast={detail.forecast!}
+                now={clock}
+                where={`Elevation ${elevationText(detail.forecast!)}`}
+                titleAs='h2'
+                error={detail.error}
+                isUpdating={detail.isUpdating}
+                onRefresh={detail.refresh}
+                note={DETAIL_NOTE}
+              />
+            </div>
+          )}
+          {isToday && !showDetail && (
+            <div className='detail-status' role='status'>
+              {detailStatus}
+              {detailFailed && isOnline && (
+                <RefreshButton
+                  label='Try again'
+                  isBusy={detail.isUpdating}
+                  onClick={detail.refresh}
+                />
+              )}
+            </div>
+          )}
+          {(!isToday || detailFailed) && (
+            <DayHours
+              day={dayForecast}
               hours={hours}
-              dayStats={dayStats}
+              stats={dayStats}
               sunrise={sunrise}
               sunset={sunset}
+              showAll={showAllHours}
+              onShowAll={setShowAllHours}
             />
           )}
-        </section>
-      </div>
+
+          {/* Charts are useful, but not first: shown on request (and only
+          rendered then, so the page stays light) */}
+          <section className='more-details'>
+            <button
+              type='button'
+              className='more-details__toggle'
+              aria-expanded={showDetails}
+              onClick={() => setShowDetails((v) => !v)}
+            >
+              {showDetails ? 'Hide details' : 'More details'}: temperature,
+              wind, rain, visibility
+            </button>
+            {showDetails && (
+              <HourlyMetricCharts
+                hours={hours}
+                dayStats={dayStats}
+                sunrise={sunrise}
+                sunset={sunset}
+              />
+            )}
+          </section>
+        </div>
+      </PullToRefresh>
     </div>
   );
 }

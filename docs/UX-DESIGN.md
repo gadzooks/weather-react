@@ -81,6 +81,7 @@ Dark theme first; every colour has a light-theme counterpart.
 | Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                           |
 | Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter         |
 | Pass open           | green `#8fd694`                         | `#2e7d32`                        | "No restrictions" on a pass line              |
+| Just updated        | green `#8fd694`                         | `#2e7d32`                        | The age line, for a minute after an update    |
 | Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                 |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
@@ -214,6 +215,21 @@ forecast from 2 h ago").
 return to the app and on coming back online; nothing asks first. Only a
 failure shows ("Failed to update forecast", with Retry, stuck to the top of
 the screen). "Forecast updated" confirms only a refresh the user asked for.
+
+**Refresh feedback**: a refresh the user asked for answers at once and shows
+until it is done, for 0.6 s at least, so a fast one is still seen.
+
+- **Pull to refresh** (`ui/PullToRefresh`; every page with a forecast or cameras):
+  the content follows the finger, a ring fills, and the words go from "Pull to
+  refresh" to "Release to refresh". Let go and the gap stays open with a
+  turning ring and "Updating…", 10 s at most. A sideways move is a swipe. On the
+  grid it works once the grid itself is scrolled to its top.
+- **Buttons** (`ui/RefreshButton`): disabled, with a spinner and "Updating…",
+  at the same width. The gesture is easy to miss, so there is always a button
+  too: on the page, or Refresh forecast in Settings.
+- The result is the age line, green with a tick for its first minute
+  (`ui/JustUpdated`: "✓ Updated just now"), or why it failed with Try again.
+  Pages without an age line show the green "Forecast updated" toast. With reduced motion the ring stays still; the words say it.
 
 **Date page** (`/:date`): one day, every location. Header, day strip, a
 sunrise/sunset/moon line, alerts, then a compact table: location, weather

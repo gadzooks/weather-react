@@ -162,5 +162,7 @@ it('keeps the last forecast, with its age, when an update fails', async () => {
   ).toBeInTheDocument();
   expect(screen.getByText(/Forecast from 4 h ago/)).toBeInTheDocument();
   expect(screen.queryByRole('region', { name: 'Now' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
+  expect(
+    await screen.findByRole('button', { name: 'Try again' }),
+  ).toBeEnabled();
 });

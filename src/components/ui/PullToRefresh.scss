@@ -1,114 +1,54 @@
-@import '../../styles/design-system.scss';
-
-// ============================================
-// PULL TO REFRESH COMPONENT
-// Native-feeling refresh gesture for mobile
-// ============================================
-
-.pull-to-refresh-container {
+.pull-to-refresh {
   position: relative;
-  min-height: 100vh;
-  overflow: hidden;
-}
 
-.pull-indicator {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  z-index: var(--z-fixed);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-  pointer-events: none;
+  // The gap above the content
+  &__status {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--color-accent-primary, #6b9bd1);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
 
-  &.visible {
-    opacity: 1;
-  }
-}
-
-.pull-icon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-elevated);
-  border: 2px solid var(--color-primary);
-  border-radius: 50%;
-  box-shadow: var(--shadow-lg);
-  transition: transform var(--transition-fast);
-
-  i {
-    font-size: 24px;
-    color: var(--color-primary);
-  }
-
-  &.refreshing {
-    animation: spin 1s linear infinite;
-
-    i {
-      animation: none;
+    span {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
     }
-  }
-}
 
-.pull-text {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  background: var(--color-bg-elevated);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-md);
-}
-
-.pull-to-refresh-content {
-  will-change: transform;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-// Light theme
-[data-theme='light'] {
-  .pull-icon {
-    background: #ffffff;
-    border-color: #1976d2;
-
-    i {
-      color: #1976d2;
+    .spinner {
+      width: 1.5em;
+      height: 1.5em;
     }
   }
 
-  .pull-text {
-    background: #ffffff;
-    color: #666666;
+  // Under the finger it follows at once; let go and it settles
+  &__content {
+    transition: transform 0.25s ease-out;
   }
-}
 
-// Respect reduced motion
-@media (prefers-reduced-motion: reduce) {
-  .pull-icon {
+  &.is-pulling &__content {
     transition: none;
-
-    &.refreshing {
-      animation: none;
-    }
   }
+}
 
-  .pull-to-refresh-content {
-    transition: none !important;
+[data-theme='light'] .pull-to-refresh__status {
+  color: #1976d2;
+}
+
+// One spinner is enough: the pull's own, not the one in the corner too
+.theme:has(.pull-to-refresh.is-refreshing) .refresh-spinner {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pull-to-refresh__content {
+    transition: none;
   }
 }

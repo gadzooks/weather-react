@@ -9,6 +9,7 @@ import { getCacheAge } from '../../../utils/forecastCache';
 import { MyLocationSetting } from '../my_location/MyLocation';
 import AboutSection from './AboutSection';
 import './SettingsDrawer.scss';
+import RefreshButton from '../../ui/RefreshButton';
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -90,15 +91,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 </span>
               </div>
               {onRefresh && (
-                <button
+                <RefreshButton
                   className='refresh-button'
+                  label='Refresh forecast'
+                  isBusy={isRefreshing}
                   onClick={onRefresh}
-                  disabled={isRefreshing}
-                  type='button'
-                  aria-label='Refresh forecast data'
-                >
-                  {isRefreshing ? '🔄 Refreshing...' : '🔄 Refresh Now'}
-                </button>
+                />
               )}
             </div>
           </div>

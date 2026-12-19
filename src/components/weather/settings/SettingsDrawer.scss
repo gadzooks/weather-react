@@ -132,11 +132,11 @@
   border: none;
   border-radius: var(--radius-md, 8px);
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast, 150ms ease-out);
-  min-height: 40px;
+  min-height: 44px;
 
   &:hover:not(:disabled) {
     background: var(--color-accent-hover, #5a8bc0);

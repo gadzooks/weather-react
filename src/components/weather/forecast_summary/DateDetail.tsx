@@ -14,6 +14,7 @@ import type { OutletContextType } from '../../../App';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
+import { PullToRefresh } from '../../ui/PullToRefresh';
 import AlertDetail from '../alerts/AlertDetail';
 import AlertLetter from '../alerts/AlertLetter';
 import DayNavHeader from '../common/DayNavHeader';
@@ -63,7 +64,7 @@ function moonPhaseName(phase: number | undefined): string {
 function DateDetail() {
   const { date } = useParams<{ date: string }>();
   const navigate = useNavigate();
-  const { showAqi } = useOutletContext<OutletContextType>();
+  const { showAqi, refreshForecast } = useOutletContext<OutletContextType>();
   const forecastResponse = useAppSelector((state) => state.forecast.forecast);
   const now = useAlertClock(forecastResponse?.alertsById);
 
@@ -131,110 +132,114 @@ function DateDetail() {
       onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd}
     >
-      <DayNavHeader
-        title={parsed ? format(parsed, 'dddd') : date}
-        subtitle={parsed ? format(parsed, 'MMMM D') : undefined}
-        prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
-        nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
-        onPrev={() => goToDay(prevDate)}
-        onNext={() => goToDay(nextDate)}
-      />
-
-      <DayStrip
-        dates={allDates}
-        current={date}
-        alertDays={alertDays}
-        onSelect={goToDay}
-      />
-
-      {anyDay && (
-        <p className='date-sun-line'>
-          <i className='wi wi-sunrise' aria-hidden='true' />
-          {shortTime(anyDay.sunrise)} – {shortTime(anyDay.sunset)}
-          <span aria-hidden='true'> · </span>
-          {moonPhaseName(anyDay.moonphase)}
-        </p>
-      )}
-
-      <div
-        key={date}
-        className={`day-content${dir ? ` day-content--from-${dir}` : ''}`}
-        style={dragStyle}
-      >
-        <AlertDetail
-          alertsById={alertsById}
-          allAlertIds={todaysAlertIds}
-          letterIds={allAlertIds}
-          now={now}
-          groupAbove={1}
+      <PullToRefresh onRefresh={refreshForecast}>
+        <DayNavHeader
+          title={parsed ? format(parsed, 'dddd') : date}
+          subtitle={parsed ? format(parsed, 'MMMM D') : undefined}
+          prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
+          nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
+          onPrev={() => goToDay(prevDate)}
+          onNext={() => goToDay(nextDate)}
         />
 
-        <div className='day-table-wrap'>
-          <table className='day-table date-table'>
-            <thead>
-              <tr>
-                {hasAlertColumn && (
-                  <th scope='col' className='alerts-col'>
-                    <i className='wi wi-lightning' aria-label='Alerts' />
-                  </th>
-                )}
-                <th scope='col'>Location</th>
-                <th scope='col'>Weather</th>
-                <th scope='col' className='num'>
-                  Rain
-                </th>
-                <th scope='col' className='num'>
-                  Wind
-                </th>
-                {showAqi && (
-                  <th scope='col' className='num'>
-                    AQI
-                  </th>
-                )}
-                <th scope='col' className='num col-wide'>
-                  UV
-                </th>
-                <th scope='col' className='num col-wide'>
-                  Vis
-                </th>
-                <th scope='col' className='num'>
-                  Hike
-                </th>
-              </tr>
-            </thead>
-            {regions.map((region) => {
-              const regionSlug = region.name.toLowerCase().replace(/\s+/g, '-');
-              return (
-                <tbody key={region.name}>
-                  <tr className='region-row'>
-                    <th scope='colgroup' colSpan={colCount}>
-                      <Link to={`/?region=${regionSlug}`}>
-                        {region.description}
-                      </Link>
+        <DayStrip
+          dates={allDates}
+          current={date}
+          alertDays={alertDays}
+          onSelect={goToDay}
+        />
+
+        {anyDay && (
+          <p className='date-sun-line'>
+            <i className='wi wi-sunrise' aria-hidden='true' />
+            {shortTime(anyDay.sunrise)} – {shortTime(anyDay.sunset)}
+            <span aria-hidden='true'> · </span>
+            {moonPhaseName(anyDay.moonphase)}
+          </p>
+        )}
+
+        <div
+          key={date}
+          className={`day-content${dir ? ` day-content--from-${dir}` : ''}`}
+          style={dragStyle}
+        >
+          <AlertDetail
+            alertsById={alertsById}
+            allAlertIds={todaysAlertIds}
+            letterIds={allAlertIds}
+            now={now}
+            groupAbove={1}
+          />
+
+          <div className='day-table-wrap'>
+            <table className='day-table date-table'>
+              <thead>
+                <tr>
+                  {hasAlertColumn && (
+                    <th scope='col' className='alerts-col'>
+                      <i className='wi wi-lightning' aria-label='Alerts' />
                     </th>
-                  </tr>
-                  {(region.locations || []).map((loc) => {
-                    const day = forecastFor(loc);
-                    return day ? (
-                      <DateRow
-                        key={loc.name}
-                        location={loc}
-                        day={day}
-                        date={date}
-                        alertsById={alertsById}
-                        allAlertIds={allAlertIds}
-                        now={now}
-                        hasAlertColumn={hasAlertColumn}
-                        showAqi={showAqi}
-                      />
-                    ) : null;
-                  })}
-                </tbody>
-              );
-            })}
-          </table>
+                  )}
+                  <th scope='col'>Location</th>
+                  <th scope='col'>Weather</th>
+                  <th scope='col' className='num'>
+                    Rain
+                  </th>
+                  <th scope='col' className='num'>
+                    Wind
+                  </th>
+                  {showAqi && (
+                    <th scope='col' className='num'>
+                      AQI
+                    </th>
+                  )}
+                  <th scope='col' className='num col-wide'>
+                    UV
+                  </th>
+                  <th scope='col' className='num col-wide'>
+                    Vis
+                  </th>
+                  <th scope='col' className='num'>
+                    Hike
+                  </th>
+                </tr>
+              </thead>
+              {regions.map((region) => {
+                const regionSlug = region.name
+                  .toLowerCase()
+                  .replace(/\s+/g, '-');
+                return (
+                  <tbody key={region.name}>
+                    <tr className='region-row'>
+                      <th scope='colgroup' colSpan={colCount}>
+                        <Link to={`/?region=${regionSlug}`}>
+                          {region.description}
+                        </Link>
+                      </th>
+                    </tr>
+                    {(region.locations || []).map((loc) => {
+                      const day = forecastFor(loc);
+                      return day ? (
+                        <DateRow
+                          key={loc.name}
+                          location={loc}
+                          day={day}
+                          date={date}
+                          alertsById={alertsById}
+                          allAlertIds={allAlertIds}
+                          now={now}
+                          hasAlertColumn={hasAlertColumn}
+                          showAqi={showAqi}
+                        />
+                      ) : null;
+                    })}
+                  </tbody>
+                );
+              })}
+            </table>
+          </div>
         </div>
-      </div>
+      </PullToRefresh>
     </div>
   );
 }

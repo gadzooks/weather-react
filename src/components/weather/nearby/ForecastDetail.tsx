@@ -18,6 +18,8 @@ import {
 } from '../../../utils/nowcast';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 import { ageText } from '../my_location/MyLocation';
+import JustUpdated from '../../ui/JustUpdated';
+import RefreshButton from '../../ui/RefreshButton';
 import HourTable from './HourTable';
 import PrecipStrip from './PrecipStrip';
 import './NearbyPage.scss';
@@ -119,9 +121,6 @@ function ForecastDetail({
   const problem = isOnline ? error : 'No connection';
   const age = ageText(now - forecast.fetchedAt);
 
-  let refreshLabel = problem ? 'Try again' : 'Refresh';
-  if (isUpdating) refreshLabel = 'Updating…';
-
   return (
     <>
       {problem && !isUpdating && (
@@ -133,17 +132,19 @@ function ForecastDetail({
         <div>
           <p className='nearby-top__where'>{where}</p>
           <p className={`nearby-top__age${old ? ' is-old' : ''}`}>
-            {old ? 'Forecast from' : 'Updated'} {age}
+            {old || problem ? (
+              `${old ? 'Forecast from' : 'Updated'} ${age}`
+            ) : (
+              <JustUpdated at={forecast.fetchedAt}>Updated {age}</JustUpdated>
+            )}
           </p>
         </div>
-        <button
-          type='button'
+        <RefreshButton
           className='nearby-refresh'
+          label={problem ? 'Try again' : 'Refresh'}
+          isBusy={isUpdating}
           onClick={onRefresh}
-          disabled={isUpdating}
-        >
-          {refreshLabel}
-        </button>
+        />
       </header>
       <div className='nearby-headline'>
         <Title className='nearby-title'>

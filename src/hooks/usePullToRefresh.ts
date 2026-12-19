@@ -1,170 +1,138 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+// usePullToRefresh.ts
+// Pull down from the top of the page to refresh. The content follows the
+// finger with some resistance; let go past the threshold and it stays open
+// until the refresh is done. A sideways move is a swipe, not a pull.
 
-interface PullToRefreshOptions {
-  /**
-   * Callback function to execute when refresh is triggered
-   */
-  onRefresh: () => Promise<void>;
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
-  /**
-   * Minimum pull distance to trigger refresh (px)
-   * @default 80
-   */
-  pullDownThreshold?: number;
+/** Pulled this far (px, after resistance), letting go refreshes */
+export const PULL_THRESHOLD = 60;
+/** Open this far while refreshing */
+const HOLD = 52;
+const MAX_PULL = 100;
+const RESISTANCE = 0.5;
+/** Movement before we decide whether it is a pull or a swipe */
+const SLOP = 6;
+/** Seen at least this long, so a fast refresh is noticed… */
+export const REFRESH_MIN_MS = 600;
+/** …and no longer than this: a slow one goes on without it */
+export const REFRESH_MAX_MS = 10_000;
 
-  /**
-   * Maximum pull distance (px)
-   * @default 120
-   */
-  maxPullDistance?: number;
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
-  /**
-   * Enable or disable pull-to-refresh
-   * @default true
-   */
-  enabled?: boolean;
+/** Whether anything from `target` up to `root` has been scrolled down */
+function isScrolled(target: EventTarget | null, root: HTMLElement): boolean {
+  if (window.scrollY > 0) return true;
+  let el = target instanceof Element ? target : null;
+  while (el && el !== root) {
+    if (el.scrollTop > 0) return true;
+    el = el.parentElement;
+  }
+  return false;
 }
 
-interface PullToRefreshState {
-  /**
-   * Current pull distance in pixels
-   */
-  pullDistance: number;
-
-  /**
-   * Whether refresh is currently in progress
-   */
-  isRefreshing: boolean;
-
-  /**
-   * Whether user is currently pulling
-   */
-  isPulling: boolean;
-}
-
-/**
- * Custom hook for implementing pull-to-refresh functionality
- * Optimized for mobile touch interactions
- *
- * @example
- * ```tsx
- * const { pullDistance, isRefreshing, isPulling } = usePullToRefresh({
- *   onRefresh: async () => {
- *     await fetchData();
- *   }
- * });
- *
- * <div style={{ transform: `translateY(${pullDistance}px)` }}>
- *   {isPulling && <div>Pull to refresh...</div>}
- *   {isRefreshing && <div>Refreshing...</div>}
- *   <YourContent />
- * </div>
- * ```
- */
-export function usePullToRefresh({
-  onRefresh,
-  pullDownThreshold = 80,
-  maxPullDistance = 120,
-  enabled = true,
-}: PullToRefreshOptions): PullToRefreshState {
-  const [pullDistance, setPullDistance] = useState(0);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isPulling, setIsPulling] = useState(false);
-
-  const startY = useRef(0);
-  const currentY = useRef(0);
-
-  const handleTouchStart = useCallback(
-    (e: TouchEvent) => {
-      if (!enabled || isRefreshing) return;
-
-      // Only trigger if at top of page
-      if (window.scrollY > 0) return;
-
-      const touch = e.touches[0];
-      startY.current = touch.clientY;
-      setIsPulling(true);
-    },
-    [enabled, isRefreshing]
-  );
-
-  const handleTouchMove = useCallback(
-    (e: TouchEvent) => {
-      if (!enabled || isRefreshing || !isPulling) return;
-
-      // Only trigger if at top of page
-      if (window.scrollY > 0) {
-        setIsPulling(false);
-        setPullDistance(0);
-        return;
-      }
-
-      const touch = e.touches[0];
-      currentY.current = touch.clientY;
-      const distance = currentY.current - startY.current;
-
-      if (distance > 0) {
-        // Apply resistance curve for more natural feel
-        const resistance = 0.5;
-        const adjustedDistance = Math.min(
-          distance * resistance,
-          maxPullDistance
-        );
-
-        setPullDistance(adjustedDistance);
-
-        // Prevent default scroll only when pulling down
-        if (adjustedDistance > 10) {
-          e.preventDefault();
-        }
-      }
-    },
-    [enabled, isRefreshing, isPulling, maxPullDistance]
-  );
-
-  const handleTouchEnd = useCallback(async () => {
-    if (!enabled || isRefreshing) return;
-
-    setIsPulling(false);
-
-    // Trigger refresh if threshold met
-    if (pullDistance >= pullDownThreshold) {
-      setIsRefreshing(true);
-      setPullDistance(pullDownThreshold); // Hold at threshold during refresh
-
-      try {
-        await onRefresh();
-      } catch (error) {
-        console.error('Pull-to-refresh error:', error);
-      } finally {
-        setIsRefreshing(false);
-        setPullDistance(0);
-      }
-    } else {
-      // Animate back to 0 if threshold not met
-      setPullDistance(0);
-    }
-  }, [enabled, isRefreshing, pullDistance, pullDownThreshold, onRefresh]);
+export function usePullToRefresh(
+  ref: RefObject<HTMLElement | null>,
+  onRefresh: () => Promise<unknown>,
+) {
+  const [distance, setDistance] = useState(0);
+  const [phase, setPhase] = useState<'idle' | 'pulling' | 'refreshing'>('idle');
+  const latest = useRef(onRefresh);
+  latest.current = onRefresh;
 
   useEffect(() => {
-    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return undefined;
+    let start: { x: number; y: number } | null = null;
+    let pulled = 0;
+    let isPulling = false;
+    let isRefreshing = false;
 
-    document.addEventListener('touchstart', handleTouchStart, { passive: true });
-    document.addEventListener('touchmove', handleTouchMove, { passive: false });
-    document.addEventListener('touchend', handleTouchEnd, { passive: true });
-
-    return () => {
-      document.removeEventListener('touchstart', handleTouchStart);
-      document.removeEventListener('touchmove', handleTouchMove);
-      document.removeEventListener('touchend', handleTouchEnd);
+    const reset = () => {
+      start = null;
+      pulled = 0;
+      isPulling = false;
+      setDistance(0);
+      setPhase('idle');
     };
-  }, [enabled, handleTouchStart, handleTouchMove, handleTouchEnd]);
 
-  return {
-    pullDistance,
-    isRefreshing,
-    isPulling,
-  };
+    const onStart = (e: TouchEvent) => {
+      if (isRefreshing) return;
+      // A second finger is a pinch
+      if (e.touches.length > 1) {
+        if (start) reset();
+        return;
+      }
+      // The home grid scrolls in its own box
+      if (isScrolled(e.target, el)) return;
+      start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      if (!isPulling) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SLOP) return;
+        if (dy <= Math.abs(dx) || isScrolled(e.target, el)) {
+          start = null;
+          return;
+        }
+        isPulling = true;
+        setPhase('pulling');
+      }
+      if (e.cancelable) e.preventDefault();
+      pulled = Math.min(Math.max(0, dy * RESISTANCE), MAX_PULL);
+      setDistance(pulled);
+    };
+
+    const onEnd = async () => {
+      if (!isPulling) {
+        start = null;
+        return;
+      }
+      if (pulled < PULL_THRESHOLD) {
+        reset();
+        return;
+      }
+      start = null;
+      isPulling = false;
+      isRefreshing = true;
+      setPhase('refreshing');
+      setDistance(HOLD);
+      try {
+        await Promise.all([
+          Promise.race([latest.current(), wait(REFRESH_MAX_MS)]),
+          wait(REFRESH_MIN_MS),
+        ]);
+      } catch (err) {
+        // The page says what went wrong
+        console.warn('[pull to refresh]', err);
+      } finally {
+        isRefreshing = false;
+        reset();
+      }
+    };
+
+    const onCancel = () => {
+      if (start) reset();
+    };
+
+    el.addEventListener('touchstart', onStart, { passive: true });
+    // Not passive: a pull must not scroll the page as well
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onCancel);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onCancel);
+    };
+  }, [ref]);
+
+  return { distance, phase };
 }
-
-export default usePullToRefresh;

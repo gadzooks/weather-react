@@ -12,6 +12,8 @@ import { serializeLocationData } from '../../../interfaces/LocationInterface';
 import type { ForecastDates } from '../../../interfaces/ForecastResponseInterface';
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
 import { usePageNavigation } from '../../../utils/useDayNavigation';
+import { PullToRefresh } from '../../ui/PullToRefresh';
+import { reloadWebcams } from '../webcams/Webcams';
 import LocationDetail from './LocationDetail';
 import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import { ageText } from '../my_location/MyLocation';
@@ -20,7 +22,7 @@ import OutdatedDateBanner from './OutdatedDateBanner';
 function LocationDetailWrapper() {
   const { locationSlug } = useParams<{ locationSlug: string }>();
   const navigate = useNavigate();
-  const { showAqi } = useOutletContext<OutletContextType>();
+  const { showAqi, refreshForecast } = useOutletContext<OutletContextType>();
 
   const appState = useAppSelector((state) => state.forecast);
 
@@ -108,28 +110,36 @@ function LocationDetailWrapper() {
       ? `${regionDescription} · updated ${ageText(Date.now() - point.fetchedAt)}`
       : regionDescription;
 
+  // The cameras listen only while they are on screen
+  const refresh = () => {
+    reloadWebcams();
+    return refreshForecast();
+  };
+
   return (
     <>
       <OutdatedDateBanner />
-      <LocationDetail
-        forecast={upcomingForecast}
-        forecastDetailsForLocation={forecastDetailsForLocation}
-        forecastDates={forecastDates}
-        alertsById={appState.forecast.alertsById}
-        allAlertIds={appState.forecast.allAlertIds}
-        onDayClick={handleDayClick}
-        locationSlug={locationSlug}
-        showAqi={showAqi}
-        regionName={regionName}
-        regionKey={regionEntry?.[0] ?? location.region}
-        nav={{
-          prevLabel: nav.prev && `Previous location: ${names.get(nav.prev)}`,
-          nextLabel: nav.next && `Next location: ${names.get(nav.next)}`,
-          onPrev: () => nav.goTo(nav.prev),
-          onNext: () => nav.goTo(nav.next),
-          dir: nav.dir,
-        }}
-      />
+      <PullToRefresh onRefresh={refresh}>
+        <LocationDetail
+          forecast={upcomingForecast}
+          forecastDetailsForLocation={forecastDetailsForLocation}
+          forecastDates={forecastDates}
+          alertsById={appState.forecast.alertsById}
+          allAlertIds={appState.forecast.allAlertIds}
+          onDayClick={handleDayClick}
+          locationSlug={locationSlug}
+          showAqi={showAqi}
+          regionName={regionName}
+          regionKey={regionEntry?.[0] ?? location.region}
+          nav={{
+            prevLabel: nav.prev && `Previous location: ${names.get(nav.prev)}`,
+            nextLabel: nav.next && `Next location: ${names.get(nav.next)}`,
+            onPrev: () => nav.goTo(nav.prev),
+            onNext: () => nav.goTo(nav.next),
+            dir: nav.dir,
+          }}
+        />
+      </PullToRefresh>
     </>
   );
 }

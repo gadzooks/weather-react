@@ -11,10 +11,17 @@
 // Paused in the background and offline. "Reload" reloads now, and shows that
 // it is working; the automatic reloads are quiet.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { format } from 'fecha';
 import type { Webcam } from '../../../model/webcams';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
+import JustUpdated from '../../ui/JustUpdated';
 import WebcamCarousel from './WebcamCarousel';
 import WebcamPicture from './WebcamPicture';
 import './Webcams.scss';
@@ -115,6 +122,12 @@ function useReloadFeedback(reload: () => number) {
   return { isReloading, reloadStamp, onReload, onSettled };
 }
 
+const RELOAD_EVENT = 'webcams-reload';
+
+/** Reload the pictures of the cameras on screen (pull to refresh) */
+export const reloadWebcams = () =>
+  window.dispatchEvent(new Event(RELOAD_EVENT));
+
 interface WebcamsProps {
   cams: Webcam[];
 }
@@ -124,6 +137,14 @@ function Webcams({ cams }: WebcamsProps) {
   const { isReloading, reloadStamp, onReload, onSettled } =
     useReloadFeedback(reload);
   const isOnline = useOfflineStatus();
+
+  const latestReload = useRef(onReload);
+  latestReload.current = onReload;
+  useEffect(() => {
+    const onEvent = () => latestReload.current();
+    window.addEventListener(RELOAD_EVENT, onEvent);
+    return () => window.removeEventListener(RELOAD_EVENT, onEvent);
+  }, []);
 
   if (cams.length === 0) {
     return <p className='webcams__note'>No webcams for this area yet.</p>;
@@ -139,11 +160,15 @@ function Webcams({ cams }: WebcamsProps) {
     onSettled,
   };
 
-  let status = 'Cameras need a connection';
+  let status: ReactNode = 'Cameras need a connection';
   if (isOnline) {
-    status = isReloading
-      ? 'Getting new pictures…'
-      : `Updated ${format(new Date(stamp), 'h:mm A').toLowerCase()} · every ${WEBCAM_REFRESH_MS / 60000} min`;
+    status = isReloading ? (
+      'Getting new pictures…'
+    ) : (
+      <JustUpdated at={stamp}>
+        {`Updated ${format(new Date(stamp), 'h:mm A').toLowerCase()} · every ${WEBCAM_REFRESH_MS / 60000} min`}
+      </JustUpdated>
+    );
   }
 
   return (

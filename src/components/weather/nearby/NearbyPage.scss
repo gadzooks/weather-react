@@ -69,12 +69,6 @@
   }
 }
 
-.nearby .pull-to-refresh-container {
-  min-height: 0;
-  // Not `hidden`: that would stop the sticky table header
-  overflow: clip;
-}
-
 .nearby-problem {
   padding: 8px 12px;
   background: var(--nearby-raised);
@@ -105,6 +99,8 @@
 
 .nearby-refresh {
   flex: none;
+  // Room for "Updating…" with its spinner, so nothing moves on a tap
+  min-width: 8.8em;
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid transparent;
@@ -112,6 +108,8 @@
   background: var(--nearby-raised);
   color: var(--nearby-accent);
   font: inherit;
+  // The largest type settings would leave no room beside it
+  font-size: min(1rem, 4.8vw);
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;

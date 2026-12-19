@@ -5,7 +5,8 @@
   transform: translateX(-50%);
   min-width: 280px;
   max-width: 400px;
-  background: var(--color-success, #4caf50);
+  // White text needs the darker green
+  background: #2e7d32;
   color: white;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
@@ -14,7 +15,6 @@
   animation: toastSlideUp 0.3s ease-out;
 
   @media (max-width: 768px) {
-    bottom: 80px;
     left: 16px;
     right: 16px;
     transform: none;
@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 6px 6px 6px 16px;
 }
 
 .update-toast__icon {
@@ -49,13 +49,12 @@
   gap: 2px;
 
   strong {
-    font-size: 14px;
+    font-size: 1rem;
     font-weight: 600;
   }
 
   span {
-    font-size: 12px;
-    opacity: 0.9;
+    font-size: 0.9rem;
   }
 }
 
@@ -66,8 +65,8 @@
   font-size: 20px;
   cursor: pointer;
   padding: 4px;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
