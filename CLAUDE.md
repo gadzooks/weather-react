@@ -35,6 +35,7 @@ yarn test:watch          # Watch mode for tests
 yarn test:coverage       # Generate coverage report
 
 # Code Quality
+yarn typecheck           # TypeScript (neither tests nor the build check types)
 yarn lint                # ESLint with auto-fix
 yarn prettier            # Check formatting
 yarn prettier:fix        # Auto-format code
@@ -364,7 +365,9 @@ docker run -it --rm \
 - JSX prop spreading allowed
 - No extension required for imports
 
-**Pre-commit:** Husky + lint-staged runs ESLint and Prettier on `.tsx` files
+**Pre-commit:** Husky runs `yarn typecheck`, `yarn lint` and `yarn test`; CI
+runs the same. Render deploys `master` without waiting for CI, so the hook is
+the check that counts.
 
 ## Deployment
 

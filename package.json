@@ -48,6 +48,7 @@
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
     "heroku-prebuild": "npm config set ignore-scripts true",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint ./src --fix",
     "prettier": "npx prettier src --check",
     "prettier:fix": "npx prettier src --write",

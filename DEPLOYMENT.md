@@ -10,7 +10,7 @@ workflows, the branches and the live sites on 2026-12-16.
   push. Release = push (or merge) to `master`; nothing else is needed.
 - **QA** follows `master` too: CI merges `master` into `qa` after each push.
 - **Dev** gets PR branches: CI merges an open PR to `master` into `dev`.
-- GitHub Actions runs lint, tests and a build, and its deploy jobs only
+- GitHub Actions runs a type check, lint, tests and a build, and its deploy jobs only
   merge into `dev` / `qa`. Render builds each branch itself; CI's build is
   not what gets served.
 
