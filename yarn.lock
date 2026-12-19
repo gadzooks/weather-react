@@ -368,13 +368,13 @@ __metadata:
   linkType: hard
 
 "@babel/helper-wrap-function@npm:^7.29.7":
-  version: 7.29.14
-  resolution: "@babel/helper-wrap-function@npm:7.29.14"
+  version: 7.29.18
+  resolution: "@babel/helper-wrap-function@npm:7.29.18"
   dependencies:
-    "@babel/template": "npm:^7.29.7"
-    "@babel/traverse": "npm:^7.29.14"
-    "@babel/types": "npm:^7.29.14"
-  checksum: 10c0/ff7ee5e0f19a1497d8fcfb8103a4bd2d1951f22adf5e80c4e3efe9594276569aec670f4e6a605e30e459cde707e3fb523095c0ecfd9220c54ec971387424ac4a
+    "@babel/template": "npm:^7.29.17"
+    "@babel/traverse": "npm:^7.29.18"
+    "@babel/types": "npm:^7.29.18"
+  checksum: 10c0/85aa8e3835e7418c7f0dd4732d1474eb45506334c1f649dee798c440f58965b3a0efa220804c0b517a5cc0a45c49cc5b0f1b9966359c78d7c14d51f19b2bfb8a
   languageName: node
   linkType: hard
 
@@ -1285,7 +1285,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/types@npm:^7.0.0, @babel/types@npm:^7.20.7, @babel/types@npm:^7.21.3, @babel/types@npm:^7.28.2, @babel/types@npm:^7.29.11, @babel/types@npm:^7.29.14, @babel/types@npm:^7.29.15, @babel/types@npm:^7.29.17, @babel/types@npm:^7.29.20, @babel/types@npm:^7.29.7, @babel/types@npm:^7.4.4":
+"@babel/types@npm:^7.0.0, @babel/types@npm:^7.20.7, @babel/types@npm:^7.21.3, @babel/types@npm:^7.28.2, @babel/types@npm:^7.29.11, @babel/types@npm:^7.29.14, @babel/types@npm:^7.29.15, @babel/types@npm:^7.29.17, @babel/types@npm:^7.29.18, @babel/types@npm:^7.29.20, @babel/types@npm:^7.29.7, @babel/types@npm:^7.4.4":
   version: 7.29.20
   resolution: "@babel/types@npm:7.29.20"
   dependencies:
