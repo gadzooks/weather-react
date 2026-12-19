@@ -2,6 +2,9 @@
 
 // https://www.chrisarmstrong.dev/posts/retry-timeout-and-cancel-with-fetch
 
+/** Query strings can hold the user's position: keep them out of the console */
+const loggable = (url: string) => String(url).split('?')[0];
+
 const throwOnTimeout = (timeout: number) =>
   new Promise((_, reject) => {
     setTimeout(() => reject(new Error('Timeout')), timeout);
@@ -12,7 +15,9 @@ export const fetchWithTimeout = (
   options: any = {},
 ): Promise<Response> => {
   const { timeout = 50000, ...remainingOptions } = options;
-  console.log(`[fetchWithTimeout] URL: ${url}, timeout: ${timeout}ms`);
+  console.log(
+    `[fetchWithTimeout] URL: ${loggable(url)}, timeout: ${timeout}ms`,
+  );
   // if the timeout option is specified, race the
   // fetch call
   if (timeout) {
@@ -34,7 +39,7 @@ const fetchWithRetries = async (
   const { maxRetries = 3, ...remainingOptions } = options;
   try {
     console.log(
-      `[fetchWithRetries] Attempt ${retryCount + 1}/${maxRetries + 1} for ${url}`,
+      `[fetchWithRetries] Attempt ${retryCount + 1}/${maxRetries + 1} for ${loggable(url)}`,
     );
     const response = await fetchWithTimeout(url, remainingOptions);
     console.log(
@@ -52,7 +57,7 @@ const fetchWithRetries = async (
     }
     // max retries exceeded
     console.error(
-      `[fetchWithRetries] All ${maxRetries + 1} attempts failed for ${url}`,
+      `[fetchWithRetries] All ${maxRetries + 1} attempts failed for ${loggable(url)}`,
     );
     throw error;
   }

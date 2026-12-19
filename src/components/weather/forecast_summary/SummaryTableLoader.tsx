@@ -93,7 +93,7 @@ export function SummaryTableLoader() {
     return (
       <>
         <Breadcrumbs
-          items={[{ label: 'Home', to: '/' }, { label: regionFilter }]}
+          items={[{ label: 'Places', to: '/' }, { label: regionFilter }]}
         />
         <ErrorState
           title='Region not found'
@@ -109,7 +109,7 @@ export function SummaryTableLoader() {
         <>
           <Breadcrumbs
             items={[
-              { label: 'Home', to: '/' },
+              { label: 'Places', to: '/' },
               { label: currentRegionDescription || regionFilter },
             ]}
           />

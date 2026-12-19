@@ -6,6 +6,7 @@
 // which often disagrees with them (e.g. a "fog" icon on a day with 6" of snow).
 
 export type Condition =
+  | 'storm'
   | 'snow'
   | 'mixed'
   | 'rain'
@@ -27,6 +28,8 @@ export interface ConditionInput {
   snow?: number | null; // inches
   cloudcover: number; // 0-100
   icon?: string; // provider icon, only used for fog / wind on dry days
+  thunder?: boolean; // thunderstorms possible ("Near me" hours only)
+  isNight?: boolean; // an hour after dark: no sun in the icon or label
 }
 
 export interface ConditionResult {
@@ -57,6 +60,7 @@ export const PARTLY_SUNNY_MAX_CLOUD = 60;
 export const HOT_TEMP = 80;
 
 const GLYPH: Record<Condition, string> = {
+  storm: 'thunderstorm',
   snow: 'snow',
   mixed: 'sleet',
   rain: 'rain',
@@ -70,7 +74,23 @@ const GLYPH: Record<Condition, string> = {
   hot: 'hot',
 };
 
+// After dark, the glyphs and labels that would show or name the sun
+const NIGHT: Partial<
+  Record<Condition, { glyph: string; label?: string; shortLabel?: string }>
+> = {
+  showers: { glyph: 'night-alt-showers' },
+  'snow-showers': { glyph: 'night-alt-snow' },
+  'partly-sunny': {
+    glyph: 'night-alt-partly-cloudy',
+    label: 'Partly cloudy',
+    shortLabel: 'Partly cloudy',
+  },
+  sunny: { glyph: 'night-clear', label: 'Clear', shortLabel: 'Clear' },
+  hot: { glyph: 'night-clear', label: 'Clear', shortLabel: 'Clear' },
+};
+
 const LABEL: Record<Condition, string> = {
+  storm: 'Thunderstorms possible',
   snow: 'Snow likely',
   mixed: 'Rain & snow',
   rain: 'Rain likely',
@@ -85,6 +105,7 @@ const LABEL: Record<Condition, string> = {
 };
 
 const SHORT_LABEL: Record<Condition, string> = {
+  storm: 'Storms',
   snow: 'Snow',
   mixed: 'Rain/snow',
   rain: 'Rain',
@@ -103,6 +124,7 @@ function hasType(types: string[] | null | undefined, ...wanted: string[]) {
 }
 
 export function classifyCondition(d: ConditionInput): Condition {
+  if (d.thunder) return 'storm';
   const high = d.tempmax ?? d.temp ?? 50;
   const chance = d.precipprob || 0;
   const amount = d.precip || 0;
@@ -139,8 +161,12 @@ export function classifyCondition(d: ConditionInput): Condition {
   return 'cloudy';
 }
 
-export function conditionIconClass(condition: Condition): string {
-  return `wi weather-icon wi-${GLYPH[condition]} cond cond-${condition}`;
+export function conditionIconClass(
+  condition: Condition,
+  isNight = false,
+): string {
+  const glyph = (isNight && NIGHT[condition]?.glyph) || GLYPH[condition];
+  return `wi weather-icon wi-${glyph} cond cond-${condition}`;
 }
 
 export function conditionLabel(condition: Condition): string {
@@ -149,10 +175,11 @@ export function conditionLabel(condition: Condition): string {
 
 export default function classify(d: ConditionInput): ConditionResult {
   const condition = classifyCondition(d);
+  const night = d.isNight ? NIGHT[condition] : undefined;
   return {
     condition,
-    iconClass: conditionIconClass(condition),
-    label: conditionLabel(condition),
-    shortLabel: SHORT_LABEL[condition],
+    iconClass: conditionIconClass(condition, d.isNight),
+    label: night?.label ?? conditionLabel(condition),
+    shortLabel: night?.shortLabel ?? SHORT_LABEL[condition],
   };
 }

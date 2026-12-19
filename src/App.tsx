@@ -1,7 +1,7 @@
 // App.tsx
 
 import { useEffect, useState } from 'react';
-import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import './reset.css';
 import './App.scss';
 import { useTheme } from './utils/useTheme';
@@ -10,6 +10,8 @@ import { useShowAqi } from './utils/useShowAqi';
 import { useOfflineStatus } from './utils/useOfflineStatus';
 import { useAppSelector } from './app/hooks';
 import { useForecastLoader } from './app/useForecastLoader';
+import { useNearbyUpdates } from './app/useNearby';
+import { NEAR_ME_PATH } from './utils/launch';
 import { ErrorState } from './components/ui/ErrorState';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
 import weatherLoading from './images/weather-loading.gif';
@@ -60,6 +62,11 @@ export function App() {
 
   // One loader for every route, so deep links have data too
   const { refresh } = useForecastLoader();
+  useNearbyUpdates();
+
+  // Near me has its own small forecast, and its own words for being offline
+  // or failing: it shows without the big one, and without its banners
+  const isNearMe = useLocation().pathname === NEAR_ME_PATH;
 
   // Alert days flash in step on every page
   useEffect(() => syncAlertBlink(), []);
@@ -84,7 +91,9 @@ export function App() {
   };
 
   let page;
-  if (appState.forecast) {
+  if (isNearMe) {
+    page = <Outlet context={outletContext} />;
+  } else if (appState.forecast) {
     page = (
       <>
         {!isRefreshErrorDismissed && (
@@ -117,17 +126,19 @@ export function App() {
     <div className='theme font-loader'>
       {/* New pages open at the top; history back returns to where you were */}
       <ScrollRestoration />
-      <RefreshSpinner />
+      {!isNearMe && <RefreshSpinner />}
       <UpdateToast />
       <div className='container'>
-        {/* Global offline/cached data banner - shows on all pages */}
-        {(!isOnline || appState.isFromCache) && appState.forecast && (
-          <OfflineStatusBanner
-            isFromCache={appState.isFromCache || false}
-            cacheTimestamp={appState.cacheTimestamp}
-            isOnline={isOnline}
-          />
-        )}
+        {/* Global offline/cached data banner - shows on all pages but Near me */}
+        {!isNearMe &&
+          (!isOnline || appState.isFromCache) &&
+          appState.forecast && (
+            <OfflineStatusBanner
+              isFromCache={appState.isFromCache || false}
+              cacheTimestamp={appState.cacheTimestamp}
+              isOnline={isOnline}
+            />
+          )}
 
         {page}
       </div>

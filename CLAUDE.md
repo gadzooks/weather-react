@@ -67,7 +67,7 @@ App → useForecastLoader (src/app/useForecastLoader.ts)
   ↓ mergeForecast action
 Redux Store (forecastSlice)
   ↓ useAppSelector
-Routes (SummaryTableLoader, DateDetail, LocationDetailWrapper, HourlyForecastPage)
+Routes (SummaryTableLoader, NearbyPage, DateDetail, LocationDetailWrapper, HourlyForecastPage)
 ```
 
 `App` loads the forecast once for every route: Redux → localStorage cache →
@@ -100,11 +100,40 @@ location. It is cached in localStorage (`pointForecast`) for offline use and
 never written into the main forecast cache. A failed update keeps the last
 forecast and shows a Retry line (`my_location/MyLocation.tsx`).
 
+### Near me (next 48 hours, `/near-me`)
+
+A short-range forecast for someone outdoors: 15-minute steps for 24 h, hours
+for 48. Shares the "My location" opt-in (`pointEnabled`); turning that off
+deletes its data too. `utils/launch.ts` opens the app there (from a plain `/`,
+once per session) once it is on. `App` renders it without the 5 MB main
+forecast and without its banners.
+
+- **Data**: `api/nearbyForecast.ts` calls **Open-Meteo directly from the
+  browser** (~3 KB, no key, non-commercial, 10,000 calls/day; the page must
+  credit it), not our Worker, so there is no session to wait for. Amounts and
+  gusts are for the period _before_ each timestamp; the mapper moves them to
+  the step they fall in. `api/nwsAlerts.ts` gets current alerts from
+  api.weather.gov (a failure falls back to the point forecast's alerts).
+- **Refresh** (`app/useNearby.ts`): on open, return, `online`, and every
+  10 min on screen, if older than 10 min; low-power position. Refresh and pull
+  to refresh always fetch, with GPS. Position is rounded to 3 decimals
+  (~110 m) here, since elevation matters. Cached in localStorage
+  (`nearbyForecast`) and in the `nearby` slice.
+- **Words** (`utils/nowcast.ts`): the headline ("Rain in about 40 min"),
+  "Tonight" and step labels, all from the forecast and the current time, so
+  they stay right offline. Less exact further out; no minutes once the
+  forecast is over 3 h old. Storms come first (weather code, or rain with
+  CAPE ≥ 800).
+- Page: `nearby/NearbyPage`, `PrecipStrip`, `HourTable`. The grid's
+  "Near you" heading links there with the headline (`NearbyHeadline`). The
+  grid row itself still comes from our API, so numbers can differ a little.
+
 ### State Management
 
 **Redux Store** (`src/app/store.ts`):
 
 - `forecast`: ForecastResponseStatus (isLoaded, error, forecast data)
+- `nearby`: the "Near me" forecast (`features/nearby/nearbySlice.ts`)
 
 **Custom hooks** (`src/app/hooks.ts`):
 
@@ -139,6 +168,7 @@ App (loads forecast, banners, settings)
 │       ├── Region             (one per region)
 │       │   └── Location       (row: alert badges + name, one DayCell per day)
 │       └── AlertDetail        (inside the grid's scroll box, after the rows)
+├── /near-me                   NearbyPage (next 48 h where the user is)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
 ├── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
@@ -293,11 +323,11 @@ on a strip that scrolls sideways, a chart or a form control
 (arrows, swipe, day strip) uses `navigate(..., { replace: true })`, so browser
 back leaves the page instead of stepping through days. Links from the full
 home grid pass `state: { from: 'home' }` (`useFromHomeState`; not from a
-one-region grid); Home in the bottom bar (`common/BottomNav`, `useGoHome`)
+one-region grid); Places in the bottom bar (`common/BottomNav`, `useGoHome`)
 then calls `navigate(-1)`, so the grid comes back at its scroll position
 (saved in sessionStorage by `SummaryTable`).
 
-The bottom bar (Home · Filter · Settings) is fixed; `App` owns the filter
+The bottom bar (Near me · Places · Filter · Settings; Places is the home grid) is fixed; `App` owns the filter
 criteria and whether the sheet is open, and passes them to the grid through
 the outlet context. `<ScrollRestoration />` in `App` opens new
 pages at the top.

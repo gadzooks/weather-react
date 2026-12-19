@@ -1,4 +1,12 @@
 // geolocation.ts
+// Two kinds of position:
+//
+// getNearbyPosition, for the "Near me" page: to 3 decimals (~110 m), because
+// in steep terrain the elevation, and with it the temperature, changes that
+// fast. Low power and at most 2 minutes old for automatic updates; GPS when
+// the user taps Refresh, as cell positions can be miles off in the mountains.
+//
+// getCoarsePosition, for the grid's "Near you" row:
 // A coarse, low-power position for "My location": no GPS spin-up
 // (enableHighAccuracy false → Wi-Fi/cell), a fix up to 15 minutes old is
 // fine, and one reading per refresh (no watchPosition). Rounded to 2
@@ -26,7 +34,17 @@ export function positionErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Couldn’t find your position';
 }
 
-export function getCoarsePosition(): Promise<Coordinates> {
+const NEARBY_OPTIONS = { ...POSITION_OPTIONS, maximumAge: 2 * 60 * 1000 };
+const GPS_OPTIONS = {
+  enableHighAccuracy: true,
+  maximumAge: 30 * 1000,
+  timeout: 20 * 1000,
+};
+
+function getPosition(
+  options: typeof POSITION_OPTIONS,
+  round: (n: number) => number,
+): Promise<Coordinates> {
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
       reject(new Error('This browser can’t share its location'));
@@ -35,11 +53,31 @@ export function getCoarsePosition(): Promise<Coordinates> {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) =>
         resolve({
-          latitude: roundCoordinate(coords.latitude),
-          longitude: roundCoordinate(coords.longitude),
+          latitude: round(coords.latitude),
+          longitude: round(coords.longitude),
         }),
       reject,
-      POSITION_OPTIONS,
+      options,
     );
   });
+}
+
+export const getCoarsePosition = () =>
+  getPosition(POSITION_OPTIONS, roundCoordinate);
+
+const roundNearby = (n: number) => Math.round(n * 1000) / 1000;
+
+/** `precise`: use GPS, falling back to the quick position without a fix */
+export async function getNearbyPosition(
+  precise = false,
+): Promise<Coordinates> {
+  if (precise) {
+    try {
+      return await getPosition(GPS_OPTIONS, roundNearby);
+    } catch (err) {
+      // 1: permission denied; asking again won't help
+      if ((err as { code?: number }).code === 1) throw err;
+    }
+  }
+  return getPosition(NEARBY_OPTIONS, roundNearby);
 }

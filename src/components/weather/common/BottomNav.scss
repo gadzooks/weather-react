@@ -30,12 +30,13 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-text-secondary, #b4b9c9);
   font: inherit;
+  font-family: var(--font-sans);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -87,7 +88,9 @@
 }
 
 .bottom-nav__label {
-  font-size: 0.85rem;
+  // Four labels share the width: the largest type setting stops growing here
+  font-size: min(0.85rem, 4.1vw);
+  white-space: nowrap;
   font-weight: 600;
   line-height: 1.1;
 }

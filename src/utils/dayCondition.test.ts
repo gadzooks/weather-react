@@ -210,3 +210,18 @@ describe('classify', () => {
     expect(r.shortLabel).toBe('Rain');
   });
 });
+
+describe('after dark', () => {
+  const clear = { temp: 85, precip: 0, precipprob: 0, cloudcover: 5 };
+
+  it('has no sun in the icon or the label', () => {
+    const night = classify({ ...clear, isNight: true });
+    expect(night.iconClass).toContain('wi-night-clear');
+    expect(night.shortLabel).toBe('Clear');
+    expect(classify(clear).shortLabel).toBe('Hot');
+  });
+
+  it('puts possible thunderstorms above everything else', () => {
+    expect(classify({ ...clear, thunder: true }).shortLabel).toBe('Storms');
+  });
+});

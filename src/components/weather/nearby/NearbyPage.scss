@@ -1,0 +1,471 @@
+// NearbyPage.scss
+// "Near me". The headline is the one loud thing; everything under it stays
+// plain and runs edge to edge.
+
+.nearby,
+.nearby-message {
+  --nearby-rain: #6fb1ff;
+  --nearby-snow: #dcecff;
+  --nearby-snow-text: #dcecff;
+  --nearby-night: rgba(10, 12, 18, 0.55);
+  --nearby-surface: var(--color-bg-surface, #242831);
+  --nearby-raised: var(--color-bg-elevated, #2d323d);
+  --nearby-open: #1a1d26;
+  --nearby-line: rgba(255, 255, 255, 0.07);
+  --nearby-text: var(--color-text-primary, #e8eaf0);
+  --nearby-muted: var(--color-text-secondary, #b4b9c9);
+  --nearby-accent: var(--color-accent-primary, #6b9bd1);
+  --nearby-weekend: #5fd3e6;
+
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--nearby-text);
+  font-family: var(--font-sans);
+  text-align: left;
+
+  h1 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .is-rain {
+    color: var(--nearby-rain);
+    fill: var(--nearby-rain);
+  }
+
+  .is-snow {
+    color: var(--nearby-snow-text);
+    fill: var(--nearby-snow);
+  }
+}
+
+[data-theme='light'] {
+  .nearby,
+  .nearby-message {
+    --nearby-rain: #1565c0;
+    --nearby-snow: #5b8fd6;
+    --nearby-snow-text: #2f66b0;
+    --nearby-night: rgba(40, 55, 90, 0.1);
+    --nearby-surface: #ffffff;
+    --nearby-raised: #f3f4f6;
+    --nearby-open: #f3f6fb;
+    --nearby-line: rgba(0, 0, 0, 0.1);
+    --nearby-text: #1a1a1a;
+    --nearby-muted: #555;
+    --nearby-accent: #1976d2;
+    --nearby-weekend: #00838f;
+  }
+}
+
+.nearby .pull-to-refresh-container {
+  min-height: 0;
+  // Not `hidden`: that would stop the sticky table header
+  overflow: clip;
+}
+
+.nearby-problem {
+  padding: 8px 12px;
+  background: var(--nearby-raised);
+  font-size: 0.95rem;
+}
+
+.nearby-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px 0;
+
+  &__where {
+    font-weight: 600;
+  }
+
+  .nearby-top__age {
+    font-size: 0.9rem;
+    color: var(--nearby-muted);
+
+    &.is-old {
+      color: var(--nearby-text);
+    }
+  }
+}
+
+.nearby-refresh {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: var(--nearby-raised);
+  color: var(--nearby-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:disabled {
+    color: var(--nearby-muted);
+    cursor: default;
+  }
+}
+
+[data-theme='light'] .nearby-refresh {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.nearby-headline {
+  padding: 12px 12px 14px;
+
+  p {
+    margin-top: 4px;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--nearby-muted);
+  }
+}
+
+.nearby .alert-details {
+  margin: 0 12px 12px;
+}
+
+.nearby-strip {
+  margin: 0;
+  padding: 10px 12px 8px;
+  background: var(--nearby-surface);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 104px;
+  }
+
+  &__night {
+    fill: var(--nearby-night);
+    shape-rendering: crispEdges;
+  }
+
+  &__base {
+    stroke: var(--nearby-muted);
+    stroke-opacity: 0.5;
+  }
+
+  &__now {
+    stroke: var(--nearby-text);
+    stroke-width: 1.5;
+  }
+
+  &__axis {
+    position: relative;
+    height: 1.4rem;
+    font-size: 0.85rem;
+    line-height: 1.4rem;
+    color: var(--nearby-muted);
+    font-variant-numeric: tabular-nums;
+
+    span {
+      position: absolute;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .nearby-strip__now-label {
+      left: 0;
+      transform: none;
+      color: var(--nearby-text);
+      font-weight: 600;
+    }
+  }
+
+  figcaption {
+    margin-top: 2px;
+    font-size: 0.9rem;
+    color: var(--nearby-muted);
+  }
+}
+
+.nearby-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+
+  .wi {
+    flex: none;
+    width: 44px;
+    font-size: 30px;
+    text-align: center;
+  }
+
+  strong {
+    font-size: 1.9rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    line-height: 1.3;
+
+    + p {
+      font-size: 0.95rem;
+      color: var(--nearby-muted);
+    }
+  }
+}
+
+.nearby-tonight {
+  padding: 12px;
+  border-top: 1px solid var(--nearby-line);
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 0;
+  }
+
+  dl > div {
+    display: contents;
+  }
+
+  dt {
+    color: var(--nearby-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.nearby-hours {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--nearby-surface);
+  font-variant-numeric: tabular-nums;
+  // Five columns share a phone's width: the largest type settings stop here
+  font-size: min(1rem, 5.2vw);
+
+  th,
+  td {
+    height: 48px;
+    padding: 0 5px;
+    border-top: 1px solid var(--nearby-line);
+    font-size: 1em;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: right;
+    vertical-align: middle;
+    color: var(--nearby-text);
+
+    &:nth-child(-n + 2) {
+      text-align: left;
+    }
+
+    &:first-child {
+      padding-left: 12px;
+    }
+
+    &:last-child {
+      padding-right: 12px;
+    }
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 36px;
+    border-top: 0;
+    background: var(--nearby-raised);
+    color: var(--nearby-muted);
+    font-size: 0.85em;
+    font-weight: 600;
+
+    &:nth-child(1) {
+      width: 24%;
+    }
+
+    &:nth-child(2) {
+      width: 31%;
+    }
+
+    &:nth-child(3) {
+      width: 14%;
+    }
+
+    &:nth-child(4) {
+      width: 16%;
+    }
+  }
+
+  small {
+    display: block;
+    font-size: 0.85em;
+    color: var(--nearby-muted);
+  }
+
+  .nearby-hours__day th {
+    height: 40px;
+    background: var(--nearby-raised);
+    font-weight: 700;
+  }
+
+  .nearby-hours__day.is-weekend th {
+    color: var(--nearby-weekend);
+  }
+
+  &__hour {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    > th {
+      font-weight: 600;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 47px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+
+  &__chevron {
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    margin-right: 6px;
+    font-size: 1.3rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--nearby-accent);
+    transition: transform 0.15s;
+  }
+
+  .is-open > * {
+    background: var(--nearby-open);
+  }
+
+  .is-open &__chevron {
+    transform: rotate(90deg);
+  }
+
+  &__plain {
+    padding-left: 18px;
+  }
+
+  // Beside the icon; under it when large type leaves no room
+  &__weather {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+
+    .wi {
+      width: 1.5em;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+  }
+
+  .nearby-hours__temp {
+    font-size: 1.05em;
+    font-weight: 600;
+  }
+
+  .nearby-hours__quarter {
+    > th,
+    > td {
+      height: 36px;
+      border-top: 0;
+      background: var(--nearby-open);
+      font-size: 0.95em;
+    }
+
+    > th:first-child {
+      padding-left: 30px;
+      color: var(--nearby-muted);
+    }
+  }
+}
+
+.nearby-credit {
+  padding: 14px 12px;
+  font-size: 0.9rem;
+  color: var(--nearby-muted);
+
+  a {
+    color: var(--nearby-accent);
+  }
+}
+
+// First run, finding the position, and nothing to show
+.nearby-message {
+  padding: 18vh 24px 0;
+  max-width: 480px;
+
+  p {
+    margin-top: 12px;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--nearby-muted);
+  }
+
+  button {
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--nearby-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nearby-message__main {
+    margin-top: 24px;
+    background: var(--nearby-accent);
+    color: #10141c;
+    font-weight: 700;
+  }
+
+  &__other {
+    margin-top: 6px;
+  }
+}
+
+[data-theme='light'] .nearby-message .nearby-message__main {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nearby-hours__chevron {
+    transition: none;
+  }
+}

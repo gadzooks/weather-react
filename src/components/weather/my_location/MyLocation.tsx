@@ -7,9 +7,15 @@
 //   the user opts in (the browser asks for permission then, not before).
 // - MyLocationStatus: one quiet line while finding the position or loading,
 //   and when an update fails (the last forecast stays on screen).
+// - NearbyHeadline: in the "Near you" heading, what the next hours bring,
+//   linking to the Near me page.
 
+import { Link } from 'react-router-dom';
 import { useAppSelector } from '../../../app/hooks';
 import { usePointActions } from '../../../app/usePointForecast';
+import { NEAR_ME_PATH } from '../../../utils/launch';
+import { headline } from '../../../utils/nowcast';
+import { useNow } from '../../../utils/useNow';
 import './MyLocation.scss';
 
 export function MyLocationButton() {
@@ -71,7 +77,18 @@ export function MyLocationStatus() {
   );
 }
 
-/** Settings toggle: show "My location" at the top of the grid */
+export function NearbyHeadline() {
+  const forecast = useAppSelector((s) => s.nearby.forecast);
+  const now = useNow();
+  const words = forecast && headline(forecast, now);
+  return (
+    <Link to={NEAR_ME_PATH} className='nearby-headline-link'>
+      {words ? words.title : 'Next hours'} <span aria-hidden='true'>›</span>
+    </Link>
+  );
+}
+
+/** Settings toggle: Near me, and "My location" at the top of the grid */
 export function MyLocationSetting() {
   const enabled = useAppSelector((s) => !!s.forecast.pointEnabled);
   const { enable, disable } = usePointActions();
@@ -87,7 +104,10 @@ export function MyLocationSetting() {
         onChange={(e) => (e.target.checked ? enable() : disable())}
         className='aqi-checkbox'
       />
-      <span>Show my location at the top (uses your approximate position)</span>
+      <span>
+        Forecast where I am (sends your position, to about 100 yards, to
+        Open-Meteo and the National Weather Service)
+      </span>
     </label>
   );
 }
