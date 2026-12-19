@@ -98,6 +98,8 @@ export interface SummaryTableProps {
   /** Filter sheet open; the bottom bar's Filter button opens it */
   isFilterOpen?: boolean;
   onFilterOpenChange?: (open: boolean) => void;
+  /** Only one region on the page: list only its locations' alerts */
+  isOneRegion?: boolean;
 }
 
 function SummaryTable({
@@ -108,6 +110,7 @@ function SummaryTable({
   showAqi,
   isFilterOpen: isFilterOpenProp,
   onFilterOpenChange,
+  isOneRegion = false,
 }: SummaryTableProps) {
   const navigate = useNavigate();
   const fromHome = useFromHomeState();
@@ -148,10 +151,23 @@ function SummaryTable({
     [forecastsByLocation, criteria, parsedDates.length],
   );
 
-  const foundAlerts = alertsFound(forecastResponse?.alertsById);
+  // Letters still count over the whole forecast (alertProps.allAlerts), so an
+  // alert keeps its letter from page to page
+  const allAlertIds = forecastResponse?.allAlertIds;
+  const regionAlertIds = new Set(
+    Object.values(locationsByRegion)
+      .flat()
+      .flatMap((loc) => loc.alertIds || []),
+  );
+  const listedAlertIds = isOneRegion
+    ? allAlertIds?.filter((id) => regionAlertIds.has(id))
+    : allAlertIds;
+  const foundAlerts = isOneRegion
+    ? !!listedAlertIds?.length
+    : alertsFound(forecastResponse?.alertsById);
   const alertProps: AlertProps = {
     alertsById: forecastResponse?.alertsById || null,
-    allAlerts: forecastResponse?.allAlertIds || null,
+    allAlerts: allAlertIds || null,
     foundAlerts,
     now,
   };
@@ -172,7 +188,8 @@ function SummaryTable({
   const alerts = (
     <div className='all-alerts'>
       <AlertDetail
-        allAlertIds={forecastResponse?.allAlertIds}
+        allAlertIds={listedAlertIds}
+        letterIds={allAlertIds}
         alertsById={forecastResponse?.alertsById}
         now={now}
         backToTop

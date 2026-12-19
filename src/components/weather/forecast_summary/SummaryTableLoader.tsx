@@ -87,6 +87,7 @@ export function SummaryTableLoader() {
     showAqi,
     isFilterOpen,
     onFilterOpenChange: setFilterOpen,
+    isOneRegion: !!regionFilter,
   };
 
   if (regionFilter && matchedAreas.totalMatchedLocations === 0) {

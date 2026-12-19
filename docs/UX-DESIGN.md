@@ -162,6 +162,8 @@ that fits it:
 - Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
   so an alert has the same letter on every page. Two alerts on one day
   stack in the letter column rather than widening it.
+- A one-region grid (`/?region=…`) lists only the alerts of its own
+  locations, and has no alerts column when they have none.
 - A letter jumps to its alert in place (`utils/alertLink.ts`): no router
   navigation, so the page doesn't re-render.
 - An alert that has ended stops flashing at that moment (`useAlertClock`).

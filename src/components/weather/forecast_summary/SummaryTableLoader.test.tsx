@@ -1,4 +1,4 @@
-// The one-region page (/?region=…): its tabs
+// The one-region page (/?region=…): its tabs and alerts
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { Provider } from 'react-redux';
@@ -10,9 +10,31 @@ import type { ForecastResponse } from '../../../interfaces/ForecastResponseInter
 import { WEBCAMS_BY_REGION } from '../../../model/webcams';
 import SummaryTableLoader from './SummaryTableLoader';
 
+function renderPage(url: string, data: object) {
+  const forecast = data as unknown as ForecastResponse;
+  const store = configureStore({ reducer: { forecast: forecastReducer } });
+  store.dispatch(
+    mergeForecast({ isLoaded: true, forecast, error: null } as Parameters<
+      typeof mergeForecast
+    >[0]),
+  );
+  const context = { showAqi: false, criteria: {}, setFilterOpen: () => {} };
+  return render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route element={<Outlet context={context} />}>
+            <Route path='/' element={<SummaryTableLoader />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
+  );
+}
+
 function renderRegion(name: string) {
   const location = { name: 'place', description: 'Place', region: name };
-  const forecast = {
+  return renderPage(`/?region=${name}`, {
     dates: [],
     regions: {
       byId: {
@@ -29,25 +51,7 @@ function renderRegion(name: string) {
     forecasts: { byId: {} },
     alertsById: {},
     allAlertIds: [],
-  } as unknown as ForecastResponse;
-  const store = configureStore({ reducer: { forecast: forecastReducer } });
-  store.dispatch(
-    mergeForecast({ isLoaded: true, forecast, error: null } as Parameters<
-      typeof mergeForecast
-    >[0]),
-  );
-  const context = { showAqi: false, criteria: {}, setFilterOpen: () => {} };
-  return render(
-    <Provider store={store}>
-      <MemoryRouter initialEntries={[`/?region=${name}`]}>
-        <Routes>
-          <Route element={<Outlet context={context} />}>
-            <Route path='/' element={<SummaryTableLoader />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </Provider>,
-  );
+  });
 }
 
 it.each(Object.keys(WEBCAMS_BY_REGION))('has a Cams tab in %s', (name) => {
@@ -60,4 +64,58 @@ it.each(Object.keys(WEBCAMS_BY_REGION))('has a Cams tab in %s', (name) => {
 it('has no Cams tab where the region has no cameras', () => {
   renderRegion('cities');
   expect(screen.queryByRole('button', { name: 'Cams' })).toBeNull();
+});
+
+describe('alerts', () => {
+  const region = (name: string, alertIds: string[]) => ({
+    name,
+    description: name,
+    search_key: '',
+    locations: [{ name: `${name} place`, description: name, alertIds }],
+  });
+  const alert = (id: string, event: string) => ({
+    id,
+    event,
+    description: '',
+    endsEpoch: Math.round(Date.now() / 1000) + 7200,
+  });
+  const forecast = {
+    dates: [],
+    regions: {
+      byId: {
+        north: region('north', ['a1']),
+        south: region('south', ['a2']),
+        east: region('east', []),
+      },
+      allIds: ['north', 'south', 'east'],
+    },
+    locations: { byId: {}, allIds: [] },
+    forecasts: { byId: {} },
+    alertsById: {
+      a1: alert('a1', 'Flood Watch'),
+      a2: alert('a2', 'High Wind'),
+    },
+    allAlertIds: ['a1', 'a2'],
+  };
+  const listed = (container: HTMLElement) =>
+    [...container.querySelectorAll('.all-alerts .alert-summary')].map((el) => [
+      el.querySelector('.alert-icon')?.textContent,
+      el.querySelector('.alert-event')?.textContent,
+    ]);
+
+  it('lists only the alerts of the region, with the letters of the full grid', () => {
+    const { container } = renderPage('/?region=south', forecast);
+    expect(listed(container)).toEqual([['B', 'High Wind']]);
+  });
+
+  it('has no alerts or alerts column where the region has none', () => {
+    const { container } = renderPage('/?region=east', forecast);
+    expect(listed(container)).toEqual([]);
+    expect(container.querySelector('.alerts-header')).toBeNull();
+  });
+
+  it('lists every alert on the full grid', () => {
+    const { container } = renderPage('/', forecast);
+    expect(listed(container)).toHaveLength(2);
+  });
 });
