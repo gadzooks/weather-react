@@ -466,8 +466,8 @@ export function stepCondition(
 }
 
 /** Inches in 15 minutes; about 0.1 and 0.3 inches an hour */
-const MODERATE_STEP = 0.025;
-const HEAVY_STEP = 0.075;
+export const MODERATE_STEP = 0.025;
+export const HEAVY_STEP = 0.075;
 
 /** "Dry", "Light rain", "Snow", "Heavy rain" */
 export function stepLabel(s: TimelineStep): string {

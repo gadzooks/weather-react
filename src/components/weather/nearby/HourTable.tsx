@@ -36,6 +36,33 @@ function Amount({ precip, snow }: { precip: number; snow: number }) {
 const localDay = (t: number) => format(new Date(t), 'YYYY-MM-DD');
 const isWeekend = (t: number) => [0, 6].includes(new Date(t).getDay());
 
+interface SunEvent {
+  name: 'Sunrise' | 'Sunset';
+  at: number;
+}
+
+/** The sunrise or sunset within an hour, if there is one */
+function sunEvent(f: NearbyForecast, start: number): SunEvent | null {
+  const inHour = (t: number) => t >= start && t < start + HOUR;
+  const rise = f.sunrises.find(inHour);
+  if (rise !== undefined) return { name: 'Sunrise', at: rise };
+  const set = f.sunsets.find(inHour);
+  return set === undefined ? null : { name: 'Sunset', at: set };
+}
+
+const sunLabel = (sun: SunEvent) =>
+  `${sun.name.toLowerCase()} ${shortTime(new Date(sun.at))}`;
+
+/** Icon and time under the hour, which already says am or pm */
+function SunTime({ sun }: { sun: SunEvent }) {
+  return (
+    <small className='nearby-hours__sun' role='img' aria-label={sunLabel(sun)}>
+      <i className={`wi wi-${sun.name.toLowerCase()}`} aria-hidden='true' />
+      {format(new Date(sun.at), 'h:mm')}
+    </small>
+  );
+}
+
 function amountHeading(hours: NearbyHour[]): string {
   const snow = hours.some((h) => h.snow > 0);
   const rain = hours.some((h) => h.snow === 0 && h.precip >= 0.005);
@@ -78,6 +105,13 @@ function HourTable({ forecast, steps, now }: HourTableProps) {
             hourCondition(forecast, h),
           );
           const time = shortTime(new Date(h.start));
+          const sun = sunEvent(forecast, h.start);
+          const hourAndSun = (
+            <span>
+              {time}
+              {sun && <SunTime sun={sun} />}
+            </span>
+          );
           return (
             <Fragment key={h.start}>
               {isNewDay && (
@@ -106,7 +140,7 @@ function HourTable({ forecast, steps, now }: HourTableProps) {
                     <button
                       type='button'
                       aria-expanded={isOpen}
-                      aria-label={`${time}, every 15 minutes`}
+                      aria-label={`${time}${sun ? `, ${sunLabel(sun)}` : ''}, every 15 minutes`}
                     >
                       <span
                         className='nearby-hours__chevron'
@@ -114,10 +148,10 @@ function HourTable({ forecast, steps, now }: HourTableProps) {
                       >
                         ›
                       </span>
-                      {time}
+                      {hourAndSun}
                     </button>
                   ) : (
-                    <span className='nearby-hours__plain'>{time}</span>
+                    <div className='nearby-hours__plain'>{hourAndSun}</div>
                   )}
                 </th>
                 <td>

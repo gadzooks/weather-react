@@ -194,9 +194,11 @@ once "My location" is on. One sentence leads, in the largest type in the app:
 "Rain tonight". It always says "about", gets rounder with distance, and puts
 storms first; a quieter line adds until when, how much, or a chance of some
 sooner. Then alerts, the 24-hour strip (one bar per 15 min, full width, night
-shaded, snow paler than rain, faded where estimated; left out when dry), now,
+shaded, snow paler than rain, faded where estimated; a scale in words, light,
+moderate, heavy; left out when dry), now,
 tonight (low, rain or snow, strongest gust, freezing level), and 48 hours by
-the hour; tap an hour for its 15-minute steps. Offline it keeps the last
+the hour, with a small sunrise or sunset icon and time under the hour it falls
+in; tap an hour for its 15-minute steps. Offline it keeps the last
 forecast, says so and how old it is, and drops "now" after 3 h. Before opting
 in it explains itself in a few lines with one button, and asks for nothing.
 
