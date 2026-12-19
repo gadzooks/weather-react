@@ -8,6 +8,7 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from './hooks';
 import type { AppDispatch } from './store';
+import useAutoUpdate from './useAutoUpdate';
 import {
   setNearbyAlerts,
   setNearbyForecast,
@@ -25,8 +26,6 @@ import { fetchNearbyForecast } from '../api/nearbyForecast';
 import { fetchNwsAlerts } from '../api/nwsAlerts';
 import { getNearbyPosition, positionErrorMessage } from '../utils/geolocation';
 
-export const NEARBY_FRESH_MS = 10 * 60 * 1000;
-const CHECK_MS = 60 * 1000;
 /** Keep showing the previous alerts while new ones load, if still close by */
 const SAME_AREA_DEGREES = 0.1;
 
@@ -111,25 +110,13 @@ export function useNearbyUpdates() {
   const enabled = useAppSelector((s) => !!s.forecast.pointEnabled);
 
   useEffect(() => {
-    if (!enabled) return undefined;
-    const cached = loadNearbyFromCache();
+    const cached = enabled && loadNearbyFromCache();
     if (cached) dispatch(setNearbyForecast(cached));
-    const updateIfOld = () => {
-      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
-      const fetchedAt = loadNearbyFromCache()?.fetchedAt ?? 0;
-      if (Date.now() - fetchedAt > NEARBY_FRESH_MS) updateNearby(dispatch);
-    };
-    updateIfOld();
-    document.addEventListener('visibilitychange', updateIfOld);
-    window.addEventListener('online', updateIfOld);
-    // After a failure, the timer waits as long as after a success
-    const timer = setInterval(() => {
-      if (Date.now() - lastAttempt > NEARBY_FRESH_MS) updateIfOld();
-    }, CHECK_MS);
-    return () => {
-      document.removeEventListener('visibilitychange', updateIfOld);
-      window.removeEventListener('online', updateIfOld);
-      clearInterval(timer);
-    };
   }, [dispatch, enabled]);
+
+  useAutoUpdate(enabled ? 'nearby' : null, {
+    fetchedAt: () => loadNearbyFromCache()?.fetchedAt ?? 0,
+    lastAttempt: () => lastAttempt,
+    update: () => updateNearby(dispatch),
+  });
 }

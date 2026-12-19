@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
-- **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place (not started)
+- **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
 
@@ -130,12 +130,25 @@ forecast and without its banners.
   "Near you" heading links there with the headline (`NearbyHeadline`). The
   grid row itself still comes from our API, so numbers can differ a little.
 
+### Today at a place (`/location/:slug/<today>`)
+
+The same detail as Near me, for the place's own coordinates (no opt-in, never
+the user's position). `app/usePlaceDetail.ts` fetches it only when that page is
+open, then keeps it fresh (`app/useAutoUpdate.ts`, shared with Near me). State:
+`placeDetail` slice, by location name; the last 8 places are saved in
+localStorage (`features/placeDetail/savedPlaces.ts`) and are dropped first when
+storage is full. `nearby/ForecastDetail` draws it, on both pages. If it can't
+load, the page shows `DayHours` (summary card and hour cards), as on other
+days. `utils/mergeAlerts.ts` updates the place's alerts with current NWS ones.
+"My location" today redirects to `/near-me`.
+
 ### State Management
 
 **Redux Store** (`src/app/store.ts`):
 
 - `forecast`: ForecastResponseStatus (isLoaded, error, forecast data)
 - `nearby`: the "Near me" forecast (`features/nearby/nearbySlice.ts`)
+- `placeDetail`: today's detail per place (`features/placeDetail/placeDetailSlice.ts`)
 
 **Custom hooks** (`src/app/hooks.ts`):
 
@@ -173,8 +186,8 @@ App (loads forecast, banners, settings)
 ├── /near-me                   NearbyPage (next 48 h where the user is)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
-├── /location/:slug/:date      HourlyForecastPage (DaySummaryCard, hour cards,
-│                              charts in a collapsed <details>)
+├── /location/:slug/:date      HourlyForecastPage (today: ForecastDetail; other
+│                              days: DayHours; charts in a collapsed section)
 └── /cams/:regionSlug          RegionWebcamsPage (📷 in a grid region heading)
 ```
 
@@ -213,9 +226,9 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 - **Retry logic:** 6 retries with 10-second timeout per request
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
 
-**Settings → About** shows what is deployed: the app's commit and last 5
-changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
-`__BUILD_INFO__`) and the Worker's, from `GET /health` → `build` (written at
+**Settings → About** shows how long ago the app and the Worker were deployed,
+the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
+`__BUILD_INFO__`); the Worker's time is from `GET /health` → `build` (written at
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
 shows how fresh the data is: `forecast.fetchedAt`, set by the Worker's full
 build to when the oldest location was fetched from Visual Crossing (kept in

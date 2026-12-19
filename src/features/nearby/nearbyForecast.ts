@@ -1,10 +1,12 @@
 // nearbyForecast.ts
-// The short-range forecast for where the user is ("Near me"): 15-minute
-// steps for about a day, hours for two. Our own shape, so the provider
-// (api/nearbyForecast.ts) can be swapped. Kept in localStorage: it has to
+// The short-range forecast for where the user is ("Near me"), and for today
+// at each place (features/placeDetail): 15-minute steps for about a day,
+// hours for two. Our own shape, so the provider (api/nearbyForecast.ts) can
+// be swapped. Kept in localStorage: it has to
 // work at a campsite with no signal.
 
 import type { AlertInterface } from '../../interfaces/AlertInterface';
+import { setItemBeforePlaces } from '../placeDetail/savedPlaces';
 
 /** 15 minutes of weather, from `start` */
 export interface NearbyStep {
@@ -63,7 +65,7 @@ export function loadNearbyFromCache(): NearbyForecast | null {
 
 export function saveNearbyToCache(forecast: NearbyForecast | null) {
   try {
-    if (forecast) localStorage.setItem(LS_NEARBY_KEY, JSON.stringify(forecast));
+    if (forecast) setItemBeforePlaces(LS_NEARBY_KEY, JSON.stringify(forecast));
     else localStorage.removeItem(LS_NEARBY_KEY);
   } catch (err) {
     console.warn('[nearby] Could not cache the forecast', err);

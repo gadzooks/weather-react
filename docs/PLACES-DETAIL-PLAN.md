@@ -3,7 +3,8 @@
 **Goal:** tap today for any place and get the same forecast as Near me: the
 headline, the 24-hour strip, now, tonight, and 48 hours with 15-minute steps.
 
-Status: plan, not started. Written 2026-12-18. Phase 1 (Near me) is live.
+Status: built 2026-12-18, not deployed yet. The places need a Worker deploy
+(staging, then prod). Phase 1 (Near me) is live.
 The Scriptable lock-screen widget, earlier called phase 2, becomes phase 3.
 
 ## What the user sees
@@ -36,22 +37,25 @@ where you are, not two that could disagree.
 
 ## Fix first: where some places are
 
-Near me works out temperature and snow for the exact point and its elevation.
-The grid already uses these coordinates, but a page that states the elevation
-makes a wrong point obvious, and in the mountains it changes the answer. I
-looked up the elevation of all 32 places. These need a decision:
+The detail is for the exact point and its elevation, so a wrong point changes
+the answer. Changed in weather-expressjs, `src/config/locations.yml` (this
+moves the grid's own forecast too):
 
-| Place (key)                       | Point today | Problem                                | Suggested                          |
-| --------------------------------- | ----------- | -------------------------------------- | ---------------------------------- |
-| Mt. Baker (`mt_baker`)            | 10,689 ft   | The summit                             | Heather Meadows, about 4,400 ft    |
-| Mowich (`carbon_river`)           | 3,018 ft    | Below the lake, about 4,900 ft         | Mowich Lake                        |
-| Mt. Loop Hwy (`mt_loop_hwy`)      | 463 ft      | In the lowlands, west of the hikes     | A trailhead on the highway         |
-| San Juan (`san juan islands`)     | 0 ft        | In the water                           | Friday Harbor or Moran State Park  |
-| Hood Canal (`hood_canal`)         | 0 ft        | In the water                           | A trailhead on the canal           |
-| Issaquah (`issaquah`)             | 1,696 ft    | On a hill, not in town                 | Fine if you want the hikes         |
-| Stevens Canyon (`cayuse pass`)    | 4,934 ft    | Named for one place, set at another    | Rename it or move it               |
-| Snowqualmie (`snowqualmie_pass`)  | 2,690 ft    | Below the pass, about 3,000 ft         | The pass summit                    |
-| Northern Coast (`northern_coast`) | 5,016 ft    | High in the Olympics, not on the coast | Rename it, or move it to the coast |
+| Place (key)                       | Was                          | Now                                    |
+| --------------------------------- | ---------------------------- | -------------------------------------- |
+| Mt. Baker (`mt_baker`)            | Summit, 10,689 ft            | Heather Meadows, 4,416 ft              |
+| Mowich (`carbon_river`)           | Below the lake, 3,018 ft     | Mowich Lake, 4,944 ft                  |
+| Mt. Loop Hwy (`mt_loop_hwy`)      | Lowlands, 463 ft             | Big Four Ice Caves trailhead, 1,798 ft |
+| San Juan (`san juan islands`)     | In the water                 | Friday Harbor                          |
+| Hood Canal (`hood_canal`)         | In the water                 | Dosewallips State Park                 |
+| Snowqualmie (`snowqualmie_pass`)  | Below the pass, 2,690 ft     | The pass summit, 3,035 ft              |
+| Stevens Canyon (`cayuse pass`)    | Point at Cayuse Pass         | Renamed Cayuse Pass; same point        |
+| Northern Coast (`northern_coast`) | Point in the hills, 5,016 ft | Renamed Hurricane Ridge; same point    |
+| Issaquah (`issaquah`)             | On a hill, 1,696 ft          | Unchanged: fine for the hikes          |
+
+Keys didn't change (`model/passes.ts` uses them). Links with the two old names
+still work (`RENAMED` in `utils/slug.ts`). `CACHE_VERSION` went to v2, so no
+old point's forecast is served.
 
 How much it matters, from the same model at the same moment on 2026-12-18:
 
@@ -61,12 +65,6 @@ How much it matters, from the same model at the same moment on 2026-12-18:
 | Heather Meadows        | 27°         | Snow until about 3am, around 4 inches               |
 | Mowich, current point  | 36°         | Rain and snow for 24 hours, around 4 inches of snow |
 | Mowich Lake            | 30°         | Snow for 24 hours, around 17 inches                 |
-
-The fix is in weather-expressjs, `src/config/locations.yml`. It also changes
-the grid's own forecast for those places. Confirm each point on a map first;
-the elevations above come from Open-Meteo's terrain data. Keys must not
-change: `model/passes.ts` and saved links depend on them. Check the server's
-cache keys too, so an old point's forecast isn't served for a moved place.
 
 ## How it works
 
@@ -177,6 +175,18 @@ headline says dry. Two things keep it honest:
 
 Changing the grid to match is a separate, larger project and not proposed.
 
+## About: when was this deployed?
+
+Settings → About says how long ago each part was deployed: "Last deployed 3
+days ago", in months after a month.
+
+- **App:** that line, with the version and latest changes as before. The time
+  is when Render built it (`__BUILD_INFO__.builtAt`).
+- **Forecast service:** only that line, from `GET /health` → `build.builtAt`;
+  no version or list of changes. "Unknown" until the Worker in use reports its
+  build (production doesn't yet).
+- How old the weather data is stays, as a line of its own.
+
 ## Order of work
 
 Each step can ship alone.
@@ -211,15 +221,12 @@ Each step can ship alone.
 - Every place's elevation looks right to someone who knows it.
 - No sideways scroll; type check, lint, tests and build pass.
 
-## Decisions for you
+## Decided
 
-| Question                                                                 | Suggested                                                                                            |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Which points for the 9 places above?                                     | As in the table                                                                                      |
-| Keep the day summary card on today?                                      | No: the headline, now and tonight cover it. It would add a second, different high and chance of rain |
-| Today's high, "Driest" hours and UV go with the card. Is that all right? | Yes for the first version; they stay on other days and in the charts                                 |
-| Table length on a place's page?                                          | 48 hours, the same as Near me                                                                        |
-| "My location" today opens Near me?                                       | Yes                                                                                                  |
+- Points: as in the table above.
+- Today has no day summary card: the headline, now and tonight cover it. Its
+  "Driest" hours and UV stay on other days and in the charts.
+- 48 hours, the same as Near me. "My location" today opens Near me.
 
 ## Not included
 

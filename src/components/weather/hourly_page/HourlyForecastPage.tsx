@@ -1,25 +1,21 @@
 // HourlyForecastPage.tsx
-// Standalone hourly forecast page with detailed metrics and charts
-import React, { useEffect, useState, useMemo } from 'react';
+// One day at one place (/location/:slug/:date). Today: the same detail as
+// Near me (app/usePlaceDetail), or DayHours if that can't load. Other days:
+// DayHours. Charts on request.
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   useParams,
   useNavigate,
   useOutletContext,
   Link,
+  Navigate,
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
 import './HourlyForecastPage.scss';
-import type {
-  HourlyForecastInterface,
-  ActivityWindow,
-  RainWindow,
-} from '../../../interfaces/HourlyForecastInterface';
-import {
-  findBestWindow,
-  findRainWindows,
-} from '../../../interfaces/HourlyForecastInterface';
-import classify from '../../../utils/dayCondition';
-import DaySummaryCard from './DaySummaryCard';
+import type { HourlyForecastInterface } from '../../../interfaces/HourlyForecastInterface';
+import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
+import DayHours, { calculateDayStats } from './DayHours';
+import ForecastDetail from '../nearby/ForecastDetail';
 import AlertDetail from '../alerts/AlertDetail';
 import DayStrip from '../common/DayStrip';
 import DayNavHeader from '../common/DayNavHeader';
@@ -31,157 +27,27 @@ import {
 import {
   alertDayFlags,
   alertsForDate,
+  isAlertExpired,
   useAlertClock,
   locationAlertIds,
 } from '../../../utils/alertDays';
 import HourlyMetricCharts from './HourlyMetricCharts';
 import { useAppSelector } from '../../../app/hooks';
+import { usePlaceDetail } from '../../../app/usePlaceDetail';
+import { AUTO_REFRESH_MS } from '../../../app/useForecastLoader';
+import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import type { OutletContextType } from '../../../App';
 import { fromSlugById } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
 import { extractHourlyFromRedux } from '../../../utils/extractHourlyFromRedux';
-import { FEELS_LIKE_SHOWN } from '../../../utils/feelsLike';
+import { NEAR_ME_PATH } from '../../../utils/launch';
+import mergeAlerts from '../../../utils/mergeAlerts';
+import { elevationText, headline } from '../../../utils/nowcast';
+import { useNow } from '../../../utils/useNow';
+import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 
-// Hour cards only show a metric when it is worth reading
-const HOUR_PRECIP_SHOWN = 20;
-const HOUR_GUST_SHOWN = 20;
-
-interface DayStats {
-  tempMax: number;
-  tempMin: number;
-  avgTemp: number;
-  precipTotal: number;
-  maxPrecipProb: number;
-  avgWindSpeed: number;
-  maxWindGust: number;
-  avgVisibility: number;
-  minVisibility: number;
-  avgCloudCover: number;
-  maxUvIndex: number;
-}
-
-interface SunTimes {
-  sunrise: string | null;
-  sunset: string | null;
-  sunriseIndex: number;
-  sunsetIndex: number;
-}
-
-function calculateDayStats(hours: HourlyForecastInterface[]): DayStats {
-  if (hours.length === 0) {
-    return {
-      tempMax: 0,
-      tempMin: 0,
-      avgTemp: 0,
-      precipTotal: 0,
-      maxPrecipProb: 0,
-      avgWindSpeed: 0,
-      maxWindGust: 0,
-      avgVisibility: 0,
-      minVisibility: 0,
-      avgCloudCover: 0,
-      maxUvIndex: 0,
-    };
-  }
-
-  const temps = hours.map((h) => h.temp);
-  const tempMax = Math.max(...temps);
-  const tempMin = Math.min(...temps);
-  const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
-
-  const precipTotal = hours.reduce((sum, h) => sum + h.precip, 0);
-  const maxPrecipProb = Math.max(...hours.map((h) => h.precipprob));
-
-  const avgWindSpeed =
-    hours.reduce((sum, h) => sum + h.windspeed, 0) / hours.length;
-  const maxWindGust = Math.max(...hours.map((h) => h.windgust));
-
-  const visibilities = hours.map((h) => h.visibility);
-  const avgVisibility = visibilities.reduce((a, b) => a + b, 0) / hours.length;
-  const minVisibility = Math.min(...visibilities);
-
-  const avgCloudCover =
-    hours.reduce((sum, h) => sum + h.cloudcover, 0) / hours.length;
-
-  const maxUvIndex = Math.max(...hours.map((h) => h.uvindex));
-
-  return {
-    tempMax,
-    tempMin,
-    avgTemp,
-    precipTotal,
-    maxPrecipProb,
-    avgWindSpeed,
-    maxWindGust,
-    avgVisibility,
-    minVisibility,
-    avgCloudCover,
-    maxUvIndex,
-  };
-}
-
-function extractSunTimes(
-  hours: HourlyForecastInterface[],
-  sunriseTime: string | null,
-  sunsetTime: string | null,
-): SunTimes {
-  // Find sunrise and sunset times from the day-level data
-  let sunriseIndex = -1;
-  let sunsetIndex = -1;
-
-  // Find the hour index closest to sunrise and sunset
-  if (sunriseTime) {
-    const sunriseHour = parseInt(sunriseTime.split(':')[0], 10);
-    sunriseIndex = hours.findIndex((h) => {
-      const hourNum = parseInt(h.datetime.split(':')[0], 10);
-      return hourNum === sunriseHour;
-    });
-  }
-
-  if (sunsetTime) {
-    const sunsetHour = parseInt(sunsetTime.split(':')[0], 10);
-    sunsetIndex = hours.findIndex((h) => {
-      const hourNum = parseInt(h.datetime.split(':')[0], 10);
-      return hourNum === sunsetHour;
-    });
-  }
-
-  return {
-    sunrise: sunriseTime,
-    sunset: sunsetTime,
-    sunriseIndex,
-    sunsetIndex,
-  };
-}
-
-function getFilteredHours(
-  hours: HourlyForecastInterface[],
-  sunriseIndex: number,
-  sunsetIndex: number,
-  showAll: boolean,
-): HourlyForecastInterface[] {
-  if (showAll) {
-    return hours;
-  }
-
-  // If we don't have both sunrise and sunset, show all hours
-  if (sunriseIndex === -1 || sunsetIndex === -1) {
-    return hours;
-  }
-
-  // Show 2 hours before sunrise to 2 hours after sunset
-  const startIndex = Math.max(0, sunriseIndex - 2);
-  const endIndex = Math.min(hours.length, sunsetIndex + 3); // +3 because slice is exclusive
-
-  return hours.slice(startIndex, endIndex);
-}
-
-function formatHourShort(datetime: string): string {
-  const hour = parseInt(datetime.split(':')[0], 10);
-  if (hour === 0) return '12a';
-  if (hour === 12) return '12p';
-  return hour < 12 ? `${hour}a` : `${hour - 12}p`;
-}
+const DETAIL_NOTE =
+  'Today’s detail comes from a different forecast than the grid, so numbers can differ.';
 
 function HourlyForecastPage() {
   const { locationSlug, date } = useParams<{
@@ -195,7 +61,8 @@ function HourlyForecastPage() {
   const [hours, setHours] = useState<HourlyForecastInterface[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showFullForecast, setShowFullForecast] = useState(false);
+  const wasToday = useRef<string | null>(null);
+  const [showAllHours, setShowAllHours] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
@@ -219,13 +86,18 @@ function HourlyForecastPage() {
         )
       : undefined;
 
+  const clock = useNow();
+  const isOnline = useOfflineStatus();
+  const today = format(new Date(clock), 'YYYY-MM-DD');
+
   // Date navigation covers today onward; past days are hidden everywhere
   const forecastDates = useMemo(() => {
     const dates = appState.forecast?.dates || [];
     return dates.slice(
       firstUpcomingIndex(dates.map((d) => parse(d, 'YYYY-MM-DD'))),
     );
-  }, [appState.forecast?.dates]);
+    // `today`: past midnight the first day drops off
+  }, [appState.forecast?.dates, today]);
   const { prevDate, nextDate, goToDay, goHome, dir } = useDayNavigation(
     forecastDates,
     date,
@@ -238,7 +110,40 @@ function HourlyForecastPage() {
     [appState.forecast?.regions, location?.name],
   );
   const now = useAlertClock(alertsById);
-  const dayAlerts = date ? alertsForDate(alertIds, alertsById, date) : [];
+
+  // Today: the same detail as Near me, for this place
+  const isToday = date === today;
+  const isMyLocation = location?.name === POINT_LOCATION;
+  const detail = usePlaceDetail(
+    isToday && !isMyLocation ? location : undefined,
+  );
+  // A saved forecast that has run out has nothing to say
+  const showDetail =
+    isToday && !!detail.forecast && !!headline(detail.forecast, clock);
+  const detailFailed = isToday && !showDetail && (!isOnline || !!detail.error);
+  let detailStatus = 'Getting the next hours…';
+  if (!isOnline) detailStatus = 'No connection, so no hour-by-hour detail.';
+  else if (detailFailed) {
+    detailStatus = 'Couldn’t load the hour-by-hour detail.';
+  }
+
+  const dayAlerts = useMemo(() => {
+    const ours = date ? alertsForDate(alertIds, alertsById, date) : [];
+    // Short-lived warnings may be newer than our forecast
+    const live = detail.forecast?.alerts?.filter(
+      (a) => !isAlertExpired(a, now),
+    );
+    return isToday ? mergeAlerts(ours, live) : ours;
+  }, [date, alertIds, alertsById, isToday, detail.forecast, now]);
+  const dayAlertsById = Object.fromEntries(
+    dayAlerts.map((a) => [a.id, a]),
+  ) as AlertsById;
+  const letterIds = [
+    ...new Set([
+      ...(appState.forecast?.allAlertIds ?? []),
+      ...dayAlerts.map((a) => a.id),
+    ]),
+  ];
   const alertDays = useMemo(
     () => alertDayFlags(alertIds, alertsById, forecastDates, now),
     [alertIds, alertsById, forecastDates, now],
@@ -251,34 +156,7 @@ function HourlyForecastPage() {
     refreshing || loading,
   );
 
-  // Memoize computed values
   const dayStats = useMemo(() => calculateDayStats(hours), [hours]);
-  const sunTimes = useMemo(() => {
-    const times = extractSunTimes(hours, sunrise, sunset);
-    return times;
-  }, [hours, sunrise, sunset]);
-
-  const bestWindow = useMemo<ActivityWindow | null>(
-    () => findBestWindow(hours),
-    [hours],
-  );
-
-  const rainWindows = useMemo<RainWindow[]>(
-    () => findRainWindows(hours),
-    [hours],
-  );
-
-  // Filter hours based on sunrise to sunset window
-  const displayedHours = useMemo(
-    () =>
-      getFilteredHours(
-        hours,
-        sunTimes.sunriseIndex,
-        sunTimes.sunsetIndex,
-        showFullForecast,
-      ),
-    [hours, sunTimes.sunriseIndex, sunTimes.sunsetIndex, showFullForecast],
-  );
 
   // Parse date for display
   const parsedDate = date ? new Date(`${date}T12:00:00`) : null;
@@ -295,11 +173,15 @@ function HourlyForecastPage() {
 
     // A past or unknown day: go to the location page, which explains why
     if (!forecastDates.includes(date)) {
-      navigate(`/location/${locationSlug}?outdated_date=${date}`, {
-        replace: true,
-      });
+      // It was today until midnight passed: go on to the new today
+      const path =
+        wasToday.current === date && forecastDates[0]
+          ? `/location/${locationSlug}/${forecastDates[0]}`
+          : `/location/${locationSlug}?outdated_date=${date}`;
+      navigate(path, { replace: true });
       return;
     }
+    if (isToday) wasToday.current = date;
 
     const response = extractHourlyFromRedux(
       appState.forecast,
@@ -324,12 +206,19 @@ function HourlyForecastPage() {
     forecastDates,
     locationSlug,
     navigate,
+    isToday,
   ]);
 
-  // Pull-to-refresh fetches a fresh forecast for the whole app
+  // Pull-to-refresh fetches a fresh forecast for the whole app. Today's
+  // detail is a small request of its own; the big one only if it is due
   const handleRefresh = async () => {
     setRefreshing(true);
-    await refreshForecast();
+    const isMainOld =
+      Date.now() - (appState.cacheTimestamp ?? 0) > AUTO_REFRESH_MS;
+    await Promise.all([
+      isToday && detail.refresh(),
+      (!isToday || isMainOld) && refreshForecast(),
+    ]);
     setRefreshing(false);
   };
 
@@ -362,6 +251,9 @@ function HourlyForecastPage() {
     if (touchStart !== 0) setTouchStart(0);
     if (pullDistance !== 0) setPullDistance(0);
   };
+
+  // One page for where you are
+  if (isToday && isMyLocation) return <Navigate to={NEAR_ME_PATH} replace />;
 
   // If location not found, show error
   if (!location && appState.isLoaded) {
@@ -470,109 +362,51 @@ function HourlyForecastPage() {
         style={dragStyle}
       >
         <AlertDetail
-          alertsById={alertsById}
+          alertsById={dayAlertsById}
           allAlertIds={dayAlerts.map((a) => a.id)}
-          letterIds={appState.forecast?.allAlertIds}
+          letterIds={letterIds}
           now={now}
         />
 
-        <DaySummaryCard
-          day={dayForecast}
-          stats={dayStats}
-          hours={hours}
-          sunrise={sunTimes.sunrise}
-          sunset={sunTimes.sunset}
-          bestWindow={bestWindow}
-          rainWindows={rainWindows}
-        />
-
-        {/* Hourly Timeline */}
-        <section className='timeline-section'>
-          <div className='section-header'>
-            <h2 className='section-title'>
-              {showFullForecast ? '24 hours' : 'Daylight hours'}
-            </h2>
-            <label className='forecast-toggle'>
-              <input
-                type='checkbox'
-                checked={showFullForecast}
-                onChange={(e) => setShowFullForecast(e.target.checked)}
-              />
-              <span className='toggle-label'>Show all 24h</span>
-            </label>
+        {showDetail && (
+          <div className='nearby nearby--place'>
+            <ForecastDetail
+              forecast={detail.forecast!}
+              now={clock}
+              where={`Elevation ${elevationText(detail.forecast!)}`}
+              titleAs='h2'
+              error={detail.error}
+              isUpdating={detail.isUpdating}
+              onRefresh={detail.refresh}
+              note={DETAIL_NOTE}
+            />
           </div>
-
-          <div className='hourly-timeline'>
-            <div
-              className='timeline-grid'
-              style={{
-                gridTemplateColumns: `repeat(${displayedHours.length}, 1fr)`,
-              }}
-            >
-              {displayedHours.map((hour) => {
-                const originalIndex = hours.indexOf(hour);
-                const isSunrise = originalIndex === sunTimes.sunriseIndex;
-                const isSunset = originalIndex === sunTimes.sunsetIndex;
-                const condition = classify(hour);
-                const showFeels =
-                  Math.abs(
-                    Math.round(hour.feelslike) - Math.round(hour.temp),
-                  ) >= FEELS_LIKE_SHOWN;
-
-                return (
-                  <div
-                    key={hour.datetime}
-                    className={`hour-card ${hour.precipprob >= 40 ? 'rainy' : ''} ${isSunrise ? 'sunrise' : ''} ${isSunset ? 'sunset' : ''}`}
-                  >
-                    {(isSunrise || isSunset) && (
-                      <div className='sun-marker'>
-                        <i
-                          className={`wi ${isSunrise ? 'wi-sunrise' : 'wi-sunset'}`}
-                        />
-                      </div>
-                    )}
-
-                    <div className='hour-time'>
-                      {formatHourShort(hour.datetime)}
-                    </div>
-                    <div className='hour-icon'>
-                      <i
-                        className={condition.iconClass}
-                        title={condition.label}
-                      />
-                    </div>
-                    <div className='hour-temp'>
-                      {Math.round(hour.temp)}&deg;
-                    </div>
-                    {showFeels && (
-                      <div className='hour-feels'>
-                        feels {Math.round(hour.feelslike)}&deg;
-                      </div>
-                    )}
-                    <div className='hour-metrics'>
-                      {hour.precipprob >= HOUR_PRECIP_SHOWN && (
-                        <div className='metric precip'>
-                          <i className='wi wi-raindrop' />
-                          <span className='metric-value'>
-                            {Math.round(hour.precipprob)}%
-                          </span>
-                        </div>
-                      )}
-                      {hour.windgust >= HOUR_GUST_SHOWN && (
-                        <div className='metric wind'>
-                          <i className='wi wi-strong-wind' />
-                          <span className='metric-value'>
-                            {Math.round(hour.windgust)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+        )}
+        {isToday && !showDetail && (
+          <div className='detail-status' role='status'>
+            {detailStatus}
+            {detailFailed && isOnline && (
+              <button
+                type='button'
+                onClick={detail.refresh}
+                disabled={detail.isUpdating}
+              >
+                {detail.isUpdating ? 'Trying…' : 'Try again'}
+              </button>
+            )}
           </div>
-        </section>
+        )}
+        {(!isToday || detailFailed) && (
+          <DayHours
+            day={dayForecast}
+            hours={hours}
+            stats={dayStats}
+            sunrise={sunrise}
+            sunset={sunset}
+            showAll={showAllHours}
+            onShowAll={setShowAllHours}
+          />
+        )}
 
         {/* Charts are useful, but not first: shown on request (and only
           rendered then, so the page stays light) */}

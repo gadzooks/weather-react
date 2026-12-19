@@ -1,6 +1,7 @@
 // nearbyForecast.ts
-// The "Near me" forecast from Open-Meteo (NOAA's 3 km HRRR model in the US),
-// called straight from the browser: ~3 KB, no API session to set up first,
+// The short-range forecast for "Near me" and for today at each place, from
+// Open-Meteo (NOAA's 3 km HRRR model in the US), called straight from the
+// browser: ~3 KB, no API session to set up first,
 // and no Worker requests. Free for non-commercial use, under 10,000 calls a
 // day (one of these counts as about two); the page credits it.
 // Plain fetchWithRetries, not apiFetch: our session token stays with our API.
@@ -149,11 +150,9 @@ export function mapNearbyForecast(
 
 export async function fetchNearbyForecast(
   coords: Coordinates,
+  request = { timeout: 15000, maxRetries: 2 },
 ): Promise<NearbyForecast> {
-  const response = await fetchWithRetries(nearbyForecastUrl(coords), {
-    timeout: 15000,
-    maxRetries: 2,
-  });
+  const response = await fetchWithRetries(nearbyForecastUrl(coords), request);
   if (!response.ok) {
     throw new Error(
       response.status === 429

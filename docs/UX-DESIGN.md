@@ -241,7 +241,10 @@ as "28° forecast". Tap for WSDOT's page.
 
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain
-windows), daylight hours as cards, charts behind "More details".
+windows), daylight hours as cards, charts behind "More details". Today it shows
+what Near me does instead of the card and hours: elevation, age and Refresh,
+the headline, strip, now, tonight and 48 hours. If that can't load, the day
+view stays, under one line that says so with Try again.
 
 ## Light theme
 

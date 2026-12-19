@@ -107,3 +107,10 @@ describe('fromSlugById', () => {
     expect(result?.description).toBe('Mount Rainier');
   });
 });
+
+it('still opens a renamed place from its old link', () => {
+  const byId = { 'cayuse pass': mockLocation('cayuse pass', 'Cayuse Pass') };
+  expect(fromSlugById('stevens-canyon', byId)?.name).toBe('cayuse pass');
+  expect(fromSlugById('cayuse-pass', byId)?.name).toBe('cayuse pass');
+  expect(fromSlugById('northern-coast', byId)).toBeUndefined();
+});

@@ -1,5 +1,5 @@
 // NearbyPage.scss
-// "Near me". The headline is the one loud thing; everything under it stays
+// "Near me", and today at each place. The headline is the one loud thing; everything under it stays
 // plain and runs edge to edge.
 
 .nearby,
@@ -23,8 +23,10 @@
   font-family: var(--font-sans);
   text-align: left;
 
-  h1 {
+  h1,
+  .nearby-title {
     margin: 0;
+    color: inherit;
     font-size: 1.9rem;
     font-weight: 700;
     line-height: 1.12;

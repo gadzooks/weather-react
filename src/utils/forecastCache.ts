@@ -1,4 +1,5 @@
 import type { ForecastResponse } from '../interfaces/ForecastResponseInterface';
+import { setItemBeforePlaces } from '../features/placeDetail/savedPlaces';
 
 const CACHE_VERSION = '1.0';
 export const LS_FORECAST_CACHE_KEY = 'weatherForecastCache';
@@ -30,7 +31,7 @@ export function saveForecastToCache(
       `(${(jsonString.length / 1024).toFixed(1)} KB)`,
     );
 
-    localStorage.setItem(LS_FORECAST_CACHE_KEY, jsonString);
+    setItemBeforePlaces(LS_FORECAST_CACHE_KEY, jsonString);
 
     // Verify the save was successful by reading it back
     const verification = localStorage.getItem(LS_FORECAST_CACHE_KEY);
