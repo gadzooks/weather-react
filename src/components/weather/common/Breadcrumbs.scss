@@ -87,3 +87,27 @@
     }
   }
 }
+
+/* Compact trail above a page header (DayNavHeader): one quiet line of links;
+   the header's title names the page */
+.breadcrumbs.breadcrumbs--compact {
+  margin: 0 0 2px;
+  padding: 0 4px;
+
+  li {
+    font-size: 0.9rem;
+
+    &:not(:last-child)::after {
+      content: '›';
+      margin: 0 0.45rem;
+      opacity: 0.7;
+    }
+  }
+
+  a {
+    font-weight: 500;
+    // 44px touch target without adding visual space
+    padding: 0.85rem 0.3rem;
+    margin: -0.85rem -0.3rem;
+  }
+}

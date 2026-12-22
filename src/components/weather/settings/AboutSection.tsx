@@ -1,12 +1,13 @@
 // AboutSection.tsx
-// Settings → About: which version of the app and of the forecast service is
-// running, with their latest changes, and how fresh the forecast data is.
+// Settings → About: how long ago the app and the forecast service were
+// deployed, the app's version and latest changes, and how fresh the forecast
+// data is.
 // The app's version comes from the build (scripts/buildInfo.ts); the
 // service's from GET /health, asked when Settings first opens; the data's
 // age from the forecast itself (`fetchedAt`, when the service got it from
 // its weather provider).
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { format } from 'fecha';
 import type { BuildInfo } from '../../../interfaces/BuildInfo';
 import { fetchServiceHealth } from '../../../api/health';
@@ -20,30 +21,37 @@ const shortDate = (iso: string | null | undefined) => {
     : null;
 };
 
-function BuildDetails({
-  name,
-  build,
-  children,
-}: {
-  name: string;
-  build: BuildInfo;
-  /** Lines under the name, before the build */
-  children?: ReactNode;
-}) {
-  const built = shortDate(build.builtAt);
+const DAY = 24 * 60 * 60 * 1000;
+
+/** "3 hours ago", "12 days ago", "2 months ago"; null when unknown */
+export function deployedAgo(iso: string | null | undefined): string | null {
+  const time = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(time)) return null;
+  const months = Math.floor((Date.now() - time) / (30.4 * DAY));
+  if (months < 1) return getCacheAge(time);
+  return `${months} month${months > 1 ? 's' : ''} ago`;
+}
+
+function Deployed({ build }: { build: BuildInfo | undefined }) {
+  const ago = deployedAgo(build?.builtAt);
+  return (
+    <div className='about-build__deployed'>
+      {ago ? `Last deployed ${ago}` : 'Last deployed: unknown'}
+    </div>
+  );
+}
+
+function AppBuild() {
+  const build = __BUILD_INFO__;
   return (
     <div className='about-build'>
       <div className='about-build__head'>
-        <span className='about-build__name'>{name}</span>
+        <span className='about-build__name'>App</span>
         <span className='about-build__commit'>{build.commit || 'unknown'}</span>
       </div>
-      {children}
-      {built && <div className='about-build__when'>Built {built}</div>}
+      <Deployed build={build} />
       {build.changes.length > 0 && (
-        <ul
-          className='about-build__changes'
-          aria-label={`${name}: latest changes`}
-        >
+        <ul className='about-build__changes' aria-label='App: latest changes'>
           {build.changes.map((change) => (
             <li key={change.hash}>
               <span className='about-build__subject'>{change.subject}</span>
@@ -102,25 +110,20 @@ export function AboutSection({ isOpen }: { isOpen: boolean }) {
   return (
     <div className='setting-group about'>
       <span className='setting-label'>About</span>
-      <BuildDetails name='App' build={__BUILD_INFO__} />
-      {service.status === 'ok' && service.build ? (
-        <BuildDetails name='Forecast service' build={service.build}>
-          <DataAge />
-        </BuildDetails>
-      ) : (
-        <div className='about-build'>
-          <div className='about-build__head'>
-            <span className='about-build__name'>Forecast service</span>
-          </div>
-          <DataAge />
-          <div className='about-build__when'>
-            {service.status === 'loading' && 'Checking…'}
-            {service.status === 'error' && 'Not reachable'}
-            {/* Deployed before it reported its build */}
-            {service.status === 'ok' && 'Running; no version reported'}
-          </div>
+      <AppBuild />
+      <div className='about-build'>
+        <div className='about-build__head'>
+          <span className='about-build__name'>Forecast service</span>
         </div>
-      )}
+        {service.status === 'ok' ? (
+          <Deployed build={service.build} />
+        ) : (
+          <div className='about-build__deployed'>
+            {service.status === 'loading' ? 'Checking…' : 'Not reachable'}
+          </div>
+        )}
+        <DataAge />
+      </div>
     </div>
   );
 }

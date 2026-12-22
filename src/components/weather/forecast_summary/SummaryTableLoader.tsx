@@ -16,7 +16,8 @@ import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
 import RegionTabs, { type RegionTabType } from './RegionTabs';
 import TripReports from '../location_details/TripReports';
-import Webcams from '../webcams/Webcams';
+import { PullToRefresh } from '../../ui/PullToRefresh';
+import Webcams, { reloadWebcams } from '../webcams/Webcams';
 import PassConditions from '../passes/PassConditions';
 import { regionWebcams } from '../../../model/webcams';
 import { PASSES_BY_REGION } from '../../../model/passes';
@@ -24,8 +25,14 @@ import './SummaryTableLoader.scss';
 
 export function SummaryTableLoader() {
   const navigate = useNavigate();
-  const { showAqi, criteria, setCriteria, isFilterOpen, setFilterOpen } =
-    useOutletContext<OutletContextType>();
+  const {
+    showAqi,
+    criteria,
+    setCriteria,
+    isFilterOpen,
+    setFilterOpen,
+    refreshForecast,
+  } = useOutletContext<OutletContextType>();
   const [searchParams] = useSearchParams();
   const regionFilter = searchParams.get('region');
   const [activeRegionTab, setActiveRegionTab] =
@@ -87,6 +94,7 @@ export function SummaryTableLoader() {
     showAqi,
     isFilterOpen,
     onFilterOpenChange: setFilterOpen,
+    isOneRegion: !!regionFilter,
   };
 
   if (regionFilter && matchedAreas.totalMatchedLocations === 0) {
@@ -103,8 +111,14 @@ export function SummaryTableLoader() {
     );
   }
 
+  // The cameras listen only while they are on screen
+  const refresh = () => {
+    reloadWebcams();
+    return refreshForecast();
+  };
+
   return (
-    <>
+    <PullToRefresh onRefresh={refresh}>
       {regionFilter && (
         <>
           <Breadcrumbs
@@ -144,7 +158,7 @@ export function SummaryTableLoader() {
           isActive={activeRegionTab === 'tripreports'}
         />
       )}
-    </>
+    </PullToRefresh>
   );
 }
 

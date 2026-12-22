@@ -20,7 +20,6 @@ import { SettingsDrawer } from './components/weather/settings/SettingsDrawer';
 import { OfflineStatusBanner } from './components/weather/forecast_summary/OfflineStatusBanner';
 import { RefreshSpinner } from './components/weather/forecast_summary/RefreshSpinner';
 import { UpdateToast } from './components/weather/forecast_summary/UpdateToast';
-import { syncAlertBlink } from './utils/syncAlertBlink';
 import useLocalStorage from './utils/localstorage';
 import { LS_WEATHER_CRITERIA_KEY } from './components/weather/Constants';
 import {
@@ -69,7 +68,6 @@ export function App() {
   const isNearMe = useLocation().pathname === NEAR_ME_PATH;
 
   // Alert days flash in step on every page
-  useEffect(() => syncAlertBlink(), []);
 
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);

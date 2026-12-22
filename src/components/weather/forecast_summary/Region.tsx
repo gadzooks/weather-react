@@ -12,6 +12,7 @@ import type { AlertProps } from '../../../interfaces/AlertProps';
 import { regionWebcams } from '../../../model/webcams';
 import { webcamsPath } from '../webcams/RegionWebcamsPage';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
+import { regionSlug as toRegionSlug } from '../../../utils/region';
 
 export interface RegionProps {
   isWeekend: boolean[];
@@ -43,7 +44,7 @@ function Region({
   const currentRegionFilter = searchParams.get('region');
   const fromHome = useFromHomeState();
 
-  const regionSlug = region.name.toLowerCase().replace(/\s+/g, '-');
+  const regionSlug = toRegionSlug(region.name);
   const isFiltered = currentRegionFilter === regionSlug;
 
   const totalCols = 1 + isWeekend.length; // location + days (alerts column is extra)

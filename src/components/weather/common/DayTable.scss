@@ -2,7 +2,8 @@
 // Shared by the location table (one row per day) and the date table (one row
 // per location). Readability first: full width, 1rem body text,
 // high-contrast numbers, 56px rows, secondary values stacked underneath.
-// `.col-wide` columns only show on screens wider than a phone.
+// `.col-wide` columns only show on screens wider than a phone; `.col-moon`
+// from 421px (iPhone Plus / Pro Max), where the table has room for it.
 
 .day-table-wrap {
   margin: 8px 0 16px;
@@ -191,6 +192,75 @@ table.day-table td.alerts-col {
   }
 }
 
+// The score is a button: tap for why (common/HikeScore). 44px target
+// around the small badge, with a caret so it reads as tappable.
+.day-table .hike-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: -8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day-table .hike-btn__caret {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.day-table .hike-btn[aria-expanded='true'] .score-dot {
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+
+// Why the score: a full-width row under the day
+.day-table tr.hike-reasons-row td {
+  padding: 6px 12px 10px;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  background: var(--color-bg-elevated, #2d323d);
+  white-space: normal;
+}
+
+.day-table .hike-reasons__title {
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+
+.day-table .hike-reasons__rating {
+  &.score-great {
+    color: #8fd694;
+  }
+
+  &.score-fair {
+    color: #ffc06b;
+  }
+
+  &.score-poor {
+    color: #f08a85;
+  }
+}
+
+.day-table .hike-reasons__list {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.day-table .hike-reasons__none {
+  margin: 0;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
 // Moon
 .day-table .moon {
   text-align: center;
@@ -238,6 +308,14 @@ table.day-table td.alerts-col {
   }
 }
 
+// The location table needs 411px with the moon column (an icon header), so
+// it shows from 421px: iPhone Plus and Pro Max (430, 440), not 390-402
+@media (max-width: 420px) {
+  .day-table .col-moon {
+    display: none;
+  }
+}
+
 [data-theme='light'] {
   table.day-table {
     background: #ffffff;
@@ -280,6 +358,30 @@ table.day-table td.alerts-col {
 
     &.score-poor {
       background: rgba(198, 40, 40, 0.15);
+      color: #c62828;
+    }
+  }
+
+  .day-table tr.hike-reasons-row td {
+    background: #f1f3f6;
+  }
+
+  .day-table .hike-btn__caret,
+  .day-table .hike-reasons__list,
+  .day-table .hike-reasons__none {
+    color: #555;
+  }
+
+  .day-table .hike-reasons__rating {
+    &.score-great {
+      color: #2e7d32;
+    }
+
+    &.score-fair {
+      color: #b44d00;
+    }
+
+    &.score-poor {
       color: #c62828;
     }
   }

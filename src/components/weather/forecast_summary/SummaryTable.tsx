@@ -25,6 +25,7 @@ import { useAlertClock } from '../../../utils/alertDays';
 import { useAppSelector } from '../../../app/hooks';
 import FilterSheet from './FilterSheet';
 import { MyLocationButton, MyLocationStatus } from '../my_location/MyLocation';
+import { documentTop } from '../../../utils/useFillScreen';
 
 // The grid scrolls inside its own box, so the router's window scroll
 // restoration doesn't cover it: remember it here for history back.
@@ -64,15 +65,15 @@ function useGridScrollRestoration() {
  * starts down to the bottom bar, so its last rows are never hidden behind
  * the bar. Its top moves with whatever sits above it (banners, the filter
  * line, region tabs): measure it and hand it to the CSS as --grid-top.
- * --grid-width is its visible width, for the alerts inside it.
+ * --grid-width is its visible width, for the alerts inside it. offsetTop, not
+ * getBoundingClientRect: a pull to refresh moves the grid for a moment.
  */
 function useGridFitsScreen(ref: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
     const measure = () => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      el.style.setProperty('--grid-top', `${Math.max(0, Math.round(top))}px`);
+      el.style.setProperty('--grid-top', `${documentTop(el)}px`);
       el.style.setProperty('--grid-width', `${el.clientWidth}px`);
     };
     measure();
@@ -98,6 +99,8 @@ export interface SummaryTableProps {
   /** Filter sheet open; the bottom bar's Filter button opens it */
   isFilterOpen?: boolean;
   onFilterOpenChange?: (open: boolean) => void;
+  /** Only one region on the page: list only its locations' alerts */
+  isOneRegion?: boolean;
 }
 
 function SummaryTable({
@@ -108,6 +111,7 @@ function SummaryTable({
   showAqi,
   isFilterOpen: isFilterOpenProp,
   onFilterOpenChange,
+  isOneRegion = false,
 }: SummaryTableProps) {
   const navigate = useNavigate();
   const fromHome = useFromHomeState();
@@ -148,10 +152,23 @@ function SummaryTable({
     [forecastsByLocation, criteria, parsedDates.length],
   );
 
-  const foundAlerts = alertsFound(forecastResponse?.alertsById);
+  // Letters still count over the whole forecast (alertProps.allAlerts), so an
+  // alert keeps its letter from page to page
+  const allAlertIds = forecastResponse?.allAlertIds;
+  const regionAlertIds = new Set(
+    Object.values(locationsByRegion)
+      .flat()
+      .flatMap((loc) => loc.alertIds || []),
+  );
+  const listedAlertIds = isOneRegion
+    ? allAlertIds?.filter((id) => regionAlertIds.has(id))
+    : allAlertIds;
+  const foundAlerts = isOneRegion
+    ? !!listedAlertIds?.length
+    : alertsFound(forecastResponse?.alertsById);
   const alertProps: AlertProps = {
     alertsById: forecastResponse?.alertsById || null,
-    allAlerts: forecastResponse?.allAlertIds || null,
+    allAlerts: allAlertIds || null,
     foundAlerts,
     now,
   };
@@ -172,7 +189,8 @@ function SummaryTable({
   const alerts = (
     <div className='all-alerts'>
       <AlertDetail
-        allAlertIds={forecastResponse?.allAlertIds}
+        allAlertIds={listedAlertIds}
+        letterIds={allAlertIds}
         alertsById={forecastResponse?.alertsById}
         now={now}
         backToTop

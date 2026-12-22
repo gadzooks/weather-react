@@ -1,87 +1,52 @@
-import React from 'react';
-import { usePullToRefresh } from '../../hooks/usePullToRefresh';
+// PullToRefresh.tsx
+// Wraps a page that refreshes when pulled down. A ring fills as you pull,
+// says when to let go, then turns in the opened gap until the refresh is
+// done. The gesture is easy to miss: there is always a button too, on the
+// page or in Settings.
+
+import { type ReactNode, useRef } from 'react';
+import { PULL_THRESHOLD, usePullToRefresh } from '../../hooks/usePullToRefresh';
+import Spinner from './Spinner';
 import './PullToRefresh.scss';
 
 interface PullToRefreshProps {
-  /**
-   * Async function to call when refresh is triggered
-   */
-  onRefresh: () => Promise<void>;
-
-  /**
-   * Child components to render
-   */
-  children: React.ReactNode;
-
-  /**
-   * Enable or disable pull-to-refresh
-   * @default true
-   */
-  enabled?: boolean;
+  onRefresh: () => Promise<unknown>;
+  children: ReactNode;
 }
 
-/**
- * Pull-to-refresh container component
- * Wraps content and provides native-feeling refresh gesture
- *
- * @example
- * ```tsx
- * <PullToRefresh onRefresh={fetchData}>
- *   <YourContent />
- * </PullToRefresh>
- * ```
- */
-export const PullToRefresh: React.FC<PullToRefreshProps> = ({
-  onRefresh,
-  children,
-  enabled = true,
-}) => {
-  const { pullDistance, isRefreshing, isPulling } = usePullToRefresh({
-    onRefresh,
-    enabled,
-  });
+export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { distance, phase } = usePullToRefresh(ref, onRefresh);
+  const isRefreshing = phase === 'refreshing';
+  const progress = Math.min(distance / PULL_THRESHOLD, 1);
 
-  const pullPercentage = Math.min((pullDistance / 80) * 100, 100);
+  let words = progress < 1 ? 'Pull to refresh' : 'Release to refresh';
+  if (isRefreshing) words = 'Updating…';
 
   return (
-    <div className='pull-to-refresh-container'>
-      {/* Pull indicator */}
+    <div ref={ref} className={`pull-to-refresh is-${phase}`}>
+      {/* Always there, so that screen readers announce the change */}
       <div
-        className={`pull-indicator ${isPulling || isRefreshing ? 'visible' : ''}`}
-        style={{
-          transform: `translateY(${Math.max(0, pullDistance - 40)}px)`,
-          opacity: pullPercentage / 100,
-        }}
+        className='pull-to-refresh__status'
+        role='status'
+        style={{ height: distance, opacity: isRefreshing ? 1 : progress }}
       >
-        <div
-          className={`pull-icon ${isRefreshing ? 'refreshing' : ''}`}
-          style={{
-            transform: `rotate(${pullPercentage * 3.6}deg)`,
-          }}
-        >
-          <i className='wi wi-refresh' />
-        </div>
-        <div className='pull-text'>
-          {isRefreshing
-            ? 'Refreshing...'
-            : pullPercentage >= 100
-            ? 'Release to refresh'
-            : 'Pull to refresh'}
-        </div>
+        {phase !== 'idle' && (
+          <span aria-hidden={!isRefreshing}>
+            <Spinner progress={isRefreshing ? undefined : progress} />
+            {words}
+          </span>
+        )}
       </div>
-
-      {/* Content */}
       <div
-        className='pull-to-refresh-content'
-        style={{
-          transform: `translateY(${pullDistance}px)`,
-          transition: isPulling ? 'none' : 'transform 0.3s ease-out',
-        }}
+        className='pull-to-refresh__content'
+        // None at rest: a transform would change how things inside it stick
+        style={
+          distance ? { transform: `translateY(${distance}px)` } : undefined
+        }
       >
         {children}
       </div>
     </div>
   );
-};
-
-export default PullToRefresh;
+}

@@ -1,5 +1,5 @@
 // NearbyPage.scss
-// "Near me". The headline is the one loud thing; everything under it stays
+// "Near me", and today at each place. The headline is the one loud thing; everything under it stays
 // plain and runs edge to edge.
 
 .nearby,
@@ -16,6 +16,7 @@
   --nearby-muted: var(--color-text-secondary, #b4b9c9);
   --nearby-accent: var(--color-accent-primary, #6b9bd1);
   --nearby-weekend: #5fd3e6;
+  --nearby-sun: #f5b942;
 
   max-width: 720px;
   margin: 0 auto;
@@ -23,8 +24,10 @@
   font-family: var(--font-sans);
   text-align: left;
 
-  h1 {
+  h1,
+  .nearby-title {
     margin: 0;
+    color: inherit;
     font-size: 1.9rem;
     font-weight: 700;
     line-height: 1.12;
@@ -55,6 +58,7 @@
     --nearby-snow-text: #2f66b0;
     --nearby-night: rgba(40, 55, 90, 0.1);
     --nearby-surface: #ffffff;
+    --nearby-sun: #92400e;
     --nearby-raised: #f3f4f6;
     --nearby-open: #f3f6fb;
     --nearby-line: rgba(0, 0, 0, 0.1);
@@ -63,12 +67,6 @@
     --nearby-accent: #1976d2;
     --nearby-weekend: #00838f;
   }
-}
-
-.nearby .pull-to-refresh-container {
-  min-height: 0;
-  // Not `hidden`: that would stop the sticky table header
-  overflow: clip;
 }
 
 .nearby-problem {
@@ -101,6 +99,8 @@
 
 .nearby-refresh {
   flex: none;
+  // Room for "Updating…" with its spinner, so nothing moves on a tap
+  min-width: 8.8em;
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid transparent;
@@ -108,6 +108,8 @@
   background: var(--nearby-raised);
   color: var(--nearby-accent);
   font: inherit;
+  // The largest type settings would leave no room beside it
+  font-size: min(1rem, 4.8vw);
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
@@ -139,6 +141,8 @@
 }
 
 .nearby-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin: 0;
   padding: 10px 12px 8px;
   background: var(--nearby-surface);
@@ -154,6 +158,28 @@
     shape-rendering: crispEdges;
   }
 
+  &__grid {
+    stroke: var(--nearby-muted);
+    stroke-opacity: 0.4;
+    stroke-dasharray: 2 4;
+  }
+
+  // Names of the bands between the lines. Its height is the chart's, so the
+  // largest type settings stop here
+  &__scale {
+    position: relative;
+    width: 5em;
+    font-size: min(0.85rem, 4.2vw);
+    line-height: 1;
+    color: var(--nearby-muted);
+
+    span {
+      position: absolute;
+      right: 0;
+      transform: translateY(50%);
+    }
+  }
+
   &__base {
     stroke: var(--nearby-muted);
     stroke-opacity: 0.5;
@@ -165,9 +191,11 @@
   }
 
   &__axis {
+    grid-column: 1;
     position: relative;
     height: 1.4rem;
-    font-size: 0.85rem;
+    // Five times share the width: the largest type settings stop here
+    font-size: min(0.85rem, 3.6vw);
     line-height: 1.4rem;
     color: var(--nearby-muted);
     font-variant-numeric: tabular-nums;
@@ -187,6 +215,7 @@
   }
 
   figcaption {
+    grid-column: 1 / -1;
     margin-top: 2px;
     font-size: 0.9rem;
     color: var(--nearby-muted);
@@ -351,6 +380,7 @@
       background: none;
       color: inherit;
       font: inherit;
+      text-align: left;
       cursor: pointer;
     }
   }
@@ -377,6 +407,16 @@
 
   &__plain {
     padding-left: 18px;
+  }
+
+  &__sun {
+    font-weight: 400;
+    white-space: nowrap;
+
+    .wi {
+      margin-right: 4px;
+      color: var(--nearby-sun);
+    }
   }
 
   // Beside the icon; under it when large type leaves no room

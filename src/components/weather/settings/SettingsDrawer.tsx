@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   THEME_DARK,
   THEME_LIGHT,
@@ -9,6 +9,59 @@ import { getCacheAge } from '../../../utils/forecastCache';
 import { MyLocationSetting } from '../my_location/MyLocation';
 import AboutSection from './AboutSection';
 import './SettingsDrawer.scss';
+import RefreshButton from '../../ui/RefreshButton';
+import { sharePage, type ShareResult } from '../../../utils/sharePage';
+
+const SHARE_NOTE_MS = 3000;
+const SHARE_NOTE: Partial<Record<ShareResult, string>> = {
+  copied: 'Link copied',
+  failed: "Couldn't copy the link",
+};
+
+/** Share the page under the drawer; says so when it copied the link instead */
+function ShareButton() {
+  const [note, setNote] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const share = async () => {
+    const result = await sharePage();
+    clearTimeout(timer.current);
+    setNote(SHARE_NOTE[result] ?? '');
+    timer.current = setTimeout(() => setNote(''), SHARE_NOTE_MS);
+  };
+
+  return (
+    <>
+      <span className='share-note' role='status'>
+        {note}
+      </span>
+      <button
+        className='close-button share-button'
+        onClick={share}
+        aria-label='Share this page'
+        title='Share this page'
+        type='button'
+      >
+        <svg
+          viewBox='0 0 24 24'
+          width='22'
+          height='22'
+          aria-hidden='true'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        >
+          <path d='M12 3v12' />
+          <path d='M7.5 7.5 12 3l4.5 4.5' />
+          <path d='M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2' />
+        </svg>
+      </button>
+    </>
+  );
+}
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -68,6 +121,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
       <div className='settings-drawer' role='dialog' aria-label='Settings'>
         <div className='settings-header'>
           <h2>Settings</h2>
+          <ShareButton />
           <button
             className='close-button'
             onClick={onClose}
@@ -90,15 +144,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 </span>
               </div>
               {onRefresh && (
-                <button
+                <RefreshButton
                   className='refresh-button'
+                  label='Refresh forecast'
+                  isBusy={isRefreshing}
                   onClick={onRefresh}
-                  disabled={isRefreshing}
-                  type='button'
-                  aria-label='Refresh forecast data'
-                >
-                  {isRefreshing ? '🔄 Refreshing...' : '🔄 Refresh Now'}
-                </button>
+                />
               )}
             </div>
           </div>

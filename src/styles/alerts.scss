@@ -1,38 +1,30 @@
 // alerts.scss
-// Days covered by a weather alert flash red: the whole cell (home grid,
-// location table) or chip (day strip) fades to red and back. Apply
-// `.alert-for-this-day`; see utils/alertDays.ts for which days qualify
+// Days covered by a weather alert get a steady soft red tint, with a thin red
+// edge along the top: the whole cell (home grid, location table) or chip (day
+// strip). It is there to be seen, not to pull the eye, so it doesn't move.
+// Apply `.alert-for-this-day`; see utils/alertDays.ts for which days qualify
 // (alerts that have ended don't). The date page marks alert rows with their
-// pulsing letters instead (`.alert-letter`). An ended alert's letter is
-// muted and struck through, and still links to the alert.
-// utils/syncAlertBlink.ts keeps every flash in step.
+// letters instead (`.alert-letter`). An ended alert's letter is muted and
+// struck through, and still links to the alert.
 
 :root {
-  --alert-flash-color: rgba(255, 69, 58, 0.42);
-  --alert-flash-static: rgba(255, 69, 58, 0.24);
+  --alert-tint: rgba(255, 69, 58, 0.16);
+  --alert-edge: rgba(255, 90, 74, 0.7);
   --alert-bolt-color: #ff5a4a;
 }
 
 [data-theme='light'] {
-  --alert-flash-color: rgba(229, 57, 53, 0.26);
-  --alert-flash-static: rgba(229, 57, 53, 0.16);
+  --alert-tint: rgba(229, 57, 53, 0.12);
+  --alert-edge: rgba(198, 40, 40, 0.6);
   --alert-bolt-color: #c62828;
 }
 
 // An inset shadow tints over the cell's own background (weekend, current
 // day) and under its text, and works on table cells and rounded chips alike
 .alert-for-this-day {
-  animation: alertFlash 1.6s ease-in-out infinite;
-}
-
-@keyframes alertFlash {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 999px transparent;
-  }
-  50% {
-    box-shadow: inset 0 0 0 999px var(--alert-flash-color);
-  }
+  box-shadow:
+    inset 0 2px 0 var(--alert-edge),
+    inset 0 0 0 999px var(--alert-tint);
 }
 
 // An alert's letter (alerts/AlertLetter) on the date page's rows
@@ -48,7 +40,6 @@
   line-height: 1;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
-  animation: alertLetterPulse 1.6s ease-in-out infinite;
 }
 
 // An alert that has ended: quiet, struck through, still a link
@@ -58,26 +49,4 @@ a.alert-icon.alert-icon--expired {
   text-decoration: line-through;
   text-shadow: none;
   font-weight: 600;
-  animation: none;
-}
-
-@keyframes alertLetterPulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .alert-for-this-day {
-    animation: none;
-    box-shadow: inset 0 0 0 999px var(--alert-flash-static);
-  }
-
-  .alert-letter {
-    animation: none;
-  }
 }

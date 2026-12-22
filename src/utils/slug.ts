@@ -22,6 +22,12 @@ export const fromSlug = (
 ): LocationInterface | undefined =>
   locations.find((loc) => toSlug(loc.description) === slug);
 
+/** Places that got a new name: their old links still work (slug → key) */
+const RENAMED: Record<string, string> = {
+  'stevens-canyon': 'cayuse pass',
+  'northern-coast': 'northern_coast',
+};
+
 /**
  * Find a location by slug using the normalized locations object
  */
@@ -29,6 +35,7 @@ export const fromSlugById = (
   slug: string,
   locationsById: { [key: string]: LocationInterface },
 ): LocationInterface | undefined => {
+  const renamed = RENAMED[slug];
   const locationIds = Object.keys(locationsById);
   for (const id of locationIds) {
     const loc = locationsById[id];
@@ -36,5 +43,5 @@ export const fromSlugById = (
       return loc;
     }
   }
-  return undefined;
+  return renamed ? locationsById[renamed] : undefined;
 };

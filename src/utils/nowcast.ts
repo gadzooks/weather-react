@@ -1,7 +1,8 @@
 // nowcast.ts
-// Turns the "Near me" forecast into what a person outdoors asks: is it about
-// to rain, when does it stop, what is tonight like? Pure functions of the
-// forecast and the current time, so the words stay right while offline.
+// Turns a short-range forecast (Near me, today at a place) into what a person
+// outdoors asks: is it about to rain, when does it stop, what is tonight like?
+// Pure functions of the forecast and the current time, so the words stay right
+// while offline.
 //
 // The model is good to about a quarter hour at best, less further out, so
 // every time says "about" and gets rounder with distance.
@@ -59,6 +60,9 @@ export interface WetSpell {
   /** Still going when the forecast runs out */
   openEnded: boolean;
 }
+
+export const elevationText = (f: NearbyForecast) =>
+  `${f.elevationFt.toLocaleString('en-US')} ft`;
 
 export const isStale = (f: NearbyForecast, now: number) =>
   now - f.fetchedAt > STALE_MS;
@@ -462,8 +466,8 @@ export function stepCondition(
 }
 
 /** Inches in 15 minutes; about 0.1 and 0.3 inches an hour */
-const MODERATE_STEP = 0.025;
-const HEAVY_STEP = 0.075;
+export const MODERATE_STEP = 0.025;
+export const HEAVY_STEP = 0.075;
 
 /** "Dry", "Light rain", "Snow", "Heavy rain" */
 export function stepLabel(s: TimelineStep): string {

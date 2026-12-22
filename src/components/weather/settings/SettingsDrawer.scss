@@ -46,9 +46,17 @@
 
   h2 {
     margin: 0;
+    margin-right: auto;
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--color-text-primary, #d6d9e3);
+  }
+
+  // "Link copied", beside the share button that copied it
+  .share-note {
+    margin-right: 4px;
+    font-size: 0.9rem;
+    color: #8fd694;
   }
 
   .close-button {
@@ -132,11 +140,11 @@
   border: none;
   border-radius: var(--radius-md, 8px);
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast, 150ms ease-out);
-  min-height: 40px;
+  min-height: 44px;
 
   &:hover:not(:disabled) {
     background: var(--color-accent-hover, #5a8bc0);
@@ -320,6 +328,10 @@
   .settings-header {
     border-bottom-color: #e0e0e0;
 
+    .share-note {
+      color: #2e7d32;
+    }
+
     h2 {
       color: #000000;
     }
@@ -455,7 +467,7 @@
   color: var(--color-text-secondary, #b4b9c9);
 }
 
-.about-build__when {
+.about-build__deployed {
   margin-top: 2px;
   font-size: 0.85rem;
   color: var(--color-text-secondary, #b4b9c9);

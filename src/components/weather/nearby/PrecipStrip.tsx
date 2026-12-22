@@ -1,13 +1,16 @@
 // PrecipStrip.tsx
 // The next 24 hours of rain and snow, one bar per 15 minutes, as wide as the
 // screen. Bars beyond the 15-minute model are faded and said to be
-// estimated. Screen readers get the spells in words instead.
+// estimated. The scale is in words (light, moderate, heavy), which hold for
+// rain and snow alike. Screen readers get the spells in words instead.
 
 import type { NearbyForecast } from '../../../features/nearby/nearbyForecast';
 import { shortTime } from '../../../utils/alertDays';
 import {
   type TimelineStep,
   type WetSpell,
+  HEAVY_STEP,
+  MODERATE_STEP,
   STEP_MS,
   describeSpell,
   isNightAt,
@@ -18,9 +21,11 @@ const WIDTH = 384;
 const HEIGHT = 104;
 const BARS = 96;
 const BAR = WIDTH / BARS;
-/** A drizzle fills some of the height, not all of it (inches / 15 min) */
-const MIN_SCALE = 0.06;
+/** A drizzle stays low: the scale always reaches "heavy" (inches / 15 min) */
+const MIN_SCALE = HEAVY_STEP;
 const MAX_BAR = 84;
+/** A band needs this much height for its name to fit */
+const MIN_BAND = 15;
 const HOUR = 60 * 60 * 1000;
 
 interface PrecipStripProps {
@@ -37,6 +42,15 @@ function PrecipStrip({ forecast, steps: all, spells, now }: PrecipStripProps) {
   const scale = Math.max(MIN_SCALE, ...steps.map((s) => s.precip));
   // Square root: light rain stays visible next to a downpour
   const height = (precip: number) => Math.sqrt(precip / scale) * MAX_BAR;
+
+  // From the bottom up, as in the hour table's 15-minute steps
+  const moderate = height(MODERATE_STEP);
+  const heavy = height(HEAVY_STEP);
+  const bands = [
+    { name: 'Light', from: 0, to: moderate },
+    { name: 'Moderate', from: moderate, to: heavy },
+    { name: 'Heavy', from: heavy, to: HEIGHT },
+  ].filter((b) => b.to - b.from >= MIN_BAND);
 
   const wet = steps.filter((s) => s.precip > 0);
   const snowing = wet.filter(looksLikeSnow).length;
@@ -56,7 +70,7 @@ function PrecipStrip({ forecast, steps: all, spells, now }: PrecipStripProps) {
       d.getMinutes() === 0 &&
       d.getHours() % 4 === 0 &&
       // Clear of "Now" and of the right edge
-      i > 14 &&
+      i > 17 &&
       i < BARS - 6
     );
   });
@@ -89,6 +103,10 @@ function PrecipStrip({ forecast, steps: all, spells, now }: PrecipStripProps) {
             height={HEIGHT}
           />
         ))}
+        <path
+          className='nearby-strip__grid'
+          d={`M0 ${HEIGHT - moderate}H${WIDTH}M0 ${HEIGHT - heavy}H${WIDTH}`}
+        />
         {wet.map((s) => (
           <rect
             key={s.start}
@@ -107,6 +125,16 @@ function PrecipStrip({ forecast, steps: all, spells, now }: PrecipStripProps) {
         />
         <path className='nearby-strip__now' d={`M.75 0V${HEIGHT}`} />
       </svg>
+      <div className='nearby-strip__scale' aria-hidden='true'>
+        {bands.map((b) => (
+          <span
+            key={b.name}
+            style={{ bottom: `${((b.from + b.to) / 2 / HEIGHT) * 100}%` }}
+          >
+            {b.name}
+          </span>
+        ))}
+      </div>
       <div className='nearby-strip__axis' aria-hidden='true'>
         <span className='nearby-strip__now-label'>Now</span>
         {labels.map((s) => (

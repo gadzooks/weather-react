@@ -1,11 +1,14 @@
 // RegionWebcamsPage.tsx
 // /cams/:regionSlug: one region's pass reports and webcams (opened from
 // the 📷 link in a grid region heading). ‹ › and swipe step through the
-// regions that have cameras, in home-grid order.
+// regions that have cameras, in home-grid order. Pull down for new pictures
+// and pass reports.
 
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { useAppSelector } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { updatePassConditions } from '../../../app/passConditions';
+import { PullToRefresh } from '../../ui/PullToRefresh';
 import { toSlug } from '../../../utils/slug';
 import { regionWebcams } from '../../../model/webcams';
 import {
@@ -13,7 +16,8 @@ import {
   usePageSwipe,
 } from '../../../utils/useDayNavigation';
 import DayNavHeader from '../common/DayNavHeader';
-import Webcams from './Webcams';
+import { regionPath } from '../../../utils/region';
+import Webcams, { reloadWebcams } from './Webcams';
 import PassConditions from '../passes/PassConditions';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import './RegionWebcamsPage.scss';
@@ -23,6 +27,7 @@ export const webcamsPath = (regionDescription: string) =>
   `/cams/${toSlug(regionDescription)}`;
 
 function RegionWebcamsPage() {
+  const dispatch = useAppDispatch();
   const { regionSlug } = useParams<{ regionSlug: string }>();
   const regions = useAppSelector((state) => state.forecast.forecast?.regions);
 
@@ -44,7 +49,7 @@ function RegionWebcamsPage() {
     nav.prev && `Previous: ${camRegions.get(nav.prev)?.description}`;
   const nextLabel =
     nav.next && `Next: ${camRegions.get(nav.next)?.description}`;
-  const { swipe, dragStyle } = usePageSwipe({
+  const { swipe, dragStyle, pageRef } = usePageSwipe({
     hasPrev: !!nav.prev,
     hasNext: !!nav.next,
     onPrev: () => nav.goTo(nav.prev),
@@ -60,29 +65,38 @@ function RegionWebcamsPage() {
     );
   }
 
+  const refresh = () => {
+    reloadWebcams();
+    return updatePassConditions(dispatch);
+  };
+
   return (
     <div
-      className='region-webcams-page'
+      ref={pageRef}
+      className='region-webcams-page swipe-page'
       onTouchStart={swipe.onTouchStart}
       onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd}
     >
-      <DayNavHeader
-        title={region.description}
-        subtitle='Webcams'
-        prevLabel={prevLabel}
-        nextLabel={nextLabel}
-        onPrev={() => nav.goTo(nav.prev)}
-        onNext={() => nav.goTo(nav.next)}
-      />
-      <div
-        key={regionSlug}
-        className={`day-content${nav.dir ? ` day-content--from-${nav.dir}` : ''}`}
-        style={dragStyle}
-      >
-        <PassConditions passIds={PASSES_BY_REGION[region.name] || []} />
-        <Webcams cams={regionWebcams(region.name)} />
-      </div>
+      <PullToRefresh onRefresh={refresh}>
+        <DayNavHeader
+          title={region.description}
+          subtitle='Webcams'
+          prevLabel={prevLabel}
+          nextLabel={nextLabel}
+          onPrev={() => nav.goTo(nav.prev)}
+          onNext={() => nav.goTo(nav.next)}
+          trail={[{ label: region.description, to: regionPath(region.name) }]}
+        />
+        <div
+          key={regionSlug}
+          className={`day-content${nav.dir ? ` day-content--from-${nav.dir}` : ''}`}
+          style={dragStyle}
+        >
+          <PassConditions passIds={PASSES_BY_REGION[region.name] || []} />
+          <Webcams cams={regionWebcams(region.name)} />
+        </div>
+      </PullToRefresh>
     </div>
   );
 }

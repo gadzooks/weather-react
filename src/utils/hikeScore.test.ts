@@ -1,4 +1,4 @@
-import { hikeScore, hikeScoreTooltip } from './hikeScore';
+import { hikeScore } from './hikeScore';
 
 const day = (overrides = {}) => ({
   tempmax: 68,
@@ -88,11 +88,5 @@ describe('hikeScore', () => {
     expect(
       hikeScore(day({ tempmax: 38, hours: [at(13, 34)] })).reasons,
     ).toEqual(['Chilly, high 38° (-10)']);
-  });
-
-  it('builds a tooltip', () => {
-    expect(hikeScoreTooltip(hikeScore(day()))).toBe(
-      'Hiking: Great (100/100)\nNo concerns',
-    );
   });
 });

@@ -88,7 +88,6 @@ export function useForecastLoader() {
   const load = useCallback(async () => {
     if (inFlight.current) return;
     inFlight.current = true;
-    const scrollY = window.scrollY;
     dispatch(setRefreshing(true));
     // "My location" is one small request: start it too, so it can land even
     // when the big one fails on a weak signal
@@ -111,7 +110,6 @@ export function useForecastLoader() {
           lastUpdateTime: cacheTimestamp,
         }),
       );
-      window.scrollTo(0, scrollY);
       if (userAsked.current) {
         window.dispatchEvent(
           new CustomEvent('forecast-updated', {

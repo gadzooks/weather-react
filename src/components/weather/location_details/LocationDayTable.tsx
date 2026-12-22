@@ -3,6 +3,7 @@
 // rain, hiking score and moon. Built to be read at arm's length on a phone: full width,
 // body text at 1rem or more, two-line cells instead of cramped columns.
 
+import { Fragment } from 'react';
 import { format } from 'fecha';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
@@ -11,11 +12,12 @@ import { alertsForDate } from '../../../utils/alertDays';
 import WeatherIcon from '../main_page/WeatherIcon';
 import classify from '../../../utils/dayCondition';
 import { moonPhaseIcon } from '../../../utils/icon';
+import { FAIR_SCORE, type HikeScoreResult } from '../../../utils/hikeScore';
 import {
-  FAIR_SCORE,
-  hikeScoreTooltip,
-  type HikeScoreResult,
-} from '../../../utils/hikeScore';
+  HikeReasonsRow,
+  HikeScoreButton,
+  useOpenHikeRow,
+} from '../common/HikeScore';
 import '../common/DayTable.scss';
 
 /** Chance of rain worth drawing the eye to, as on the home grid */
@@ -57,6 +59,8 @@ function LocationDayTable({
   );
   // A narrow first column of alert letters, only when there are alerts
   const hasAlertColumn = dayAlerts.some((alerts) => alerts.length > 0);
+  const colCount = 6 + (hasAlertColumn ? 1 : 0);
+  const hike = useOpenHikeRow();
 
   return (
     <div className='day-table-wrap'>
@@ -79,8 +83,10 @@ function LocationDayTable({
             <th scope='col' className='num'>
               Hike
             </th>
-            <th scope='col' className='moon col-wide'>
-              Moon
+            {/* An icon, not "Moon": the narrower column fits a Pro Max or
+            Plus iPhone (col-moon, DayTable.scss) */}
+            <th scope='col' className='moon col-moon'>
+              <i className='wi wi-moon-alt-first-quarter' aria-label='Moon' />
             </th>
           </tr>
         </thead>
@@ -103,95 +109,108 @@ function LocationDayTable({
             const rain = Math.round(row.precipprob);
 
             return (
-              <tr
-                key={row.datetime}
-                className={rowClass}
-                onClick={onDayClick ? () => onDayClick(dateStr) : undefined}
-              >
-                {hasAlertColumn && (
-                  <td className={`alerts-col ${cellClass ?? ''}`}>
-                    <span className='alert-letters'>
-                      {dayAlerts[i].map((alert) => (
-                        <AlertLetter
-                          key={alert.id}
-                          alert={alert}
-                          allAlertIds={letterIds || alertIds || []}
-                          now={now}
-                          className='alert-letter'
-                        />
-                      ))}
+              <Fragment key={row.datetime}>
+                <tr
+                  className={rowClass}
+                  onClick={onDayClick ? () => onDayClick(dateStr) : undefined}
+                >
+                  {hasAlertColumn && (
+                    <td className={`alerts-col ${cellClass ?? ''}`}>
+                      <span className='alert-letters'>
+                        {dayAlerts[i].map((alert) => (
+                          <AlertLetter
+                            key={alert.id}
+                            alert={alert}
+                            allAlertIds={letterIds || alertIds || []}
+                            now={now}
+                            className='alert-letter'
+                          />
+                        ))}
+                      </span>
+                    </td>
+                  )}
+                  <th scope='row' className={`date-cell ${cellClass ?? ''}`}>
+                    {onDayClick ? (
+                      <button
+                        type='button'
+                        className='date-link'
+                        aria-label={`${format(d, 'dddd, MMMM D')}: hourly forecast`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDayClick(dateStr);
+                        }}
+                      >
+                        <span className='date-dow'>{format(d, 'ddd')}</span>
+                        <span className='date-dom'>{format(d, 'D')}</span>
+                      </button>
+                    ) : (
+                      <>
+                        <span className='date-dow'>{format(d, 'ddd')}</span>
+                        <span className='date-dom'>{format(d, 'D')}</span>
+                      </>
+                    )}
+                  </th>
+                  <td className={`weather-cell ${cellClass ?? ''}`}>
+                    <span className='weather-wrap'>
+                      <WeatherIcon {...row} showAqi={showAqi} />
+                      <span className='stack stack--left'>
+                        <span className='weather-label'>
+                          {classify(row).shortLabel}
+                        </span>
+                        <span className='secondary'>
+                          {Math.round(row.cloudcover)}% cloud
+                        </span>
+                      </span>
                     </span>
                   </td>
-                )}
-                <th scope='row' className={`date-cell ${cellClass ?? ''}`}>
-                  {onDayClick ? (
-                    <button
-                      type='button'
-                      className='date-link'
-                      aria-label={`${format(d, 'dddd, MMMM D')}: hourly forecast`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDayClick(dateStr);
-                      }}
-                    >
-                      <span className='date-dow'>{format(d, 'ddd')}</span>
-                      <span className='date-dom'>{format(d, 'D')}</span>
-                    </button>
-                  ) : (
-                    <>
-                      <span className='date-dow'>{format(d, 'ddd')}</span>
-                      <span className='date-dom'>{format(d, 'D')}</span>
-                    </>
-                  )}
-                </th>
-                <td className={`weather-cell ${cellClass ?? ''}`}>
-                  <span className='weather-wrap'>
-                    <WeatherIcon {...row} showAqi={showAqi} />
-                    <span className='stack stack--left'>
-                      <span className='weather-label'>
-                        {classify(row).shortLabel}
+                  <td className={`num ${cellClass ?? ''}`}>
+                    <span className='stack'>
+                      <span className='primary'>
+                        {Math.round(row.tempmax)}°
                       </span>
                       <span className='secondary'>
-                        {Math.round(row.cloudcover)}% cloud
+                        {Math.round(row.tempmin)}°
                       </span>
                     </span>
-                  </span>
-                </td>
-                <td className={`num ${cellClass ?? ''}`}>
-                  <span className='stack'>
-                    <span className='primary'>{Math.round(row.tempmax)}°</span>
-                    <span className='secondary'>
-                      {Math.round(row.tempmin)}°
+                  </td>
+                  <td className={`num ${cellClass ?? ''}`}>
+                    <span className='stack'>
+                      <span
+                        className={`primary${rain >= RAIN_HIGHLIGHT ? ' rain-likely' : ''}`}
+                      >
+                        {rain}%
+                      </span>
+                      <span className='secondary'>
+                        {row.precip >= 0.01 ? `${row.precip.toFixed(2)}"` : ''}
+                      </span>
                     </span>
-                  </span>
-                </td>
-                <td className={`num ${cellClass ?? ''}`}>
-                  <span className='stack'>
-                    <span
-                      className={`primary${rain >= RAIN_HIGHLIGHT ? ' rain-likely' : ''}`}
-                    >
-                      {rain}%
-                    </span>
-                    <span className='secondary'>
-                      {row.precip >= 0.01 ? `${row.precip.toFixed(2)}"` : ''}
-                    </span>
-                  </span>
-                </td>
-                <td
-                  className={`num ${cellClass ?? ''}`}
-                  title={hikeScoreTooltip(score)}
-                >
-                  <span className={`score-dot score-${score.rating}`}>
-                    {score.score}
-                  </span>
-                </td>
-                <td
-                  className={`moon col-wide ${cellClass ?? ''}`}
-                  title={`Moon phase: ${Math.round(row.moonphase * 100)}%`}
-                >
-                  <i className={moonPhaseIcon(row.moonphase)} />
-                </td>
-              </tr>
+                  </td>
+                  <td className={`num ${cellClass ?? ''}`}>
+                    <HikeScoreButton
+                      score={score}
+                      rowKey={dateStr}
+                      isOpen={hike.isOpen(dateStr)}
+                      onToggle={() => hike.toggle(dateStr)}
+                    />
+                  </td>
+                  <td
+                    className={`moon col-moon ${cellClass ?? ''}`}
+                    title={`Moon phase: ${Math.round(row.moonphase * 100)}%`}
+                  >
+                    <i
+                      className={moonPhaseIcon(row.moonphase)}
+                      aria-label={`Moon phase ${Math.round(row.moonphase * 100)}%`}
+                    />
+                  </td>
+                </tr>
+                {hike.isOpen(dateStr) && (
+                  <HikeReasonsRow
+                    score={score}
+                    rowKey={dateStr}
+                    colSpan={colCount}
+                  />
+                )}
+              </Fragment>
             );
           })}
         </tbody>
