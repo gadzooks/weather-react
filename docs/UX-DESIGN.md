@@ -36,7 +36,7 @@ in the code.
 | Disclosure  | The answer first, the detail one tap away. Buttons with `aria-expanded`, not hover.                                                                                                                                                  |
 | Semantics   | Real `<button>`s and links, `<th scope>` in tables, words in column headers, `aria-label` on any icon that stands alone.                                                                                                             |
 | Numbers     | `font-variant-numeric: tabular-nums`, right-aligned in columns, always with units (°, %, ", mph, mi).                                                                                                                                |
-| Motion      | Only to explain a change (a day sliding in) or to flag an alert. Respect `prefers-reduced-motion` for all of it.                                                                                                                     |
+| Motion      | Only to explain a change (a day sliding in, a message fading). Alerts don't move. Respect `prefers-reduced-motion` for all of it.                                                                                                    |
 | One truth   | The condition (icon, label) comes from `utils/dayCondition.ts`, the hiking score from `utils/hikeScore.ts`, alert days from `utils/alertDays.ts`. A view never works these out on its own.                                           |
 
 ## How to be dense without overwhelming
@@ -53,7 +53,9 @@ Tools, roughly in the order to reach for them:
 - **One icon per cell.** The condition icon says snow, rain, showers or sun.
   No extra badges, glows or second icons in the same cell.
 - **Drop columns on narrow screens, not text size.** Columns marked
-  `.col-wide` (UV, visibility, moon) only show above 480px.
+  `.col-wide` (UV, visibility) only show above 480px; the location table's
+  moon column (`.col-moon`, an icon header) from 421px, so a Plus or Pro
+  Max iPhone has it.
 - **Group, don't box.** Region heading rows and thin row dividers
   (`rgba(255,255,255,0.07)`) instead of cards, borders and shadows around
   everything.
@@ -64,7 +66,7 @@ Tools, roughly in the order to reach for them:
 
 Signs a screen has become overwhelming: glow or drop shadows on icons, more
 than two text colours in one row, ALL-CAPS small labels, badges on badges,
-anything animating that isn't an alert, a row that needs reading twice.
+anything animating on its own, a row that needs reading twice.
 
 ## Colour
 
@@ -77,11 +79,11 @@ Dark theme first; every colour has a light-theme counterpart.
 | Accent / link       | `#6b9bd1`                               | `#1976d2`                        | Links, current day chip, header buttons       |
 | Rain worth noticing | `#6fb1ff`                               | `#1565c0`                        | Rain chance ≥ 30%                             |
 | Weekend             | `#5fd3e6` (day pages), orange (grid)    | `#00838f`                        | Saturday and Sunday labels                    |
-| Alert               | `#ff5a4a`, flash `rgba(255,69,58,.42)`  | `#c62828`, `rgba(229,57,53,.26)` | Alerts only. Red means "alert", nothing else. |
+| Alert               | `#ff5a4a`, tint `rgba(255,69,58,.16)`   | `#c62828`, `rgba(229,57,53,.12)` | Alerts only. Red means "alert", nothing else. |
 | Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                           |
 | Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter         |
 | Pass open           | green `#8fd694`                         | `#2e7d32`                        | "No restrictions" on a pass line              |
-| Just updated        | green `#8fd694`                         | `#2e7d32`                        | The age line, for a minute after an update    |
+| Just updated        | green `#8fd694`                         | `#2e7d32`                        | "✓ Updated just now", "Link copied"           |
 | Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                 |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
@@ -120,17 +122,23 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   ends up behind it, and the grid's own scroll box ends where the bar
   starts (`useGridFitsScreen` in `SummaryTable`). Anything else fixed to
   the bottom (toasts) sits above it.
-- **Page header** (`common/DayNavHeader`): ‹ · title / subtitle · ›, all
-  44px. Used by the date, location and location-day pages.
+- **Page header** (`common/DayNavHeader`): a breadcrumb trail
+  (`common/Breadcrumbs`, compact: "Places › North Cascades › Stevens Pass",
+  0.9rem, every crumb a link; the page itself is the title, not a crumb),
+  then ‹ · title / subtitle · ›, all 44px. Used by the date, location,
+  location-day and webcams pages. The trail's Places works like the bottom
+  bar's (`useGoHome`). A one-region grid has the full-size trail
+  ("Places / North Cascades") as its title.
 - **Day strip** (`common/DayStrip`): every forecast day as a 44px chip; the
   current day is filled with the accent colour and kept centred; alert days
-  flash.
+  are tinted red.
 - **Swipe** left = next, right = previous, like turning a page: days on the
   day pages, locations (home-grid order) on the location page. The content
   follows the finger and the next page slides in from that side. A swipe
   can start on rows and buttons, but not on things with their own sideways
   movement (a scrolling strip, a chart, a form control). Swipe pages set
-  `touch-action: pan-y`.
+  `touch-action: pan-y` and reach down to the bottom bar (`.swipe-page`,
+  `useFillScreen`), so the empty space under short content swipes too.
 - **History:** stepping (‹ ›, swipe, day strip) replaces the history entry,
   so browser back leaves the page instead of walking back through days.
   Places returns to the grid at its scroll position when you came from the
@@ -141,25 +149,24 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
 
 ## Alerts
 
-Alerts are the one thing allowed to shout. Each view marks them in the way
-that fits it:
+Alerts are the one thing allowed to stand out, but steadily: they are there
+to be seen, not to pull the eye. Nothing about them moves. Each view marks
+them in the way that fits it:
 
-| View              | Alert days / rows                                    | Alert text                                 |
-| ----------------- | ---------------------------------------------------- | ------------------------------------------ |
-| Home grid         | Whole cell flashes red; letter in the alerts column  | Alert list after the grid's last row       |
-| Date page         | Pulsing alert letters in the first column of the row | One-line summaries at the top, tap to open |
-| Location page     | Covered days flash; letters in the first column      | One-line summaries at the top, tap to open |
-| Location-day page | Day-strip chips flash                                | That day's alerts at the top               |
+| View              | Alert days / rows                                  | Alert text                                 |
+| ----------------- | -------------------------------------------------- | ------------------------------------------ |
+| Home grid         | Whole cell tinted red; letter in the alerts column | Alert list after the grid's last row       |
+| Date page         | Red alert letters in the first column of the row   | One-line summaries at the top, tap to open |
+| Location page     | Covered days tinted; letters in the first column   | One-line summaries at the top, tap to open |
+| Location-day page | Day-strip chips tinted                             | That day's alerts at the top               |
 
 - WSDOT pass reports become alerts only for chains required (for cars) or a
   closure now (`utils/passStatus.ts`); they cover today and read "WSDOT
   report 7:09pm" instead of "until …". Traction tires and "closed for
   winter" never turn red.
-- The flash is a tint over the cell's own background (an inset shadow), so
-  weekends and the current day still read through it. All flashes run in
-  step (`utils/syncAlertBlink.ts`).
-- Reduced motion: a steady light-red tint instead of a flash; letters stay
-  still.
+- The tint is a soft red over the cell's own background with a thin red
+  top edge (inset shadows), so weekends and the current day still read
+  through it.
 - Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
   so an alert has the same letter on every page. Two alerts on one day
   stack in the letter column rather than widening it.
@@ -167,11 +174,11 @@ that fits it:
   locations, and has no alerts column when they have none.
 - A letter jumps to its alert in place (`utils/alertLink.ts`): no router
   navigation, so the page doesn't re-render.
-- An alert that has ended stops flashing at that moment (`useAlertClock`).
+- An alert that has ended loses its tint at that moment (`useAlertClock`).
   Its letter stays, muted and struck through, and its summary reads
   "expired …" in a faded box.
 - A filter fades a non-matching cell's contents, not the cell, so an alert
-  day still flashes full red.
+  day keeps its full red tint.
 - One-line summary: event name and "until Tue 1pm". Full text opens in
   place; an alert letter links to it (`#alert-id`), opening a collapsed
   group if needed. The grid's list is inside its scroll box (the grid fills
@@ -225,22 +232,28 @@ until it is done, for 0.6 s at least, so a fast one is still seen.
   turning ring and "Updating…", 10 s at most. A sideways move is a swipe. On the
   grid it works once the grid itself is scrolled to its top.
 - **Buttons** (`ui/RefreshButton`): disabled, with a spinner and "Updating…",
-  at the same width. The gesture is easy to miss, so there is always a button
-  too: on the page, or Refresh forecast in Settings.
-- The result is the age line, green with a tick for its first minute
-  (`ui/JustUpdated`: "✓ Updated just now"), or why it failed with Try again.
-  Pages without an age line show the green "Forecast updated" toast. With reduced motion the ring stays still; the words say it.
+  at the same width. Refresh forecast in Settings; Try again after a
+  failure. Near me and today at a place have no Refresh button: they keep
+  themselves fresh, and pull to refresh is there.
+- The result: on Near me and today at a place, a passing "✓ Updated just
+  now" (`ui/JustUpdated` with `vanish`: green, fades out after 4 s); the age
+  stays only when the forecast is old or didn't update. Webcams keep their
+  age line, green with a tick for its first minute. Or why it failed, with
+  Try again. Pages without an age line show the green "Forecast updated"
+  toast. With reduced motion the ring stays still and the message goes
+  without fading; the words say it.
 
 **Date page** (`/:date`): one day, every location. Header, day strip, a
 sunrise/sunset/moon line, alerts, then a compact table: location, weather
 (icon + high over low), rain (chance over cloud), wind, hike score. Tap a row
-for that location's day.
+for that location's day; tap the hike score (▾) for why it scored that way,
+in a row under it (`common/HikeScore`, one open at a time).
 
 **Location page** (`/location/:slug`): header with ‹ › between locations,
 alerts first, then Forecast / Trip Reports tabs. Forecast: the chart, then a
 table with one row per day (day, condition over cloud, high over low, rain,
-hike). Cams (only where the region has cameras): its webcams. Tap a day for
-the hourly page.
+hike, with the same ▾ reasons as the date page). Cams (only where the region
+has cameras): its webcams. Tap a day for the hourly page.
 
 **Webcams** (`/cams/:region`, and the location page's Cams tab): one card
 per camera, image edge to edge with its name and source under it, "Updated
@@ -262,7 +275,7 @@ as "28° forecast". Tap for WSDOT's page.
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain
 windows), daylight hours as cards, charts behind "More details". Today it shows
-what Near me does instead of the card and hours: elevation, age and Refresh,
+what Near me does instead of the card and hours: elevation, a passing "Updated",
 the headline, strip, now, tonight and 48 hours. If that can't load, the day
 view stays, under one line that says so with Try again.
 

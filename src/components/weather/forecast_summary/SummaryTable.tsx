@@ -25,6 +25,7 @@ import { useAlertClock } from '../../../utils/alertDays';
 import { useAppSelector } from '../../../app/hooks';
 import FilterSheet from './FilterSheet';
 import { MyLocationButton, MyLocationStatus } from '../my_location/MyLocation';
+import { documentTop } from '../../../utils/useFillScreen';
 
 // The grid scrolls inside its own box, so the router's window scroll
 // restoration doesn't cover it: remember it here for history back.
@@ -72,13 +73,7 @@ function useGridFitsScreen(ref: RefObject<HTMLDivElement | null>) {
     const el = ref.current;
     if (!el) return undefined;
     const measure = () => {
-      let top = 0;
-      let node: HTMLElement | null = el;
-      while (node) {
-        top += node.offsetTop;
-        node = node.offsetParent as HTMLElement | null;
-      }
-      el.style.setProperty('--grid-top', `${Math.max(0, top)}px`);
+      el.style.setProperty('--grid-top', `${documentTop(el)}px`);
       el.style.setProperty('--grid-width', `${el.clientWidth}px`);
     };
     measure();

@@ -15,6 +15,7 @@ import type { CSSProperties } from 'react';
 import { format, parse } from 'fecha';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSwipeNavigation } from './useSwipeNavigation';
+import { useFillScreen } from './useFillScreen';
 
 export interface DayPageState {
   /** 'home' when opened from the home grid */
@@ -122,6 +123,9 @@ interface PageSwipeConfig {
 /**
  * Swipe left/right for the next/previous page. While swiping, the content
  * follows the finger (`dragStyle`); with nothing that way it resists.
+ * Put `pageRef` and `.swipe-page` on the element with the touch handlers:
+ * it then reaches down to the bottom bar, so the empty space below short
+ * content takes swipes too.
  */
 export function usePageSwipe({
   hasPrev,
@@ -146,7 +150,8 @@ export function usePageSwipe({
         transition: 'none',
       }
     : undefined;
-  return { swipe, dragStyle };
+  const pageRef = useFillScreen();
+  return { swipe, dragStyle, pageRef };
 }
 
 /** usePageSwipe over forecast days */

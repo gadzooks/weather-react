@@ -131,20 +131,29 @@ function ForecastDetail({
       <header className='nearby-top'>
         <div>
           <p className='nearby-top__where'>{where}</p>
-          <p className={`nearby-top__age${old ? ' is-old' : ''}`}>
-            {old || problem ? (
-              `${old ? 'Forecast from' : 'Updated'} ${age}`
-            ) : (
-              <JustUpdated at={forecast.fetchedAt}>Updated {age}</JustUpdated>
-            )}
-          </p>
+          {/* How fresh it is matters only when it's old or didn't update;
+          a new update says so for a moment, then the line goes */}
+          {old || problem ? (
+            <p className={`nearby-top__age${old ? ' is-old' : ''}`}>
+              {`${old ? 'Forecast from' : 'Updated'} ${age}`}
+            </p>
+          ) : (
+            <p className='nearby-top__age'>
+              <JustUpdated at={forecast.fetchedAt} vanish>
+                Updated {age}
+              </JustUpdated>
+            </p>
+          )}
         </div>
-        <RefreshButton
-          className='nearby-refresh'
-          label={problem ? 'Try again' : 'Refresh'}
-          isBusy={isUpdating}
-          onClick={onRefresh}
-        />
+        {/* Pull to refresh updates it; a button only to retry a failure */}
+        {problem && isOnline && (
+          <RefreshButton
+            className='nearby-refresh'
+            label='Try again'
+            isBusy={isUpdating}
+            onClick={onRefresh}
+          />
+        )}
       </header>
       <div className='nearby-headline'>
         <Title className='nearby-title'>

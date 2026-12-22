@@ -46,9 +46,17 @@
 
   h2 {
     margin: 0;
+    margin-right: auto;
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--color-text-primary, #d6d9e3);
+  }
+
+  // "Link copied", beside the share button that copied it
+  .share-note {
+    margin-right: 4px;
+    font-size: 0.9rem;
+    color: #8fd694;
   }
 
   .close-button {
@@ -319,6 +327,10 @@
 
   .settings-header {
     border-bottom-color: #e0e0e0;
+
+    .share-note {
+      color: #2e7d32;
+    }
 
     h2 {
       color: #000000;

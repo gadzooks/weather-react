@@ -78,11 +78,3 @@ export function hikeScore(day: HikeScoreInput): HikeScoreResult {
     score >= GREAT_SCORE ? 'great' : score >= FAIR_SCORE ? 'fair' : 'poor';
   return { score, rating, reasons };
 }
-
-/** Multi-line tooltip: "Hiking: Fair (60/100)" plus the reasons */
-export function hikeScoreTooltip({ score, rating, reasons }: HikeScoreResult) {
-  return [
-    `Hiking: ${RATING_LABEL[rating]} (${score}/100)`,
-    ...(reasons.length ? reasons : ['No concerns']),
-  ].join('\n');
-}

@@ -6,3 +6,25 @@
 [data-theme='light'] .just-updated {
   color: #2e7d32;
 }
+
+// A passing message: holds, then fades out over its last second. Its
+// duration is VANISH_MS (JustUpdated.tsx); the component removes it at the end.
+.just-updated--vanish {
+  animation: justUpdatedVanish 4s linear forwards;
+}
+
+@keyframes justUpdatedVanish {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .just-updated--vanish {
+    animation: none;
+  }
+}

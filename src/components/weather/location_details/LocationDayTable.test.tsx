@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { parse } from 'fecha';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import mockWeatherForecastNormalized from '../../../api/mockData';
 import type {
   AlertsById,
@@ -27,7 +27,10 @@ const alertsById: AlertsById = {
   },
 };
 
-const renderTable = (alertIds: string[] | undefined) =>
+const renderTable = (
+  alertIds: string[] | undefined,
+  onDayClick?: (date: string) => void,
+) =>
   render(
     <LocationDayTable
       forecast={forecast}
@@ -41,6 +44,7 @@ const renderTable = (alertIds: string[] | undefined) =>
       now={endsEpoch * 1000 - 3 * 86400 * 1000}
       scores={forecast.map((d) => hikeScore(d))}
       showAqi={false}
+      onDayClick={onDayClick}
     />,
   );
 
@@ -56,4 +60,35 @@ it('marks the days an alert covers with its letter, linking to it', () => {
 it('has no alert column without alerts', () => {
   const { container } = renderTable([]);
   expect(container.querySelector('.alerts-col')).toBeNull();
+});
+
+it('opens why a day scored as it did, without opening the day', () => {
+  const onDayClick = vi.fn();
+  const { container } = renderTable([], onDayClick);
+  const score = hikeScore(forecast[0]);
+  const button = screen.getAllByRole('button', { name: /^Hike score/ })[0];
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(button);
+  expect(onDayClick).not.toHaveBeenCalled();
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  const why = container.querySelector('tr.hike-reasons-row');
+  expect(why?.textContent).toContain(`${score.score}/100`);
+  score.reasons.forEach((reason) => expect(why?.textContent).toContain(reason));
+
+  // A second tap closes it; the rest of the row still opens the day
+  fireEvent.click(button);
+  expect(container.querySelector('tr.hike-reasons-row')).toBeNull();
+  fireEvent.click(container.querySelectorAll('tbody tr')[0]);
+  expect(onDayClick).toHaveBeenCalledWith(forecast[0].datetime);
+});
+
+it('keeps one day’s reasons open at a time', () => {
+  const { container } = renderTable([]);
+  const buttons = screen.getAllByRole('button', { name: /^Hike score/ });
+  fireEvent.click(buttons[0]);
+  fireEvent.click(buttons[1]);
+  expect(container.querySelectorAll('tr.hike-reasons-row')).toHaveLength(1);
+  expect(buttons[0]).toHaveAttribute('aria-expanded', 'false');
+  expect(buttons[1]).toHaveAttribute('aria-expanded', 'true');
 });

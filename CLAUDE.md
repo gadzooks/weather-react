@@ -117,8 +117,10 @@ forecast and without its banners.
   the step they fall in. `api/nwsAlerts.ts` gets current alerts from
   api.weather.gov (a failure falls back to the point forecast's alerts).
 - **Refresh** (`app/useNearby.ts`): on open, return, `online`, and every
-  10 min on screen, if older than 10 min; low-power position. Refresh and pull
-  to refresh always fetch, with GPS. Position is rounded to 3 decimals
+  10 min on screen, if older than 10 min; low-power position. Pull to
+  refresh and Try again (shown only after a failure; there is no Refresh
+  button) always fetch, with GPS. A new update says "✓ Updated just now"
+  for 4 s, then the line goes. Position is rounded to 3 decimals
   (~110 m) here, since elevation matters. Cached in localStorage
   (`nearbyForecast`) and in the `nearby` slice.
 - **Words** (`utils/nowcast.ts`): the headline ("Rain in about 40 min"),
@@ -226,7 +228,8 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 - **Retry logic:** 6 retries with 10-second timeout per request
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
 
-**Settings → About** shows how long ago the app and the Worker were deployed,
+**Settings** has a share icon beside ✕ (`utils/sharePage.ts`: the share
+sheet, else it copies the link and says "Link copied"). **Settings → About** shows how long ago the app and the Worker were deployed,
 the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
 `__BUILD_INFO__`); the Worker's time is from `GET /health` → `build` (written at
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
@@ -308,7 +311,9 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   max precip chance and amount), presets, `matchesCriteria` and
   `computeMatches` for the home-grid filter.
 - **`src/utils/hikeScore.ts`** – the one hiking score (0–100, Great/Fair/Poor
-  with reasons), used by the location and date pages. Rain/snow penalties
+  with reasons), used by the location and date pages. Tapping the score
+  opens its reasons in a row underneath (`common/HikeScore`); the rest of
+  the row still opens the day. Rain/snow penalties
   reuse `dayCondition`, so the score never disagrees with the icon.
 - **`src/utils/feelsLike.ts`** – the day's feels-like high (warmest daytime
   hourly `feelslike`), shown only when 5°+ off the high (`FEELS_LIKE_SHOWN`).
@@ -319,13 +324,13 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
 - **`src/utils/alertDays.ts`** – which days an alert covers (today through
   its end day, even if it starts later: it reads "until Wed 6pm") and `locationAlertIds`: the API puts a
   location's `alertIds` on the location entries inside `regions`, not on
-  `locations.byId`. Covered days get the global `.alert-for-this-day` red
-  flash (`src/styles/alerts.scss`) on grid cells, location-table cells and
-  day-strip chips; the date page marks alert rows with their letters
-  (`alerts/AlertLetter`, `.alert-letter`) instead. Ended alerts don't flash
-  (`alertDayFlags(..., now)`, `useAlertClock` re-renders when the next one
-  ends); their letters show muted and struck through.
-  `utils/syncAlertBlink.ts` keeps every flash in step.
+  `locations.byId`. Covered days get the global `.alert-for-this-day`
+  steady soft red tint (`src/styles/alerts.scss`; nothing flashes) on grid
+  cells, location-table cells and day-strip chips; the date page marks
+  alert rows with their letters (`alerts/AlertLetter`, `.alert-letter`)
+  instead. Ended alerts lose the tint (`alertDayFlags(..., now)`,
+  `useAlertClock` re-renders when the next one ends); their letters show
+  muted and struck through.
 
 ### Day and location page navigation
 
@@ -334,7 +339,13 @@ through locations in home-grid order (`usePageNavigation` and `usePageSwipe`
 in `src/utils/useDayNavigation.ts`, header in `common/DayNavHeader`). Swipe
 left = next, right = previous; a swipe may start on rows and buttons, but not
 on a strip that scrolls sideways, a chart or a form control
-(`useSwipeNavigation`). Swipe pages set `touch-action: pan-y`. A step
+(`useSwipeNavigation`). Swipe pages put `usePageSwipe`'s `pageRef` and
+`.swipe-page` on the element with the touch handlers (whose own CSS sets
+`touch-action: pan-y pinch-zoom`): it reaches down to the bottom bar
+(`utils/useFillScreen.ts`), so empty space below short content swipes too.
+The header shows a compact breadcrumb
+trail (Places › region › location; `trail` prop, region from
+`utils/region.ts`) above ‹ title ›. A step
 (arrows, swipe, day strip) uses `navigate(..., { replace: true })`, so browser
 back leaves the page instead of stepping through days. Links from the full
 home grid pass `state: { from: 'home' }` (`useFromHomeState`; not from a

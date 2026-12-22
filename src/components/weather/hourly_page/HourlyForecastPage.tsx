@@ -21,6 +21,7 @@ import RefreshButton from '../../ui/RefreshButton';
 import AlertDetail from '../alerts/AlertDetail';
 import DayStrip from '../common/DayStrip';
 import DayNavHeader from '../common/DayNavHeader';
+import { regionOfLocation, regionPath } from '../../../utils/region';
 import {
   dayLabel,
   useDayNavigation,
@@ -76,6 +77,12 @@ function HourlyForecastPage() {
     locationSlug && appState.forecast?.locations.byId
       ? fromSlugById(locationSlug, appState.forecast.locations.byId)
       : undefined;
+
+  // The region that lists it on the grid, for the breadcrumb trail
+  const region = regionOfLocation(
+    appState.forecast?.regions,
+    location?.name,
+  )?.[1];
 
   // Day-level forecast, so the summary matches the grid cell exactly
   const dayForecast =
@@ -148,7 +155,7 @@ function HourlyForecastPage() {
     [alertIds, alertsById, forecastDates, now],
   );
 
-  const { swipe: swipeHandlers, dragStyle } = useDaySwipe(
+  const { swipe, dragStyle, pageRef } = useDaySwipe(
     prevDate,
     nextDate,
     goToDay,
@@ -268,7 +275,13 @@ function HourlyForecastPage() {
   }
 
   return (
-    <div className='hourly-forecast-page' {...swipeHandlers}>
+    <div
+      ref={pageRef}
+      className='hourly-forecast-page swipe-page'
+      onTouchStart={swipe.onTouchStart}
+      onTouchMove={swipe.onTouchMove}
+      onTouchEnd={swipe.onTouchEnd}
+    >
       <PullToRefresh onRefresh={handleRefresh}>
         <DayNavHeader
           title={
@@ -287,6 +300,15 @@ function HourlyForecastPage() {
           nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}
           onPrev={() => goToDay(prevDate)}
           onNext={() => goToDay(nextDate)}
+          trail={[
+            ...(region
+              ? [{ label: region.description, to: regionPath(region.name) }]
+              : []),
+            {
+              label: locationDescription || locationName || locationSlug || '',
+              to: `/location/${locationSlug}`,
+            },
+          ]}
         />
 
         <DayStrip

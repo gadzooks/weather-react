@@ -28,7 +28,13 @@ import {
 } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import { firstUpcomingIndex } from '../../../utils/date';
-import { hikeScore, hikeScoreTooltip } from '../../../utils/hikeScore';
+import { hikeScore } from '../../../utils/hikeScore';
+import {
+  HikeReasonsRow,
+  HikeScoreButton,
+  useOpenHikeRow,
+} from '../common/HikeScore';
+import { regionPath } from '../../../utils/region';
 import {
   dayLabel,
   useDayNavigation,
@@ -79,7 +85,12 @@ function DateDetail() {
     date,
     (day) => `/${day}`,
   );
-  const { swipe, dragStyle } = useDaySwipe(prevDate, nextDate, goToDay);
+  const { swipe, dragStyle, pageRef } = useDaySwipe(
+    prevDate,
+    nextDate,
+    goToDay,
+  );
+  const hike = useOpenHikeRow();
 
   if (!forecastResponse || !date || !allDates.includes(date)) {
     return (
@@ -127,7 +138,8 @@ function DateDetail() {
 
   return (
     <div
-      className='date-detail-page'
+      ref={pageRef}
+      className='date-detail-page swipe-page'
       onTouchStart={swipe.onTouchStart}
       onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd}
@@ -205,14 +217,11 @@ function DateDetail() {
                 </tr>
               </thead>
               {regions.map((region) => {
-                const regionSlug = region.name
-                  .toLowerCase()
-                  .replace(/\s+/g, '-');
                 return (
                   <tbody key={region.name}>
                     <tr className='region-row'>
                       <th scope='colgroup' colSpan={colCount}>
-                        <Link to={`/?region=${regionSlug}`}>
+                        <Link to={regionPath(region.name)}>
                           {region.description}
                         </Link>
                       </th>
@@ -230,6 +239,9 @@ function DateDetail() {
                           now={now}
                           hasAlertColumn={hasAlertColumn}
                           showAqi={showAqi}
+                          colCount={colCount}
+                          isHikeOpen={hike.isOpen(loc.name)}
+                          onToggleHike={() => hike.toggle(loc.name)}
                         />
                       ) : null;
                     })}
@@ -253,6 +265,10 @@ interface DateRowProps {
   now: number;
   hasAlertColumn: boolean;
   showAqi: boolean;
+  colCount: number;
+  /** The hike score's reasons are open under this row */
+  isHikeOpen: boolean;
+  onToggleHike: () => void;
 }
 
 function DateRow({
@@ -264,6 +280,9 @@ function DateRow({
   now,
   hasAlertColumn,
   showAqi,
+  colCount,
+  isHikeOpen,
+  onToggleHike,
 }: DateRowProps) {
   const navigate = useNavigate();
   const slug = toSlug(location.description);
@@ -274,88 +293,104 @@ function DateRow({
 
   // The row opens this location on this day; the name opens the location
   return (
-    <tr
-      className='day-row day-row--link'
-      onClick={() => navigate(`/location/${slug}/${date}`)}
-    >
-      {hasAlertColumn && (
-        <td className='alerts-col'>
-          <span className='alert-letters'>
-            {dayAlerts.map((alert) => (
-              <AlertLetter
-                key={alert.id}
-                alert={alert}
-                allAlertIds={allAlertIds}
-                now={now}
-                className='alert-letter'
-              />
-            ))}
-          </span>
-        </td>
-      )}
-      <th scope='row' className='location-cell'>
-        <Link to={`/location/${slug}`} onClick={(e) => e.stopPropagation()}>
-          {/* Let "Methow/Sawtooth" wrap after the slash */}
-          {location.description.split('/').map((part, i) => (
-            <span key={part}>
-              {i > 0 && (
-                <>
-                  /<wbr />
-                </>
-              )}
-              {part}
-            </span>
-          ))}
-        </Link>
-      </th>
-      <td title={classify(day).label}>
-        <span className='weather-wrap'>
-          <WeatherIcon {...day} showAqi={false} />
-          <span className='stack stack--left'>
-            <span className='primary'>{Math.round(day.tempmax)}°</span>
-            <span className='secondary'>{Math.round(day.tempmin)}°</span>
-          </span>
-        </span>
-      </td>
-      <td className='num'>
-        <span className='stack'>
-          <span
-            className={`primary${rain >= RAIN_HIGHLIGHT ? ' rain-likely' : ''}`}
-          >
-            {rain}%
-          </span>
-          <span className='secondary' title='Cloud cover'>
-            {Math.round(day.cloudcover)}% ☁
-          </span>
-        </span>
-      </td>
-      <td
-        className='num'
-        title={
-          day.windgust ? `Gusts to ${Math.round(day.windgust)} mph` : undefined
-        }
+    <>
+      <tr
+        className='day-row day-row--link'
+        onClick={() => navigate(`/location/${slug}/${date}`)}
       >
-        <span className='stack'>
-          <WindIndicator
-            speed={Number(day.windspeed) || 0}
-            direction={Number(day.winddir) || 0}
-          />
-          <span className='secondary'>mph</span>
-        </span>
-      </td>
-      {showAqi && (
-        <td className='num'>
-          <AQIBadge aqi={day.aqius} />
+        {hasAlertColumn && (
+          <td className='alerts-col'>
+            <span className='alert-letters'>
+              {dayAlerts.map((alert) => (
+                <AlertLetter
+                  key={alert.id}
+                  alert={alert}
+                  allAlertIds={allAlertIds}
+                  now={now}
+                  className='alert-letter'
+                />
+              ))}
+            </span>
+          </td>
+        )}
+        <th scope='row' className='location-cell'>
+          <Link to={`/location/${slug}`} onClick={(e) => e.stopPropagation()}>
+            {/* Let "Methow/Sawtooth" wrap after the slash */}
+            {location.description.split('/').map((part, i) => (
+              <span key={part}>
+                {i > 0 && (
+                  <>
+                    /<wbr />
+                  </>
+                )}
+                {part}
+              </span>
+            ))}
+          </Link>
+        </th>
+        <td title={classify(day).label}>
+          <span className='weather-wrap'>
+            <WeatherIcon {...day} showAqi={false} />
+            <span className='stack stack--left'>
+              <span className='primary'>{Math.round(day.tempmax)}°</span>
+              <span className='secondary'>{Math.round(day.tempmin)}°</span>
+            </span>
+          </span>
         </td>
+        <td className='num'>
+          <span className='stack'>
+            <span
+              className={`primary${rain >= RAIN_HIGHLIGHT ? ' rain-likely' : ''}`}
+            >
+              {rain}%
+            </span>
+            <span className='secondary' title='Cloud cover'>
+              {Math.round(day.cloudcover)}% ☁
+            </span>
+          </span>
+        </td>
+        <td
+          className='num'
+          title={
+            day.windgust
+              ? `Gusts to ${Math.round(day.windgust)} mph`
+              : undefined
+          }
+        >
+          <span className='stack'>
+            <WindIndicator
+              speed={Number(day.windspeed) || 0}
+              direction={Number(day.winddir) || 0}
+            />
+            <span className='secondary'>mph</span>
+          </span>
+        </td>
+        {showAqi && (
+          <td className='num'>
+            <AQIBadge aqi={day.aqius} />
+          </td>
+        )}
+        <td className='num col-wide'>{Math.round(Number(day.uvindex) || 0)}</td>
+        <td className='num col-wide'>
+          {Math.round(Number(day.visibility) || 0)} mi
+        </td>
+        <td className='num'>
+          <HikeScoreButton
+            score={score}
+            rowKey={location.name}
+            isOpen={isHikeOpen}
+            onToggle={onToggleHike}
+          />
+        </td>
+      </tr>
+      {isHikeOpen && (
+        <HikeReasonsRow
+          score={score}
+          rowKey={location.name}
+          colSpan={colCount}
+        />
       )}
-      <td className='num col-wide'>{Math.round(Number(day.uvindex) || 0)}</td>
-      <td className='num col-wide'>
-        {Math.round(Number(day.visibility) || 0)} mi
-      </td>
-      <td className='num' title={hikeScoreTooltip(score)}>
-        <span className={`score-dot score-${score.rating}`}>{score.score}</span>
-      </td>
-    </tr>
+    </>
   );
 }
 

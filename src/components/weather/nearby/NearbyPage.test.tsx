@@ -137,15 +137,29 @@ it('shows though the main forecast failed, and opens an hour', async () => {
   expect(hour).toHaveAttribute('aria-expanded', 'false');
 });
 
-it('uses GPS only for a refresh the user asked for', async () => {
+it('has no Refresh button: pull to refresh does that', async () => {
   saveFlag(LS_POINT_ENABLED_KEY, true);
   localStorage.setItem(LS_NEARBY_KEY, JSON.stringify(makeForecast(Date.now())));
   open();
-  fireEvent.click(await screen.findByRole('button', { name: 'Refresh' }));
-  await waitFor(() => expect(fetchNearbyForecast).toHaveBeenCalledTimes(1));
+  expect(await screen.findByText(/Updated just now/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Refresh/ })).toBeNull();
+});
+
+it('uses GPS only for a refresh the user asked for', async () => {
+  saveFlag(LS_POINT_ENABLED_KEY, true);
+  vi.mocked(fetchNearbyForecast).mockRejectedValueOnce(new Error('timeout'));
+  localStorage.setItem(
+    LS_NEARBY_KEY,
+    JSON.stringify(makeForecast(Date.now() - 4 * 60 * MIN)),
+  );
+  open();
+  // The update on open is low-power; Try again is the user asking
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(fetchNearbyForecast).toHaveBeenCalledTimes(2));
   const precise = getCurrentPosition.mock.calls.map(
     ([, , options]) => options.enableHighAccuracy,
   );
+  expect(precise).toContain(false);
   expect(precise).toContain(true);
 });
 

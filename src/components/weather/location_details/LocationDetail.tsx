@@ -26,6 +26,7 @@ import { alertDayFlags, useAlertClock } from '../../../utils/alertDays';
 import LocationDayTable from './LocationDayTable';
 import { hikeScore } from '../../../utils/hikeScore';
 import { usePageSwipe } from '../../../utils/useDayNavigation';
+import { regionPath } from '../../../utils/region';
 
 type TabType = 'forecast' | 'cams' | 'tripreports';
 
@@ -57,7 +58,10 @@ export interface LocationDetailProps {
   onDayClick?: (date: string) => void;
   locationSlug?: string;
   showAqi: boolean;
+  /** Under the title, e.g. how fresh My location is */
   regionName?: string;
+  /** The region listing this location, for the breadcrumb trail */
+  region?: { name: string; description: string };
   /** Key of the region that lists this location (regions.byId), as the grid
    * uses it; webcams and passes go by it. Defaults to location.region. */
   regionKey?: string;
@@ -71,6 +75,7 @@ function LocationDetail(props: LocationDetailProps) {
     showAqi,
     regionName,
     regionKey,
+    region: crumbRegion,
     locationSlug,
     nav = NO_NAV,
   } = props;
@@ -78,7 +83,7 @@ function LocationDetail(props: LocationDetailProps) {
   const now = useAlertClock(props.alertsById);
 
   // Swipe left/right for the next/previous location
-  const { swipe, dragStyle } = usePageSwipe({
+  const { swipe, dragStyle, pageRef } = usePageSwipe({
     hasPrev: !!nav.prevLabel,
     hasNext: !!nav.nextLabel,
     onPrev: nav.onPrev,
@@ -122,7 +127,8 @@ function LocationDetail(props: LocationDetailProps) {
 
   return (
     <div
-      className='location-details-page'
+      ref={pageRef}
+      className='location-details-page swipe-page'
       onTouchStart={swipe.onTouchStart}
       onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd}
@@ -134,6 +140,14 @@ function LocationDetail(props: LocationDetailProps) {
         nextLabel={nav.nextLabel}
         onPrev={nav.onPrev}
         onNext={nav.onNext}
+        trail={
+          crumbRegion && [
+            {
+              label: crumbRegion.description,
+              to: regionPath(crumbRegion.name),
+            },
+          ]
+        }
       />
 
       {/* The location's content: follows a swipe, then the next one slides in */}

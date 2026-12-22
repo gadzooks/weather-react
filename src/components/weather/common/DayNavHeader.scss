@@ -125,3 +125,15 @@
     color: #1a1a1a;
   }
 }
+
+// A page you swipe through (usePageSwipe's pageRef) reaches down to the
+// bottom bar, so a swipe on the empty space below short content still works.
+// --page-top: where the page starts (useFillScreen); 8px: the container's
+// padding above the bar (index.css). Each page sets its own touch-action
+// (pan-y pinch-zoom).
+.swipe-page {
+  box-sizing: border-box;
+  min-height: calc(
+    100dvh - var(--page-top, 0px) - var(--bottom-nav-height, 0px) - 8px
+  );
+}

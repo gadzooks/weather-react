@@ -16,6 +16,7 @@ import {
   usePageSwipe,
 } from '../../../utils/useDayNavigation';
 import DayNavHeader from '../common/DayNavHeader';
+import { regionPath } from '../../../utils/region';
 import Webcams, { reloadWebcams } from './Webcams';
 import PassConditions from '../passes/PassConditions';
 import { PASSES_BY_REGION } from '../../../model/passes';
@@ -48,7 +49,7 @@ function RegionWebcamsPage() {
     nav.prev && `Previous: ${camRegions.get(nav.prev)?.description}`;
   const nextLabel =
     nav.next && `Next: ${camRegions.get(nav.next)?.description}`;
-  const { swipe, dragStyle } = usePageSwipe({
+  const { swipe, dragStyle, pageRef } = usePageSwipe({
     hasPrev: !!nav.prev,
     hasNext: !!nav.next,
     onPrev: () => nav.goTo(nav.prev),
@@ -71,7 +72,8 @@ function RegionWebcamsPage() {
 
   return (
     <div
-      className='region-webcams-page'
+      ref={pageRef}
+      className='region-webcams-page swipe-page'
       onTouchStart={swipe.onTouchStart}
       onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd}
@@ -84,6 +86,7 @@ function RegionWebcamsPage() {
           nextLabel={nextLabel}
           onPrev={() => nav.goTo(nav.prev)}
           onNext={() => nav.goTo(nav.next)}
+          trail={[{ label: region.description, to: regionPath(region.name) }]}
         />
         <div
           key={regionSlug}
