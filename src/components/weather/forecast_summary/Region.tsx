@@ -64,7 +64,9 @@ function Region({
           {regionWebcams(region.name).length > 0 && (
             <Link
               to={webcamsPath(description)}
-              state={fromHome}
+              // The state itself, not navigate's options: Places then goes
+              // back to the grid at its scroll position
+              state={fromHome?.state}
               className='region-cams-link'
               aria-label={`Webcams for ${description}`}
             >
