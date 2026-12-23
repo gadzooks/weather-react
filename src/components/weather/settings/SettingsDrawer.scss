@@ -52,11 +52,9 @@
     color: var(--color-text-primary, #d6d9e3);
   }
 
-  // "Link copied", beside the share button that copied it
-  .share-note {
-    margin-right: 4px;
-    font-size: 0.9rem;
-    color: #8fd694;
+  // Clear of the close button's 44px target (ShareButton's spills 11px out)
+  .settings-share {
+    margin-right: 22px;
   }
 
   .close-button {
@@ -327,10 +325,6 @@
 
   .settings-header {
     border-bottom-color: #e0e0e0;
-
-    .share-note {
-      color: #2e7d32;
-    }
 
     h2 {
       color: #000000;

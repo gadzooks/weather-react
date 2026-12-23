@@ -1,0 +1,85 @@
+// ShareButton.scss
+// A quiet accent icon. The 44px touch target comes from padding cancelled by
+// negative margin, so the line it sits on keeps its own height.
+
+.share {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.share__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px;
+  margin: -11px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-accent-primary, #6b9bd1);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(107, 155, 209, 0.2);
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+// "Link copied": a small pill under the button, over whatever is below
+.share__note {
+  position: absolute;
+  top: calc(100% + 10px);
+  z-index: var(--z-popover, 60);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-bg-elevated, #2d323d);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  color: #8fd694;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--right {
+    right: -6px;
+  }
+
+  &--left {
+    left: -6px;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+[data-theme='light'] {
+  .share__btn {
+    color: #1565c0;
+    -webkit-tap-highlight-color: rgba(25, 118, 210, 0.2);
+  }
+
+  .share__note {
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    color: #2e7d32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share__btn:active {
+    transform: none;
+  }
+}

@@ -20,6 +20,7 @@ import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 import { ageText } from '../my_location/MyLocation';
 import JustUpdated from '../../ui/JustUpdated';
 import RefreshButton from '../../ui/RefreshButton';
+import ShareButton from '../common/ShareButton';
 import HourTable from './HourTable';
 import PrecipStrip from './PrecipStrip';
 import './NearbyPage.scss';
@@ -98,6 +99,8 @@ interface ForecastDetailProps {
   alerts?: ReactNode;
   /** After the credit */
   note?: string;
+  /** A share icon at the end of the top line (pages without a DayNavHeader) */
+  share?: boolean;
 }
 
 function ForecastDetail({
@@ -110,6 +113,7 @@ function ForecastDetail({
   onRefresh,
   alerts,
   note,
+  share = false,
 }: ForecastDetailProps) {
   const isOnline = useOfflineStatus();
   // The page's clock ticks every 30 s; a forecast can be newer than that
@@ -154,6 +158,7 @@ function ForecastDetail({
             onClick={onRefresh}
           />
         )}
+        {share && <ShareButton />}
       </header>
       <div className='nearby-headline'>
         <Title className='nearby-title'>

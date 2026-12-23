@@ -20,6 +20,7 @@ import {
   type WeatherCriteria,
 } from '../../../utils/weatherFilter';
 import FilterBar from './FilterBar';
+import ShareButton from '../common/ShareButton';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
 import { useAlertClock } from '../../../utils/alertDays';
 import { useAppSelector } from '../../../app/hooks';
@@ -254,7 +255,18 @@ function SummaryTable({
                       <i className='wi wi-lightning' title='Weather alerts' />
                     </td>
                   )}
-                  <td className='location-header'>Location</td>
+                  <td className='location-header'>
+                    {/* The full grid has no header: share sits in its corner
+                        (a one-region grid has it on its title line) */}
+                    {isOneRegion ? (
+                      'Location'
+                    ) : (
+                      <span className='location-header__inner'>
+                        Location
+                        <ShareButton noteAlign='left' />
+                      </span>
+                    )}
+                  </td>
                   {parsedDates.map((date, index) => {
                     if (date === null) return null;
                     const isWeekendDate = weekends[index];

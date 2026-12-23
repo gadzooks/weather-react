@@ -95,6 +95,12 @@
       color: var(--nearby-text);
     }
   }
+
+  // Its 44px target spills 11px each side: clear of Try again, on screen
+  .share {
+    margin: 0 0 0 auto;
+    padding-left: 11px;
+  }
 }
 
 .nearby-refresh {

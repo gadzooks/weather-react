@@ -114,6 +114,7 @@ function NearbyPage() {
           error={error}
           isUpdating={isUpdating}
           onRefresh={refresh}
+          share
           alerts={
             <AlertDetail
               alertsById={alertsById}

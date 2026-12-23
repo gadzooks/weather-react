@@ -241,8 +241,10 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 - **Retry logic:** 6 retries with 10-second timeout per request
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
 
-**Settings** has a share icon beside ✕ (`utils/sharePage.ts`: the share
-sheet, else it copies the link and says "Link copied"). **Settings → About** shows how long ago the app and the Worker were deployed,
+**Share** (`common/ShareButton`, `utils/sharePage.ts`: the share sheet, else
+it copies the link and says "Link copied") is on every page's top line: the
+end of `DayNavHeader`'s trail line, Near me's top line, the one-region grid's
+title, the full grid's "Location" corner, and beside ✕ in Settings. **Settings → About** shows how long ago the app and the Worker were deployed,
 the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
 `__BUILD_INFO__`); the Worker's time is from `GET /health` → `build` (written at
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also

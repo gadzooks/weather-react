@@ -4,11 +4,14 @@
 // With `trailAsTitle` the trail is the title instead ("⌂ › Cities" over
 // "Bonney Lake"), for a page whose place is already its last crumb (the
 // location-day page).
+// The top line ends with a share icon (common/ShareButton); with
+// `trailAsTitle` it is the only thing on that line.
 // Navigation comes from usePageNavigation; Places is also in the bottom bar
 // (common/BottomNav), and the trail's Places works the same way (useGoHome).
 
 import type { ReactNode } from 'react';
 import Breadcrumbs, { type BreadcrumbItem, placesCrumb } from './Breadcrumbs';
+import ShareButton from './ShareButton';
 import { useGoHome } from '../../../utils/useDayNavigation';
 import './DayNavHeader.scss';
 
@@ -42,7 +45,10 @@ function DayNavHeader({
   const places = placesCrumb(goHome);
   return (
     <>
-      {!trailAsTitle && <Breadcrumbs compact items={[places, ...trail]} />}
+      <div className='day-nav-header__top'>
+        {!trailAsTitle && <Breadcrumbs compact items={[places, ...trail]} />}
+        <ShareButton />
+      </div>
       <header className='day-nav-header'>
         <button
           type='button'
