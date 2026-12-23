@@ -104,9 +104,12 @@ export function MyLocationSetting() {
         onChange={(e) => (e.target.checked ? enable() : disable())}
         className='aqi-checkbox'
       />
-      <span>
-        Forecast where I am (sends your position, to about 100 yards, to
-        Open-Meteo and the National Weather Service)
+      <span className='my-location-setting__text'>
+        Share location for local forecast
+        <span className='my-location-setting__note'>
+          Sends your position, to about 100 yards, to Open-Meteo and the
+          National Weather Service.
+        </span>
       </span>
     </label>
   );

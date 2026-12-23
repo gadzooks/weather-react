@@ -32,6 +32,14 @@ links here.
 - **First load on the dev server is slow** (~20 s while Vite optimizes
   dependencies). Wait for content, or pass `--timeout 60000`.
 
+- **iOS home-screen app: the bottom bar floats ~60pt up** over an empty
+  band. An iOS bug (WebKit 313800), not our CSS: after the keyboard closes,
+  an app switch or a rotation, the viewport stays shorter than the screen
+  and `bottom: 0` follows it. CSS (`100dvh`, `-webkit-fill-available`,
+  `position: fixed` on html) doesn't fix it. `utils/viewportHeal.ts` hides
+  `#root` for one reflow, which makes WebKit measure again; it only runs in
+  an iOS standalone app and can only be checked on a phone.
+
 ## Formatting and checks
 
 - **Don't run `yarn prettier:fix`.** About 19 files under `src` were never

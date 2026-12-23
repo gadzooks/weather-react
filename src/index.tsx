@@ -17,6 +17,7 @@ import RegionWebcamsPage from './components/weather/webcams/RegionWebcamsPage';
 import NearbyPage from './components/weather/nearby/NearbyPage';
 import { store } from './app/store';
 import { openOnNearMe } from './utils/launch';
+import { healViewportOnIos } from './utils/viewportHeal';
 import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
 
 openOnNearMe();
@@ -54,7 +55,11 @@ const router = createBrowserRouter([
   },
 ]);
 
-const root = ReactDOM.createRoot(document.getElementById('root') as Element);
+const rootElement = document.getElementById('root');
+// iOS home-screen app: keep the bottom bar on the bottom (see viewportHeal)
+healViewportOnIos(rootElement);
+
+const root = ReactDOM.createRoot(rootElement as Element);
 root.render(
   <React.StrictMode>
     <Provider store={store}>

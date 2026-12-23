@@ -7,8 +7,17 @@ import type { AlertProps } from '../../../interfaces/AlertProps';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
 import { alertDayFlags } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
+import { useAppSelector } from '../../../app/hooks';
+import { nearPlaceShort } from '../../../api/nwsPlace';
+import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import DayCell from './DayCell';
 import AlertLetter from '../alerts/AlertLetter';
+
+/** "My location" names the nearest town once it is known ("Near North Bend") */
+function PointName({ fallback }: { fallback: string }) {
+  const place = useAppSelector((s) => s.nearby.forecast?.place);
+  return <>{place ? nearPlaceShort(place) : fallback}</>;
+}
 
 interface LocationProps {
   isWeekend: boolean[];
@@ -65,7 +74,11 @@ function Location({
           className='forecast-button'
           onClick={() => navigate(`/location/${slug}`, fromHome)}
         >
-          {location.description}
+          {location.name === POINT_LOCATION ? (
+            <PointName fallback={location.description} />
+          ) : (
+            location.description
+          )}
         </button>
       </td>
       {forecasts.map((d, index) => (

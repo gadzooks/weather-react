@@ -1,6 +1,6 @@
 // useNearby.ts
 // Keeps the "Near me" forecast fresh: a position, one small Open-Meteo
-// request and one for NWS alerts. Runs when the app opens, when the user
+// request, one for NWS alerts and, after a move, one for the nearest town. Runs when the app opens, when the user
 // returns or is back online, and every 10 minutes while the app is on
 // screen, if the forecast is older than that (the model itself updates
 // hourly). Refresh on the page always fetches, with a GPS position.
@@ -12,6 +12,7 @@ import useAutoUpdate from './useAutoUpdate';
 import {
   setNearbyAlerts,
   setNearbyForecast,
+  setNearbyPlace,
   setNearbyStatus,
 } from '../features/nearby/nearbySlice';
 import {
@@ -24,10 +25,13 @@ import {
 } from '../features/forecast/pointForecast';
 import { fetchNearbyForecast } from '../api/nearbyForecast';
 import { fetchNwsAlerts } from '../api/nwsAlerts';
+import { fetchNearPlace } from '../api/nwsPlace';
 import { getNearbyPosition, positionErrorMessage } from '../utils/geolocation';
 
 /** Keep showing the previous alerts while new ones load, if still close by */
 const SAME_AREA_DEGREES = 0.1;
+/** Moved less than this (~400 m): the nearest town hasn't changed */
+const SAME_PLACE_DEGREES = 0.004;
 
 let inFlight = false;
 let lastAttempt = 0;
@@ -62,16 +66,33 @@ export async function updateNearby(
     if (isOff()) return;
 
     const previous = loadNearbyFromCache();
-    const sameArea =
-      previous &&
-      Math.abs(previous.latitude - coords.latitude) < SAME_AREA_DEGREES &&
-      Math.abs(previous.longitude - coords.longitude) < SAME_AREA_DEGREES;
+    const within = (degrees: number) =>
+      !!previous &&
+      Math.abs(previous.latitude - coords.latitude) < degrees &&
+      Math.abs(previous.longitude - coords.longitude) < degrees;
+    // undefined: not looked up yet; null: no town (outside the US)
+    const samePlace =
+      within(SAME_PLACE_DEGREES) && previous?.place !== undefined;
     const forecast = {
       ...fetched,
-      alerts: sameArea ? previous.alerts : null,
+      alerts: within(SAME_AREA_DEGREES) ? (previous?.alerts ?? null) : null,
+      // A town far behind is worse than none: "Near you" until the new one
+      place: samePlace ? previous?.place : undefined,
     };
     saveNearbyToCache(forecast);
     dispatch(setNearbyForecast(forecast));
+
+    // The nearest town, only after a move: it doesn't change otherwise
+    if (!samePlace) {
+      fetchNearPlace(coords)
+        .then((place) => {
+          const current = loadNearbyFromCache();
+          if (isOff() || current?.fetchedAt !== forecast.fetchedAt) return;
+          saveNearbyToCache({ ...current, place });
+          dispatch(setNearbyPlace(place));
+        })
+        .catch((err) => console.warn('[nearby] Could not find the town', err));
+    }
 
     // Alerts may take longer; the page (and Refresh) don't wait for them
     alertsRequest.then((alerts) => {
@@ -79,7 +100,7 @@ export async function updateNearby(
       if (!alerts || isOff() || current?.fetchedAt !== forecast.fetchedAt) {
         return;
       }
-      saveNearbyToCache({ ...forecast, alerts });
+      saveNearbyToCache({ ...current, alerts });
       dispatch(setNearbyAlerts(alerts));
     });
   } catch (err) {

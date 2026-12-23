@@ -1,5 +1,6 @@
 // Breadcrumbs.tsx
-// Where a page sits: "Places / North Cascades". Three looks:
+// Where a page sits: "⌂ / North Cascades". Places (the home grid) is always a
+// home icon (`home`), labelled "Places" for screen readers. Three looks:
 // - full (one-region grid): the last item is the page's title
 // - compact (`compact`): one small line of links above a DayNavHeader, whose
 //   title already names the page, so every item is a link
@@ -18,6 +19,21 @@ export interface BreadcrumbItem {
   onClick?: () => void;
   /** Shown instead of the label, which becomes its aria-label */
   icon?: ReactNode;
+  /** Places, the home grid: shown as a home icon */
+  home?: boolean;
+}
+
+function HomeIcon() {
+  return (
+    <svg viewBox='0 0 24 24' aria-hidden='true'>
+      <path d='M3.5 11 12 4l8.5 7M6 9v10.5h4.5V14h3v5.5H18V9' />
+    </svg>
+  );
+}
+
+/** The first crumb of every trail: Places, as a home icon */
+export function placesCrumb(onClick?: () => void): BreadcrumbItem {
+  return { label: 'Places', to: '/', onClick, home: true };
 }
 
 interface BreadcrumbsProps {
@@ -43,7 +59,8 @@ function Breadcrumbs({ items, compact = false, variant }: BreadcrumbsProps) {
       <ol>
         {items.map((item, index) => {
           const isLast = !compact && !variant && index === items.length - 1;
-          const { onClick, icon } = item;
+          const { onClick } = item;
+          const icon = item.icon ?? (item.home ? <HomeIcon /> : undefined);
 
           return (
             <li key={item.label} aria-current={isLast ? 'page' : undefined}>
