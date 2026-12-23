@@ -30,11 +30,11 @@ function open(state?: { from: string }) {
   return router;
 }
 
-it('shows where the page sits: Places, then the trail', () => {
+it('shows where the page sits: Places (a home icon), then the trail', () => {
   open();
   const nav = screen.getByRole('navigation', { name: 'Breadcrumb' });
   const links = [...nav.querySelectorAll('a')].map((a) => [
-    a.textContent,
+    a.getAttribute('aria-label') ?? a.textContent,
     a.getAttribute('href'),
   ]);
   expect(links).toEqual([

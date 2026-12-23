@@ -86,7 +86,7 @@ function Tonight({ forecast, now }: { forecast: NearbyForecast; now: number }) {
 interface ForecastDetailProps {
   forecast: NearbyForecast;
   now: number;
-  /** "Near you, 3,028 ft" */
+  /** "Near you, 3,028 ft", or "2 mi NE of North Bend, 450 ft" */
   where: string;
   /** The headline is the page's title (h1), or a heading under one (h2) */
   titleAs?: 'h1' | 'h2';

@@ -11,7 +11,7 @@ import findMatchedAreas from '../../../utils/filterMatchedAreas';
 import SummaryTable, { type SummaryTableProps } from './SummaryTable';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
-import Breadcrumbs from '../common/Breadcrumbs';
+import Breadcrumbs, { placesCrumb } from '../common/Breadcrumbs';
 import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
 import RegionTabs, { type RegionTabType } from './RegionTabs';
@@ -100,9 +100,7 @@ export function SummaryTableLoader() {
   if (regionFilter && matchedAreas.totalMatchedLocations === 0) {
     return (
       <>
-        <Breadcrumbs
-          items={[{ label: 'Places', to: '/' }, { label: regionFilter }]}
-        />
+        <Breadcrumbs items={[placesCrumb(), { label: regionFilter }]} />
         <ErrorState
           title='Region not found'
           message={`There is no region called "${regionFilter}".`}
@@ -123,7 +121,7 @@ export function SummaryTableLoader() {
         <>
           <Breadcrumbs
             items={[
-              { label: 'Places', to: '/' },
+              placesCrumb(),
               { label: currentRegionDescription || regionFilter },
             ]}
           />

@@ -24,8 +24,7 @@
     &:not(:last-child)::after {
       content: '/';
       margin: 0 0.6rem;
-      color: var(--color-text-secondary, #9fa5b8);
-      opacity: 0.5;
+      color: var(--color-text-secondary, #b4b9c9);
     }
 
     // The page you're on reads as the page title
@@ -56,6 +55,25 @@
       color: #a0d0ff; // Visual feedback on touch
     }
   }
+
+  // Places as a home icon, in every variant: 44px touch target around it
+  .breadcrumbs__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px;
+    margin: -11px;
+
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
 }
 
 /* Light Theme Overrides */
@@ -65,7 +83,7 @@
       color: #666;
 
       &:not(:last-child)::after {
-        color: #999;
+        color: #555;
       }
 
       &[aria-current='page'] {
@@ -74,7 +92,8 @@
     }
 
     a {
-      color: #1976d2;
+      // A shade darker than the accent: thin type in #1976d2 reads as greyed out
+      color: #1565c0;
       -webkit-tap-highlight-color: rgba(25, 118, 210, 0.2);
 
       &:hover {
@@ -100,21 +119,30 @@
     &:not(:last-child)::after {
       content: '›';
       margin: 0 0.45rem;
-      opacity: 0.7;
     }
   }
 
   a {
-    font-weight: 500;
     // 44px touch target without adding visual space
     padding: 0.85rem 0.3rem;
     margin: -0.85rem -0.3rem;
   }
+
+  .breadcrumbs__icon {
+    padding: 12px;
+    margin: -12px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
 }
 
-/* The trail as a DayNavHeader's title: "⌂ › Cities › Bonney Lake", centred
-   between ‹ and ›, wrapping rather than cut off. The last crumb (the page's
-   place) reads as the title; the ones before it are quieter links. */
+/* The trail as a DayNavHeader's title: "⌂ › Cities" over "Bonney Lake",
+   centred between ‹ and ›, wrapping rather than cut off. The last crumb (the
+   page's place) has a line of its own and reads as the title, so no › hangs
+   at the end of the first line. */
 .breadcrumbs.breadcrumbs--title {
   margin: 0;
   padding: 0;
@@ -135,10 +163,16 @@
     &:not(:last-child)::after {
       content: '›';
       margin: 0 0.4rem;
-      opacity: 0.7;
+    }
+
+    // The crumb before the place ends its line: no › after it
+    &:nth-last-child(2)::after {
+      content: none;
     }
 
     &:last-child {
+      flex-basis: 100%;
+      justify-content: center;
       font-size: 1.2rem;
       font-weight: 700;
 
@@ -153,29 +187,9 @@
   }
 
   a {
-    font-weight: 500;
     // 44px touch target without adding visual space
     padding: 0.7rem 0.3rem;
     margin: -0.7rem -0.3rem;
-  }
-
-  .breadcrumbs__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    // 44px touch target around a 22px icon
-    padding: 11px;
-    margin: -11px;
-
-    svg {
-      width: 22px;
-      height: 22px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
   }
 }
 

@@ -121,17 +121,20 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   drawer. The page pads by `--bottom-nav-height` (index.css) so nothing
   ends up behind it, and the grid's own scroll box ends where the bar
   starts (`useGridFitsScreen` in `SummaryTable`). Anything else fixed to
-  the bottom (toasts) sits above it.
+  the bottom (toasts) sits above it. iOS can leave an installed app's
+  viewport short, lifting the bar off the bottom; `utils/viewportHeal.ts`
+  puts it back.
 - **Page header** (`common/DayNavHeader`): a breadcrumb trail
-  (`common/Breadcrumbs`, compact: "Places › North Cascades › Stevens Pass",
-  0.9rem, every crumb a link; the page itself is the title, not a crumb),
-  then ‹ · title / subtitle · ›, all 44px. Used by the date, location,
-  location-day and webcams pages. The trail's Places works like the bottom
-  bar's (`useGoHome`). The location-day page has no separate trail: the
-  trail is its title (`trailAsTitle`: "⌂ › Cities › Bonney Lake", Places a
-  home icon, the place 1.2rem bold and still a link), with the date under
-  it. A one-region grid has the full-size trail ("Places / North Cascades")
-  as its title.
+  (`common/Breadcrumbs`, compact: "⌂ › North Cascades", 0.9rem, every
+  crumb a link in semibold accent, separators in muted text, not faded;
+  the page itself is the title, not a crumb), then ‹ · title / subtitle ·
+  ›, all 44px. Places is always a home icon (`placesCrumb`, labelled
+  "Places"). Used by the date, location, location-day and webcams pages.
+  The trail's Places works like the bottom bar's (`useGoHome`). The
+  location-day page has no separate trail: the trail is its title
+  (`trailAsTitle`: "⌂ › Cities" over "Bonney Lake", the place on its own
+  line, 1.2rem bold and still a link), with the date under it. A one-region
+  grid has the full-size trail ("⌂ / North Cascades") as its title.
 - **Day strip** (`common/DayStrip`): every forecast day as a 44px chip; the
   current day is filled with the accent colour and kept centred; alert days
   are tinted red.
@@ -202,7 +205,9 @@ the grid. With no filter on, nothing sits above the grid but the one-time
 for that date; a location name for the location.
 
 **Near me** (`/near-me`): the next hours where you are, and where the app opens
-once "My location" is on. One sentence leads, in the largest type in the app:
+once "My location" is on. Its first line names the nearest town ("2 mi NE of
+North Bend", or just "North Bend" within a mile) and the elevation; the grid's
+row says "Near North Bend" instead of "My location". One sentence leads, in the largest type in the app:
 "Rain in about 40 min", "Rain for about 90 min", "Dry until about 7pm",
 "Rain tonight". It always says "about", gets rounder with distance, and puts
 storms first; a quieter line adds until when, how much, or a chance of some

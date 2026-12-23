@@ -4,6 +4,7 @@
 
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { AlertInterface } from '../../interfaces/AlertInterface';
+import type { NearPlace } from '../../api/nwsPlace';
 import type { PointStatus } from '../../interfaces/ForecastResponseInterface';
 import type { NearbyForecast } from './nearbyForecast';
 
@@ -31,6 +32,9 @@ export const nearbySlice = createSlice({
     setNearbyAlerts(state, action: PayloadAction<AlertInterface[]>) {
       if (state.forecast) state.forecast.alerts = action.payload;
     },
+    setNearbyPlace(state, action: PayloadAction<NearPlace | null>) {
+      if (state.forecast) state.forecast.place = action.payload;
+    },
     setNearbyStatus(
       state,
       action: PayloadAction<{ status: PointStatus; error?: string }>,
@@ -41,6 +45,10 @@ export const nearbySlice = createSlice({
   },
 });
 
-export const { setNearbyForecast, setNearbyAlerts, setNearbyStatus } =
-  nearbySlice.actions;
+export const {
+  setNearbyForecast,
+  setNearbyAlerts,
+  setNearbyPlace,
+  setNearbyStatus,
+} = nearbySlice.actions;
 export default nearbySlice.reducer;

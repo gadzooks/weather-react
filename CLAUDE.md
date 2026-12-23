@@ -125,6 +125,10 @@ forecast and without its banners.
   gusts are for the period _before_ each timestamp; the mapper moves them to
   the step they fall in. `api/nwsAlerts.ts` gets current alerts from
   api.weather.gov (a failure falls back to the point forecast's alerts).
+  `api/nwsPlace.ts` gets the nearest town from api.weather.gov `/points`
+  (only after a move of ~400 m; kept as `place` in the cached forecast):
+  the page says "2 mi NE of North Bend", the grid's "My location" row
+  "Near North Bend" (`PointName` in `Location`).
 - **Refresh** (`app/useNearby.ts`): on open, return, `online`, and every
   10 min on screen, if older than 10 min; low-power position. Pull to
   refresh and Try again (shown only after a failure; there is no Refresh
@@ -353,9 +357,9 @@ on a strip that scrolls sideways, a chart or a form control
 `touch-action: pan-y pinch-zoom`): it reaches down to the bottom bar
 (`utils/useFillScreen.ts`), so empty space below short content swipes too.
 The header shows a compact breadcrumb
-trail (Places › region › location; `trail` prop, region from
-`utils/region.ts`) above ‹ title ›; on the location-day page the trail is
-the title (`trailAsTitle`, Places as a home icon), above the date. A step
+trail (⌂ › region; Places is always a home icon, `placesCrumb`; `trail`
+prop, region from `utils/region.ts`) above ‹ title ›; on the location-day
+page the trail is the title (`trailAsTitle`), above the date. A step
 (arrows, swipe, day strip) uses `navigate(..., { replace: true })`, so browser
 back leaves the page instead of stepping through days. Links from the full
 home grid pass `state: { from: 'home' }` (`useFromHomeState`; not from a

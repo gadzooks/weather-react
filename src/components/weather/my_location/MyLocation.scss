@@ -91,3 +91,20 @@
 [data-theme='light'] .nearby-headline-link {
   color: #1565c0;
 }
+
+// Settings: "Share location for local forecast", and under it, quieter,
+// where the position goes
+.my-location-setting__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.my-location-setting__note {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+[data-theme='light'] .my-location-setting__note {
+  color: #555;
+}

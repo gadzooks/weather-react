@@ -6,6 +6,7 @@
 // work at a campsite with no signal.
 
 import type { AlertInterface } from '../../interfaces/AlertInterface';
+import type { NearPlace } from '../../api/nwsPlace';
 import { setItemBeforePlaces } from '../placeDetail/savedPlaces';
 
 /** 15 minutes of weather, from `start` */
@@ -46,6 +47,8 @@ export interface NearbyForecast {
   fetchedAt: number;
   /** Active NWS alerts here; null until they load (or if that failed) */
   alerts: AlertInterface[] | null;
+  /** The nearest town (NWS), "Near me" only; missing until it loads */
+  place?: NearPlace | null;
 }
 
 export const LS_NEARBY_KEY = 'nearbyForecast';

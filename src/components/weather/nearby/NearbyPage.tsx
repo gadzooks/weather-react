@@ -15,6 +15,7 @@ import {
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import { shortTime } from '../../../utils/alertDays';
 import { elevationText, isStale } from '../../../utils/nowcast';
+import { nearPlaceText } from '../../../api/nwsPlace';
 import { useNow } from '../../../utils/useNow';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 import { PullToRefresh } from '../../ui/PullToRefresh';
@@ -109,7 +110,7 @@ function NearbyPage() {
         <ForecastDetail
           forecast={forecast}
           now={now}
-          where={`Near you${at}, ${elevationText(forecast)}`}
+          where={`${forecast.place ? nearPlaceText(forecast.place) : 'Near you'}${at}, ${elevationText(forecast)}`}
           error={error}
           isUpdating={isUpdating}
           onRefresh={refresh}
