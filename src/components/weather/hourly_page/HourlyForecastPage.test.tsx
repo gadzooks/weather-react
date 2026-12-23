@@ -49,12 +49,12 @@ const alert = (id: string, event: string): AlertInterface => ({
   link: '',
 });
 
-function makeForecast(): ForecastResponse {
+function makeForecast(regionKey = 'r'): ForecastResponse {
   const dates = [0, 1, 2].map(dayAt);
   const byId = Object.fromEntries(
     Object.entries(PLACES).map(([name, p]) => [
       name,
-      { name, region: 'r', alertIds: ['ours'], ...p },
+      { name, region: regionKey, alertIds: ['ours'], ...p },
     ]),
   );
   const hours = Array.from({ length: 24 }, (_, h) => ({
@@ -74,9 +74,13 @@ function makeForecast(): ForecastResponse {
     locations: { byId, allIds: Object.keys(byId) },
     regions: {
       byId: {
-        r: { name: 'r', description: 'R', locations: Object.values(byId) },
+        [regionKey]: {
+          name: regionKey,
+          description: 'R',
+          locations: Object.values(byId),
+        },
       },
-      allIds: ['r'],
+      allIds: [regionKey],
     },
     forecasts: {
       byId: Object.fromEntries(
@@ -137,7 +141,7 @@ function makeDetail(
 
 const refreshForecast = vi.fn(async () => {});
 
-function open(path: string) {
+function open(path: string, regionKey = 'r') {
   const store = configureStore({
     reducer: { forecast: forecastReducer, placeDetail: placeDetailReducer },
     middleware: (d) => d({ serializableCheck: false }),
@@ -145,7 +149,7 @@ function open(path: string) {
   store.dispatch(
     mergeForecast({
       isLoaded: true,
-      forecast: makeForecast(),
+      forecast: makeForecast(regionKey),
       error: null,
       cacheTimestamp: Date.now(),
     }),
@@ -282,4 +286,30 @@ it('opens Near me for today at My location', async () => {
   open(`/location/my-location/${dayAt(0)}`);
   expect(await screen.findByText('Near me page')).toBeInTheDocument();
   expect(fetchNearbyForecast).not.toHaveBeenCalled();
+});
+
+describe('Cams tab', () => {
+  it('has Forecast · Cams where the region has cameras, kept from day to day', async () => {
+    const router = open(
+      `/location/paradise/${dayAt(1)}?tab=cams`,
+      'snowqualmie_region',
+    );
+    expect(
+      (await screen.findByRole('button', { name: 'Cams' })).className,
+    ).toContain('active');
+    expect(screen.queryByRole('button', { name: 'Trip Reports' })).toBeNull();
+    expect(document.querySelectorAll('.webcams img').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/More details/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Next day/ }));
+    expect(router.state.location.search).toBe('?tab=cams');
+    fireEvent.click(screen.getByRole('button', { name: 'Forecast' }));
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByText(/More details/)).toBeTruthy();
+  });
+
+  it('has no tabs where the region has no cameras', async () => {
+    open(`/location/paradise/${dayAt(1)}?tab=cams`);
+    expect(await screen.findByText(/More details/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cams' })).toBeNull();
+  });
 });

@@ -11,6 +11,11 @@ import {
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
 import { usePageTitle } from '../../../utils/usePageTitle';
+import { TAB_LABEL, tabSearch, usePageTab } from '../../../utils/usePageTab';
+import PageTabs, { shownTab } from '../common/PageTabs';
+import CamsWithPasses from '../webcams/CamsWithPasses';
+import { regionWebcams } from '../../../model/webcams';
+import { PASSES_BY_REGION } from '../../../model/passes';
 import './HourlyForecastPage.scss';
 import type { HourlyForecastInterface } from '../../../interfaces/HourlyForecastInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
@@ -79,10 +84,22 @@ function HourlyForecastPage() {
       : undefined;
 
   // The region that lists it on the grid, for the breadcrumb trail
-  const region = regionOfLocation(
+  const regionEntry = regionOfLocation(
     appState.forecast?.regions,
     location?.name,
-  )?.[1];
+  );
+  const region = regionEntry?.[1];
+
+  // Forecast · Cams, where the region has cameras (as the grid's 📷 and the
+  // location page go by the grid's region). No trip reports: they are about
+  // the place, not the day, and sit on the location page.
+  const camRegion = regionEntry?.[0] ?? location?.region;
+  const cams = regionWebcams(camRegion);
+  const [pageTab, setPageTab] = usePageTab();
+  const tab = shownTab(pageTab, {
+    hasCams: cams.length > 0,
+    hasTripReports: false,
+  });
 
   // Day-level forecast, so the summary matches the grid cell exactly
   const dayForecast =
@@ -107,7 +124,8 @@ function HourlyForecastPage() {
   const { prevDate, nextDate, goToDay, goHome, dir } = useDayNavigation(
     forecastDates,
     date,
-    (day) => `/location/${locationSlug}/${day}`,
+    // Another day keeps the tab: Cams stays on Cams
+    (day) => `/location/${locationSlug}/${day}${tabSearch(tab)}`,
   );
 
   const alertsById = appState.forecast?.alertsById;
@@ -174,6 +192,7 @@ function HourlyForecastPage() {
   usePageTitle([
     locationDescription || locationName || location?.description,
     formattedDate,
+    tab !== 'forecast' && TAB_LABEL[tab],
   ]);
 
   // Hourly data comes from the forecast already in Redux, so this re-runs
@@ -325,65 +344,85 @@ function HourlyForecastPage() {
             now={now}
           />
 
-          {showDetail && (
-            <div className='nearby nearby--place'>
-              <ForecastDetail
-                forecast={detail.forecast!}
-                now={clock}
-                where={`Elevation ${elevationText(detail.forecast!)}`}
-                titleAs='h2'
-                error={detail.error}
-                isUpdating={detail.isUpdating}
-                onRefresh={detail.refresh}
-                note={DETAIL_NOTE}
+          <PageTabs
+            active={tab}
+            onChange={setPageTab}
+            hasCams={cams.length > 0}
+            hasTripReports={false}
+          />
+
+          {tab === 'cams' && (
+            <>
+              <CamsWithPasses
+                cams={cams}
+                passIds={PASSES_BY_REGION[camRegion ?? ''] || []}
               />
-            </div>
-          )}
-          {isToday && !showDetail && (
-            <div className='detail-status' role='status'>
-              {detailStatus}
-              {detailFailed && isOnline && (
-                <RefreshButton
-                  label='Try again'
-                  isBusy={detail.isUpdating}
-                  onClick={detail.refresh}
-                />
-              )}
-            </div>
-          )}
-          {(!isToday || detailFailed) && (
-            <DayHours
-              day={dayForecast}
-              hours={hours}
-              stats={dayStats}
-              sunrise={sunrise}
-              sunset={sunset}
-              showAll={showAllHours}
-              onShowAll={setShowAllHours}
-            />
+            </>
           )}
 
-          {/* Charts are useful, but not first: shown on request (and only
-          rendered then, so the page stays light) */}
-          <section className='more-details'>
-            <button
-              type='button'
-              className='more-details__toggle'
-              aria-expanded={showDetails}
-              onClick={() => setShowDetails((v) => !v)}
-            >
-              {showDetails ? 'Hide details' : 'More details'}: temperature,
-              wind, rain, visibility
-            </button>
-            {showDetails && (
-              <HourlyMetricCharts
-                hours={hours}
-                dayStats={dayStats}
-                sunrise={sunrise}
-                sunset={sunset}
-              />
-            )}
-          </section>
+          {tab === 'forecast' && (
+            <>
+              {showDetail && (
+                <div className='nearby nearby--place'>
+                  <ForecastDetail
+                    forecast={detail.forecast!}
+                    now={clock}
+                    where={`Elevation ${elevationText(detail.forecast!)}`}
+                    titleAs='h2'
+                    error={detail.error}
+                    isUpdating={detail.isUpdating}
+                    onRefresh={detail.refresh}
+                    note={DETAIL_NOTE}
+                  />
+                </div>
+              )}
+              {isToday && !showDetail && (
+                <div className='detail-status' role='status'>
+                  {detailStatus}
+                  {detailFailed && isOnline && (
+                    <RefreshButton
+                      label='Try again'
+                      isBusy={detail.isUpdating}
+                      onClick={detail.refresh}
+                    />
+                  )}
+                </div>
+              )}
+              {(!isToday || detailFailed) && (
+                <DayHours
+                  day={dayForecast}
+                  hours={hours}
+                  stats={dayStats}
+                  sunrise={sunrise}
+                  sunset={sunset}
+                  showAll={showAllHours}
+                  onShowAll={setShowAllHours}
+                />
+              )}
+
+              {/* Charts are useful, but not first: shown on request (and only
+              rendered then, so the page stays light) */}
+              <section className='more-details'>
+                <button
+                  type='button'
+                  className='more-details__toggle'
+                  aria-expanded={showDetails}
+                  onClick={() => setShowDetails((v) => !v)}
+                >
+                  {showDetails ? 'Hide details' : 'More details'}: temperature,
+                  wind, rain, visibility
+                </button>
+                {showDetails && (
+                  <HourlyMetricCharts
+                    hours={hours}
+                    dayStats={dayStats}
+                    sunrise={sunrise}
+                    sunset={sunset}
+                  />
+                )}
+              </section>
+            </>
+          )}
         </div>
       </PullToRefresh>
     </div>

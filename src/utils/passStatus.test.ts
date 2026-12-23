@@ -1,5 +1,10 @@
 import type { PassCondition } from '../interfaces/PassConditionInterface';
-import { passShortName, passStatus } from './passStatus';
+import {
+  passReopening,
+  passShortName,
+  passStatus,
+  reopeningDate,
+} from './passStatus';
 
 // Texts as WSDOT wrote them on 2026-12-15
 const pass = (roadCondition: string, ...texts: string[]): PassCondition => ({
@@ -173,4 +178,65 @@ it('says "except AWD/4WD" only when every chains rule lets them through', () => 
       'Chains required on vehicles over 10,000 GVW except AWD. Chains required.',
     ),
   ).toBeUndefined();
+});
+
+describe('when a pass closed for winter reopens', () => {
+  const dec23 = new Date(2026, 11, 23, 10);
+  const closed = (id: number, ...texts: string[]) => ({
+    ...pass(
+      'SR 410 Chinook Pass is closed for the season due to adverse conditions.',
+      ...texts,
+    ),
+    id,
+  });
+
+  it('reads the date WSDOT wrote, next year when the month has gone by', () => {
+    expect(
+      reopeningDate(
+        'SR 20 is scheduled to reopen at noon on Friday, May 22.',
+        dec23,
+      ),
+    ).toEqual(new Date(2027, 4, 22));
+    expect(reopeningDate('Expected to open May 3rd, 2027', dec23)).toEqual(
+      new Date(2027, 4, 3),
+    );
+    expect(
+      reopeningDate('Closed for the winter at milepost 134.', dec23),
+    ).toBeNull();
+    // Gone by not long ago: the report is out of date
+    expect(reopeningDate('Reopens May 22.', new Date(2027, 5, 1))).toBeNull();
+  });
+
+  it("shows WSDOT's date with the days to go", () => {
+    expect(
+      passReopening(closed(3, 'The pass will reopen Friday, May 21.'), dec23),
+    ).toMatchObject({ text: 'Opens Fri, May 21 · in 149 days', isKnown: true });
+    expect(
+      passReopening(closed(3, 'Reopens May 21.'), new Date(2027, 4, 20, 9))
+        ?.text,
+    ).toBe('Opens tomorrow');
+  });
+
+  it('otherwise the usual time of year, roughly how far off', () => {
+    expect(passReopening(closed(3), dec23)).toMatchObject({
+      text: 'Usually reopens in late May · about 5 months away',
+      isKnown: false,
+    });
+    expect(passReopening(closed(7), dec23)?.text).toBe(
+      'Usually reopens in April or May · about 3 months away',
+    );
+    expect(passReopening(closed(2), new Date(2027, 3, 20))?.text).toBe(
+      'Usually reopens in May · in the next few weeks',
+    );
+    // In the window: no countdown; past it and still closed: nothing
+    expect(passReopening(closed(2), new Date(2027, 4, 10))?.text).toBe(
+      'Usually reopens in May',
+    );
+    expect(passReopening(closed(2), new Date(2027, 5, 10))).toBeNull();
+  });
+
+  it('says nothing for open passes or passes with no usual time', () => {
+    expect(passReopening(pass('Bare and dry.'), dec23)).toBeNull();
+    expect(passReopening(closed(11), dec23)).toBeNull();
+  });
 });

@@ -11,7 +11,9 @@
 //   clear     no restrictions: green
 //   open      any other restriction text, shown as WSDOT wrote it
 
+import { format } from 'fecha';
 import type { PassCondition } from '../interfaces/PassConditionInterface';
+import { PASS_USUAL_REOPENING } from '../model/passes';
 
 export type PassLevel =
   'seasonal' | 'closed' | 'chains' | 'traction' | 'clear' | 'open';
@@ -122,4 +124,110 @@ export function passStatus(pass: PassCondition): PassStatus {
 /** "Stevens Pass US 2" → "Stevens Pass"; "Mt. Baker Hwy SR 542" → "Mt. Baker Hwy" */
 export function passShortName(name: string): string {
   return name.replace(/\s+(I|US|SR)[- ]?\d+[A-Z]?$/i, '').trim() || name;
+}
+
+// "reopen on Friday, May 22", "scheduled to open May 22, 2027", "reopens
+// May 3rd": an opening word, then a month and a day in the same sentence
+const REOPEN_DATE =
+  /\b(?:re)?open(?:s|ing)?\b[^.]*?\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(\d{4}))?/i;
+const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+const DAY_MS = 24 * 60 * 60 * 1000;
+// A date this far back is next year's ("May 22" read in December)
+const NEXT_YEAR_AFTER_DAYS = 120;
+
+export interface PassReopening {
+  /** "Opens Fri, May 22 · in 150 days", "Usually reopens in May · about 5
+   * months away" */
+  text: string;
+  /** The two halves of text, for a line that breaks between them: "Opens
+   * Fri, May 22 ·" and "in 150 days" (none when there is no countdown) */
+  parts: [string] | [string, string];
+  /** WSDOT named the date; otherwise it's the usual time of year */
+  isKnown: boolean;
+}
+
+const startOfDay = (d: Date) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const daysBetween = (from: Date, to: Date) =>
+  Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY_MS);
+
+/** The reopening date WSDOT wrote in the report, if any */
+export function reopeningDate(text: string, now: Date): Date | null {
+  const m = REOPEN_DATE.exec(text);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[1].toLowerCase());
+  const day = Number(m[2]);
+  const year = m[3] ? Number(m[3]) : now.getFullYear();
+  let date = new Date(year, month, day);
+  if (date.getMonth() !== month) return null; // "Feb 30"
+  const ago = daysBetween(date, now);
+  if (!m[3] && ago > NEXT_YEAR_AFTER_DAYS) {
+    date = new Date(year + 1, month, day);
+  } else if (ago > 0) {
+    return null; // A date gone by: the report is out of date
+  }
+  return date;
+}
+
+/** Both halves, and the whole for text */
+function reopening(
+  isKnown: boolean,
+  when: string,
+  countdown?: string,
+): PassReopening {
+  return countdown
+    ? {
+        text: `${when} · ${countdown}`,
+        parts: [`${when} ·`, countdown],
+        isKnown,
+      }
+    : { text: when, parts: [when], isKnown };
+}
+
+function knownReopening(date: Date, now: Date): PassReopening {
+  const days = daysBetween(now, date);
+  if (days === 0) return reopening(true, 'Opens today');
+  if (days === 1) return reopening(true, 'Opens tomorrow');
+  return reopening(
+    true,
+    `Opens ${format(date, 'ddd, MMM D')}`,
+    `in ${days} days`,
+  );
+}
+
+function aboutHowLong(days: number): string {
+  const months = Math.round(days / 30.4);
+  if (months >= 2) return `about ${months} months away`;
+  if (months === 1) return 'about a month away';
+  return 'in the next few weeks';
+}
+
+/**
+ * When a pass closed for winter opens again: the date if WSDOT wrote one,
+ * else the usual time of year (model/passes PASS_USUAL_REOPENING) and roughly
+ * how long until then. Null for passes that aren't closed for the season, and
+ * once the usual time has passed with the pass still closed.
+ */
+export function passReopening(
+  pass: PassCondition,
+  now: Date = new Date(),
+): PassReopening | null {
+  if (passStatus(pass).level !== 'seasonal') return null;
+  const all = [pass.roadCondition, ...pass.restrictions.map((r) => r.text)];
+  const date = reopeningDate(all.join('. '), now);
+  if (date) return knownReopening(date, now);
+
+  const usual = PASS_USUAL_REOPENING[pass.id];
+  if (!usual) return null;
+  const month = usual.month - 1;
+  let start = new Date(now.getFullYear(), month, usual.day ?? 1);
+  // Autumn: the next spring's
+  if (daysBetween(start, now) > NEXT_YEAR_AFTER_DAYS) {
+    start = new Date(now.getFullYear() + 1, month, usual.day ?? 1);
+  }
+  const days = daysBetween(now, start);
+  const when = `Usually reopens ${usual.label}`;
+  if (days > 0) return reopening(false, when, aboutHowLong(days));
+  // In the usual window: no countdown; past it, nothing to say
+  return now.getMonth() === month ? reopening(false, when) : null;
 }

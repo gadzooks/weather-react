@@ -77,11 +77,20 @@ it('opens on the tab in ?tab=, and names the region and tab in the title', () =>
 });
 
 it('shows the forecast for ?tab=cams where the region has no cameras', () => {
-  renderRegion('cities', '&tab=cams');
+  const { container } = renderRegion('cities', '&tab=cams');
+  // No cameras and no trip reports: no tabs at all, just the grid
+  expect(screen.queryByRole('button', { name: 'Forecast' })).toBeNull();
+  expect(container.querySelector('.summary-grid')).not.toBeNull();
+  expect(document.title).toBe('cities · Weather');
+});
+
+it('has no Trip Reports tab where the region has no WTA region', () => {
+  const [name] = Object.keys(WEBCAMS_BY_REGION);
+  renderRegion(name, '&tab=trip-reports');
+  expect(screen.queryByRole('button', { name: 'Trip Reports' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Forecast' }).className).toContain(
     'active',
   );
-  expect(document.title).toBe('cities · Weather');
 });
 
 describe('alerts', () => {
