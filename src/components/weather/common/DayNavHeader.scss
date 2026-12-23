@@ -46,19 +46,6 @@
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--color-text-primary, #e8eaf0);
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--color-accent-primary, #6b9bd1);
-    text-underline-offset: 3px;
-    padding: 4px 0;
-  }
-}
-
-.day-nav-header__chevron {
-  margin-left: 4px;
-  color: var(--color-accent-primary, #6b9bd1);
 }
 
 .day-nav-header__sub {
