@@ -1,9 +1,10 @@
 // PassConditions.tsx
 // WSDOT pass reports, one line each: name, temperature and what it means for
 // a driver (utils/passStatus), then the road condition and the report time.
-// A tap opens WSDOT's page for the pass. Chains required and closed are red
-// (they are alerts too: features/forecast/passAlerts), no restrictions green,
-// closed for winter muted. Shows nothing until reports have loaded (or when
+// A tap opens WSDOT's page for the pass ("Details ›" on the right says so).
+// Chains required and closed are red (they are alerts too:
+// features/forecast/passAlerts), with "except AWD/4WD" after it in plain text
+// when WSDOT says so; no restrictions green, closed for winter muted. Shows nothing until reports have loaded (or when
 // the API has none).
 //
 // Temperature: WSDOT's reading; when it has none (often), this hour's
@@ -66,22 +67,35 @@ function PassLine({
         target='_blank'
         rel='noreferrer'
       >
-        <span className='pass__main'>
-          <span className='pass__name'>{passShortName(pass.name)}</span>
-          {temp && (
-            <span className='pass__temp'>
-              {temp.value}°
-              {temp.isForecast && (
+        <span className='pass__body'>
+          <span className='pass__main'>
+            <span className='pass__name'>{passShortName(pass.name)}</span>
+            {temp && (
+              <span className='pass__temp'>
+                {temp.value}°
+                {temp.isForecast && (
+                  <>
+                    {' '}
+                    <span className='pass__temp-source'>forecast</span>
+                  </>
+                )}
+              </span>
+            )}
+            <span className='pass__status'>
+              <span className='pass__label'>{status.label}</span>
+              {status.note && (
                 <>
-                  {' '}
-                  <span className='pass__temp-source'>forecast</span>
+                  {/* The space outside: the line may break here */}{' '}
+                  <span className='pass__note'>{status.note}</span>
                 </>
               )}
             </span>
-          )}
-          <span className='pass__status'>{status.label}</span>
+          </span>
+          {detailText && <span className='pass__details'>{detailText}</span>}
         </span>
-        {detailText && <span className='pass__details'>{detailText}</span>}
+        <span className='pass__more'>
+          Details <span aria-hidden='true'>›</span>
+        </span>
       </a>
     </li>
   );

@@ -93,3 +93,53 @@
   line-height: 1.25;
   text-align: center;
 }
+
+// The picture and what sits on it
+.webcam-carousel__view {
+  position: relative;
+}
+
+// Round ‹ › on the picture's edges: 44px to tap, a dark disc so they read
+// on snow and on night shots alike
+.webcam-carousel__edge {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &--prev {
+    left: 6px;
+  }
+
+  &--next {
+    right: 6px;
+  }
+}
+
+// Until the first step: how to see the other cameras. It doesn't catch taps
+.webcam-carousel__hint {
+  position: absolute;
+  left: 50%;
+  // Above the camera's own caption strip (WSDOT's time and credit)
+  bottom: 34px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}

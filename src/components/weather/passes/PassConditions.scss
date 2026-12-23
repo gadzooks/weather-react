@@ -11,7 +11,9 @@
 }
 
 .pass {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
   padding: 6px 2px;
   border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.07));
@@ -19,6 +21,20 @@
   text-decoration: none;
   line-height: 1.25;
   touch-action: manipulation;
+}
+
+.pass__body {
+  flex: 1;
+  min-width: 0;
+}
+
+// Says the row opens more: WSDOT's full report
+.pass__more {
+  flex-shrink: 0;
+  color: var(--color-primary, #6b9bd1);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .pass__main {
@@ -40,6 +56,12 @@
 
 .pass__status {
   font-size: 1rem;
+}
+
+// "Chains required" and "except AWD/4WD" each wrap as a whole
+.pass__label,
+.pass__note {
+  white-space: nowrap;
 }
 
 // "34° forecast": our forecast, WSDOT had no reading
@@ -64,9 +86,10 @@
   font-size: 0.9rem;
 }
 
-// Chains required, closed: alerts, so alert red
-.pass--chains .pass__status,
-.pass--closed .pass__status {
+// Chains required, closed: alerts, so alert red. The note ("except
+// AWD/4WD") is who it leaves out, so plain text.
+.pass--chains .pass__label,
+.pass--closed .pass__label {
   color: #ff5a4a;
   font-weight: 600;
 }
@@ -82,9 +105,13 @@
 
 // Alert red and green have their own light-theme shades
 [data-theme='light'] {
-  .pass--chains .pass__status,
-  .pass--closed .pass__status {
+  .pass--chains .pass__label,
+  .pass--closed .pass__label {
     color: #c62828;
+  }
+
+  .pass__more {
+    color: #1976d2;
   }
 
   .pass--clear .pass__status {

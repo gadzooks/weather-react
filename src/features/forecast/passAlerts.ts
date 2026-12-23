@@ -24,6 +24,7 @@ export function passAlert(
 ): AlertInterface | null {
   const status = passStatus(pass);
   if (!status.isAlert) return null;
+  const note = status.note ? ` ${status.note}` : '';
   const endOfDay = new Date(now);
   endOfDay.setHours(23, 59, 0, 0);
   const updated = pass.updatedAt ? new Date(pass.updatedAt) : now;
@@ -32,8 +33,8 @@ export function passAlert(
     event:
       status.level === 'closed'
         ? `${passShortName(pass.name)} closed`
-        : `${passShortName(pass.name)}: chains required`,
-    headline: `${pass.name}: ${status.label} (WSDOT)`,
+        : `${passShortName(pass.name)}: chains required${note}`,
+    headline: `${pass.name}: ${status.label}${note} (WSDOT)`,
     description: [...new Set([pass.roadCondition, ...restrictionLines(pass)])]
       .filter(Boolean)
       .join('\n'),

@@ -55,7 +55,12 @@ it('chains for cars are an alert; chains for trucks are not', () => {
         'Chains are required on all vehicles except all wheel drive.',
       ),
     ),
-  ).toEqual({ level: 'chains', label: 'Chains required', isAlert: true });
+  ).toEqual({
+    level: 'chains',
+    label: 'Chains required',
+    note: 'except AWD/4WD',
+    isAlert: true,
+  });
   expect(
     passStatus(
       pass(
@@ -139,4 +144,33 @@ it('shortens pass names', () => {
   expect(passShortName('White Pass  US 12')).toBe('White Pass');
   expect(passShortName('Mt. Baker Hwy SR 542')).toBe('Mt. Baker Hwy');
   expect(passShortName('Tiger Mountain SR18')).toBe('Tiger Mountain');
+});
+
+it('says "except AWD/4WD" only when every chains rule lets them through', () => {
+  const note = (...texts: string[]) =>
+    passStatus(pass('Compact snow', ...texts)).note;
+  expect(
+    note('Chains are required on all vehicles except all wheel drive.'),
+  ).toBe('except AWD/4WD');
+  expect(note('Chains required, except AWD.')).toBe('except AWD/4WD');
+  expect(note('Chains required on all vehicles except 4WD.')).toBe(
+    'except AWD/4WD',
+  );
+  expect(
+    note('Chains required except all-wheel and four-wheel drive vehicles'),
+  ).toBe('except AWD/4WD');
+  // Plain chains, or one direction without the exception: everyone
+  expect(note('Chains required.')).toBeUndefined();
+  expect(
+    note(
+      'Chains required on all vehicles except all wheel drive.',
+      'Chains required.',
+    ),
+  ).toBeUndefined();
+  // The truck clause's own words don't count
+  expect(
+    note(
+      'Chains required on vehicles over 10,000 GVW except AWD. Chains required.',
+    ),
+  ).toBeUndefined();
 });

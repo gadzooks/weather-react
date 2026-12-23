@@ -274,13 +274,17 @@ while on screen, and on a visit or return to the app only once 5 minutes
 have passed (paused in the background and offline). Reload answers the tap:
 "Reloading…", and each picture dims until its new image is in. A pass road
 with many cameras (Snoqualmie, Stevens) is one carousel: swipe or ‹ West /
-East ›, with the place, milepost and "5 of 18" between them. Images load only when shown; big ones (over
+East ›, with the place, milepost and "5 of 18" between them, and round ‹ › on the
+picture's edges (a dark disc, so they read on snow). Until the first step,
+"‹ Swipe for more cameras ›" sits on the picture, once ever. Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
 regions with cameras. Reached from 📷 in a grid region heading; a one-region
 grid (`/?region=…`) shows the same in its Cams tab. Above the
 cameras, one line per mountain pass: name, temperature, what it means
-("Traction tires advised"; green "No restrictions"; red "Chains required" or
-"Closed"; muted "Closed for winter"), then road condition and report time.
+("Traction tires advised"; green "No restrictions"; red "Chains required",
+followed by "except AWD/4WD" in plain text when WSDOT says so, or "Closed";
+muted "Closed for winter"), then road condition and report time, with
+"Details ›" in the link colour on the right.
 When WSDOT reports no temperature, this hour's forecast at the pass shows
 as "28° forecast". Tap for WSDOT's page.
 

@@ -66,7 +66,10 @@ function forecast(): ForecastResponse {
 it('makes an alert only when the report calls for one', () => {
   expect(passAlert(stevens('Traction Tires Advised.'), now)).toBeNull();
   const alert = passAlert(stevens(CHAINS), now)!;
-  expect(alert.event).toBe('Stevens Pass: chains required');
+  expect(alert.event).toBe('Stevens Pass: chains required except AWD/4WD');
+  expect(passAlert(stevens('Chains required.'), now)!.event).toBe(
+    'Stevens Pass: chains required',
+  );
   // Both directions say the same: one line
   expect(alert.description).toBe(`Compact snow and ice.\n${CHAINS}`);
   expect(alertUntil(alert)).toBe('WSDOT report 7:09pm');

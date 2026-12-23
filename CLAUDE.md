@@ -213,7 +213,10 @@ Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
 and in the Cams tab of the location page and the one-region page (only for
 regions that have cameras). Cameras with the same `carousel` title (Snoqualmie,
 Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
-one; it loads only the current camera and its neighbours.
+one; it loads only the current camera and its neighbours. Round ‹ › on the
+picture's edges show it swipes, and "Swipe for more cameras" sits on the
+picture until the user's first step in any carousel (`webcamCarouselSwiped`
+in localStorage).
 Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 (`tapToLoad`) wait for a tap. `useWebcamStamp` reloads them every
 `WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
@@ -224,7 +227,8 @@ Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
 refresh, in memory only. `utils/passStatus.ts` is the one place that reads a
 report (seasonal / closed / chains / traction / clear / open; truck-only chains don't
-count). `model/passes.ts` maps WSDOT pass ids to regions and locations.
+count; chains with an AWD/4WD exception in every direction add the note
+"except AWD/4WD"). `model/passes.ts` maps WSDOT pass ids to regions and locations.
 Closed and chains-required become alerts (`features/forecast/passAlerts.ts`,
 ids `wsdot:<id>`, merged into the forecast like "My location", today only).
 `passes/PassConditions` shows one line per pass on `/cams/:regionSlug`, the
