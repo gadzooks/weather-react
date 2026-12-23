@@ -2,7 +2,12 @@
 // Route-aware wrapper that reads URL params and renders LocationDetail
 
 import { useMemo } from 'react';
-import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
+import {
+  useParams,
+  useNavigate,
+  useOutletContext,
+  useSearchParams,
+} from 'react-router-dom';
 import { parse } from 'fecha';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
@@ -19,6 +24,7 @@ import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import { ageText } from '../my_location/MyLocation';
 import OutdatedDateBanner from './OutdatedDateBanner';
 import { regionOfLocation } from '../../../utils/region';
+import { tabFromParam, tabSearch } from '../../../utils/usePageTab';
 
 function LocationDetailWrapper() {
   const { locationSlug } = useParams<{ locationSlug: string }>();
@@ -39,10 +45,13 @@ function LocationDetailWrapper() {
     );
     return { slugs: [...bySlug.keys()], names: bySlug };
   }, [regionsState]);
+  // Stepping to the next location keeps the tab (Cams stays on Cams)
+  const [searchParams] = useSearchParams();
+  const search = tabSearch(tabFromParam(searchParams.get('tab')));
   const nav = usePageNavigation(
     slugs,
     locationSlug,
-    (slug) => `/location/${slug}`,
+    (slug) => `/location/${slug}${search}`,
   );
 
   // App loads the forecast before rendering any route

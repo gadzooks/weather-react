@@ -32,9 +32,9 @@ function renderPage(url: string, data: object) {
   );
 }
 
-function renderRegion(name: string) {
+function renderRegion(name: string, query = '') {
   const location = { name: 'place', description: 'Place', region: name };
-  return renderPage(`/?region=${name}`, {
+  return renderPage(`/?region=${name}${query}`, {
     dates: [],
     regions: {
       byId: {
@@ -64,6 +64,24 @@ it.each(Object.keys(WEBCAMS_BY_REGION))('has a Cams tab in %s', (name) => {
 it('has no Cams tab where the region has no cameras', () => {
   renderRegion('cities');
   expect(screen.queryByRole('button', { name: 'Cams' })).toBeNull();
+});
+
+it('opens on the tab in ?tab=, and names the region and tab in the title', () => {
+  const [name] = Object.keys(WEBCAMS_BY_REGION);
+  const { container } = renderRegion(name, '&tab=cams');
+  expect(screen.getByRole('button', { name: 'Cams' }).className).toContain(
+    'active',
+  );
+  expect(container.querySelector('.summary-grid')).toBeNull();
+  expect(document.title).toBe(`${name} · Cams · Weather`);
+});
+
+it('shows the forecast for ?tab=cams where the region has no cameras', () => {
+  renderRegion('cities', '&tab=cams');
+  expect(screen.getByRole('button', { name: 'Forecast' }).className).toContain(
+    'active',
+  );
+  expect(document.title).toBe('cities · Weather');
 });
 
 describe('alerts', () => {

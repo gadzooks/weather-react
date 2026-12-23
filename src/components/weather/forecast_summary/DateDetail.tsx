@@ -9,6 +9,7 @@ import {
   useOutletContext,
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
+import { usePageTitle } from '../../../utils/usePageTitle';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
@@ -91,6 +92,8 @@ function DateDetail() {
     goToDay,
   );
   const hike = useOpenHikeRow();
+  const titleDate = date ? parse(date, 'YYYY-MM-DD') : null;
+  usePageTitle([titleDate ? format(titleDate, 'ddd, MMM D') : date]);
 
   if (!forecastResponse || !date || !allDates.includes(date)) {
     return (

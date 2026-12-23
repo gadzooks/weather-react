@@ -217,6 +217,37 @@ describe('pass carousel', () => {
     expect(screen.getByRole('button', { name: /^East/ })).toBeDisabled();
   });
 
+  describe('showing that it swipes', () => {
+    beforeEach(() => localStorage.clear());
+    const hint = () => screen.queryByText('Swipe for more cameras');
+
+    it('says to swipe until the first step, then never again', () => {
+      const { unmount } = render(
+        <Webcams cams={regionWebcams('snowqualmie_region')} />,
+      );
+      expect(hint()).not.toBeNull();
+      step(/^East/);
+      expect(hint()).toBeNull();
+      unmount();
+      render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
+      expect(hint()).toBeNull();
+    });
+
+    it('has ‹ › on the picture edges that step, none past the ends', () => {
+      const { container } = render(
+        <Webcams cams={regionWebcams('snowqualmie_region')} />,
+      );
+      const edge = (side: string) =>
+        container.querySelector(`.webcam-carousel__edge--${side}`);
+      fireEvent.click(edge('next')!);
+      expect(screen.getByText(/6 of 18/)).toBeTruthy();
+      for (let i = 0; i < 5; i += 1) fireEvent.click(edge('prev')!);
+      expect(screen.getByText(/1 of 18/)).toBeTruthy();
+      expect(edge('prev')).toBeNull();
+      expect(edge('next')).not.toBeNull();
+    });
+  });
+
   it('each carousel has one start camera; others stay cards', () => {
     Object.values(WEBCAMS_BY_REGION).forEach((cams) => {
       const titles = new Set(cams.map((c) => c.carousel).filter(Boolean));

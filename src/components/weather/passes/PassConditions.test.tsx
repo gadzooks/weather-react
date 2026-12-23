@@ -63,5 +63,13 @@ it('shows no restrictions in green and chains required as chains', () => {
   expect(lines[0].textContent).toContain('33°');
   expect(lines[0].textContent).toContain('No restrictions');
   expect(lines[1].className).toContain('pass--chains');
-  expect(lines[1].textContent).toContain('Chains required');
+  expect(lines[1].querySelector('.pass__label')?.textContent).toBe(
+    'Chains required',
+  );
+  // Who it leaves out, in plain text after the red label
+  expect(lines[1].querySelector('.pass__note')?.textContent).toBe(
+    'except AWD/4WD',
+  );
+  // Each line says a tap opens more
+  lines.forEach((line) => expect(line.textContent).toMatch(/Details ›$/));
 });
