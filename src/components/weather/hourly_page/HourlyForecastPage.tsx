@@ -7,7 +7,6 @@ import {
   useParams,
   useNavigate,
   useOutletContext,
-  Link,
   Navigate,
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
@@ -284,17 +283,7 @@ function HourlyForecastPage() {
     >
       <PullToRefresh onRefresh={handleRefresh}>
         <DayNavHeader
-          title={
-            <Link
-              to={`/location/${locationSlug}`}
-              title='Forecast, chart and trip reports for this location'
-            >
-              {locationDescription || locationName || locationSlug}
-              <span className='day-nav-header__chevron' aria-hidden='true'>
-                ›
-              </span>
-            </Link>
-          }
+          trailAsTitle
           subtitle={formattedDate}
           prevLabel={prevDate && `Previous day: ${dayLabel(prevDate)}`}
           nextLabel={nextDate && `Next day: ${dayLabel(nextDate)}`}

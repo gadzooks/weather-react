@@ -1,10 +1,13 @@
 // Breadcrumbs.tsx
-// Where a page sits: "Places / North Cascades". Two looks:
+// Where a page sits: "Places / North Cascades". Three looks:
 // - full (one-region grid): the last item is the page's title
 // - compact (`compact`): one small line of links above a DayNavHeader, whose
 //   title already names the page, so every item is a link
+// - title (`variant='title'`): the trail is a DayNavHeader's title
+//   ("⌂ › Cities › Bonney Lake"); the last item is the page's place, larger,
+//   and still a link
 
-import React from 'react';
+import React, { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import './Breadcrumbs.scss';
 
@@ -13,14 +16,17 @@ export interface BreadcrumbItem {
   to?: string; // If undefined, this is the current page (no link)
   /** Instead of following `to` (e.g. Places going back to the grid) */
   onClick?: () => void;
+  /** Shown instead of the label, which becomes its aria-label */
+  icon?: ReactNode;
 }
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
   compact?: boolean;
+  variant?: 'title';
 }
 
-function Breadcrumbs({ items, compact = false }: BreadcrumbsProps) {
+function Breadcrumbs({ items, compact = false, variant }: BreadcrumbsProps) {
   // Prevent swipe gestures from interfering with breadcrumb clicks on iOS
   const handleTouchStart = (e: React.TouchEvent) => {
     e.stopPropagation();
@@ -28,20 +34,24 @@ function Breadcrumbs({ items, compact = false }: BreadcrumbsProps) {
 
   return (
     <nav
-      className={`breadcrumbs${compact ? ' breadcrumbs--compact' : ''}`}
+      className={`breadcrumbs${compact ? ' breadcrumbs--compact' : ''}${
+        variant === 'title' ? ' breadcrumbs--title' : ''
+      }`}
       aria-label='Breadcrumb'
       onTouchStart={handleTouchStart}
     >
       <ol>
         {items.map((item, index) => {
-          const isLast = !compact && index === items.length - 1;
-          const { onClick } = item;
+          const isLast = !compact && !variant && index === items.length - 1;
+          const { onClick, icon } = item;
 
           return (
             <li key={item.label} aria-current={isLast ? 'page' : undefined}>
               {item.to ? (
                 <Link
                   to={item.to}
+                  aria-label={icon ? item.label : undefined}
+                  className={icon ? 'breadcrumbs__icon' : undefined}
                   onClick={
                     onClick
                       ? (e) => {
@@ -51,7 +61,7 @@ function Breadcrumbs({ items, compact = false }: BreadcrumbsProps) {
                       : undefined
                   }
                 >
-                  {item.label}
+                  {icon ?? item.label}
                 </Link>
               ) : (
                 <span>{item.label}</span>

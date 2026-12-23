@@ -4,11 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Documentation Index
 
+- **[Trip wires](docs/TRIPWIRES.md)** - Things that have cost time, and what to do instead (read it)
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
+
+## Trip wires
+
+Read [docs/TRIPWIRES.md](docs/TRIPWIRES.md) before running the app, a
+headless browser, Prettier or a deploy. When something costs time and the
+fix isn't obvious from the code, add it there. Re-check its entries when
+its "Last reviewed" date is over a month old or you touch their area, and
+fix or delete any that are no longer true.
 
 ## Project Overview
 
@@ -345,7 +354,8 @@ on a strip that scrolls sideways, a chart or a form control
 (`utils/useFillScreen.ts`), so empty space below short content swipes too.
 The header shows a compact breadcrumb
 trail (Places › region › location; `trail` prop, region from
-`utils/region.ts`) above ‹ title ›. A step
+`utils/region.ts`) above ‹ title ›; on the location-day page the trail is
+the title (`trailAsTitle`, Places as a home icon), above the date. A step
 (arrows, swipe, day strip) uses `navigate(..., { replace: true })`, so browser
 back leaves the page instead of stepping through days. Links from the full
 home grid pass `state: { from: 'home' }` (`useFromHomeState`; not from a

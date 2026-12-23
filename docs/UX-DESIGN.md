@@ -127,8 +127,11 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   0.9rem, every crumb a link; the page itself is the title, not a crumb),
   then ‹ · title / subtitle · ›, all 44px. Used by the date, location,
   location-day and webcams pages. The trail's Places works like the bottom
-  bar's (`useGoHome`). A one-region grid has the full-size trail
-  ("Places / North Cascades") as its title.
+  bar's (`useGoHome`). The location-day page has no separate trail: the
+  trail is its title (`trailAsTitle`: "⌂ › Cities › Bonney Lake", Places a
+  home icon, the place 1.2rem bold and still a link), with the date under
+  it. A one-region grid has the full-size trail ("Places / North Cascades")
+  as its title.
 - **Day strip** (`common/DayStrip`): every forecast day as a 44px chip; the
   current day is filled with the accent colour and kept centred; alert days
   are tinted red.

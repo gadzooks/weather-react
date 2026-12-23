@@ -111,3 +111,74 @@
     margin: -0.85rem -0.3rem;
   }
 }
+
+/* The trail as a DayNavHeader's title: "⌂ › Cities › Bonney Lake", centred
+   between ‹ and ›, wrapping rather than cut off. The last crumb (the page's
+   place) reads as the title; the ones before it are quieter links. */
+.breadcrumbs.breadcrumbs--title {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+
+  ol {
+    justify-content: center;
+    align-items: center;
+    row-gap: 2px;
+  }
+
+  li {
+    font-size: 1rem;
+    line-height: 1.2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    &:not(:last-child)::after {
+      content: '›';
+      margin: 0 0.4rem;
+      opacity: 0.7;
+    }
+
+    &:last-child {
+      font-size: 1.2rem;
+      font-weight: 700;
+
+      a {
+        font-weight: 700;
+        color: var(--color-text-primary, #e8eaf0);
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent-primary, #6b9bd1);
+        text-underline-offset: 3px;
+      }
+    }
+  }
+
+  a {
+    font-weight: 500;
+    // 44px touch target without adding visual space
+    padding: 0.7rem 0.3rem;
+    margin: -0.7rem -0.3rem;
+  }
+
+  .breadcrumbs__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    // 44px touch target around a 22px icon
+    padding: 11px;
+    margin: -11px;
+
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+}
+
+[data-theme='light'] .breadcrumbs.breadcrumbs--title li:last-child a {
+  color: #1a1a1a;
+}

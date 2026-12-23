@@ -1,0 +1,53 @@
+# Trip wires
+
+Things that have cost time in this repo, and what to do instead. CLAUDE.md
+links here.
+
+**Last reviewed: 2026-12-22**
+
+- **Add one** when something surprises you and the fix is not obvious from
+  the code: what happened, then what to do. Keep it to a few lines.
+- **Review** when the date above is over a month old, or when you touch the
+  area an entry is about: check that each entry is still true (run the
+  command, read the file it names), fix or delete it, and update the date.
+  A wrong trip wire is worse than none.
+
+## Looking at the app
+
+- **A headless browser can't load the API.** The Worker API is behind
+  Cloudflare Turnstile; a headless browser gets 401 on `/forecasts/real` and
+  `/passes`, and the page stays on "Weather loading…". Don't retry it: seed
+  the forecast cache instead with `scripts/seededScreenshot.mjs` (usage in
+  its header). It writes `weatherForecastCache` in localStorage
+  (`{ forecast, timestamp, dataSource, version: '1.0' }`, version =
+  `CACHE_VERSION` in `src/utils/forecastCache.ts`), opens the page at
+  390 × 844 and screenshots it. Open-Meteo (Near me, today at a place) and
+  NWS alerts need no auth, so today's detail loads for real.
+- **Slugs come from a location's `description`, not its `name`**
+  (`utils/slug.ts`): "Mount Rainier Paradise Visitor Center" →
+  `mount-rainier-paradise-visitor-center`. A wrong slug shows "Location not
+  found".
+- **The location-day page needs hourly data.** A day with no `hours` shows
+  "No hourly data available for <date>" instead of the page.
+- **First load on the dev server is slow** (~20 s while Vite optimizes
+  dependencies). Wait for content, or pass `--timeout 60000`.
+
+## Formatting and checks
+
+- **Don't run `yarn prettier:fix`.** About 19 files under `src` were never
+  formatted, and it rewrites all of them. Format only what you changed:
+  `npx prettier --write <files>`. (`yarn lint` doesn't touch unrelated files.)
+- **Tests and the build don't type-check.** Run `yarn typecheck` too (the
+  pre-commit hook does).
+
+## Deploying
+
+- **"Push to dev"**: commit on the feature branch and push it, then merge
+  it into `dev` and push that. Render builds `dev` to
+  dev-weather-react.onrender.com. Production is `master` (DEPLOYMENT.md).
+
+  ```bash
+  git push origin <branch>
+  git checkout dev && git pull && git merge --no-ff <branch>
+  git push origin dev && git checkout <branch>
+  ```
