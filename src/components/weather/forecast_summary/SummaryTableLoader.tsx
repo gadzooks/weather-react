@@ -14,11 +14,11 @@ import type { OutletContextType } from '../../../App';
 import Breadcrumbs, { placesCrumb } from '../common/Breadcrumbs';
 import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
-import RegionTabs from './RegionTabs';
+import PageTabs, { shownTab } from '../common/PageTabs';
 import TripReports from '../location_details/TripReports';
 import { PullToRefresh } from '../../ui/PullToRefresh';
-import Webcams, { reloadWebcams } from '../webcams/Webcams';
-import PassConditions from '../passes/PassConditions';
+import { reloadWebcams } from '../webcams/Webcams';
+import CamsWithPasses from '../webcams/CamsWithPasses';
 import { regionWebcams } from '../../../model/webcams';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import { TAB_LABEL, usePageTab } from '../../../utils/usePageTab';
@@ -80,10 +80,10 @@ export function SummaryTableLoader() {
 
   // Tabs belong to a one-region grid, Cams only where it has cameras;
   // a new region opens on its forecast (the link drops ?tab=)
-  const activeRegionTab =
-    !regionFilter || (pageTab === 'cams' && cams.length === 0)
-      ? 'forecast'
-      : pageTab;
+  const hasTripReports = !!currentRegionData?.search_key;
+  const activeRegionTab = regionFilter
+    ? shownTab(pageTab, { hasCams: cams.length > 0, hasTripReports })
+    : 'forecast';
   usePageTitle([
     regionFilter && (currentRegionDescription || regionFilter),
     activeRegionTab !== 'forecast' && TAB_LABEL[activeRegionTab],
@@ -137,10 +137,12 @@ export function SummaryTableLoader() {
             allRegions={allRegions}
             onRegionChange={handleRegionChange}
           />
-          <RegionTabs
-            activeTab={activeRegionTab}
-            onTabChange={setActiveRegionTab}
+          <PageTabs
+            className='region-tabs'
+            active={activeRegionTab}
+            onChange={setActiveRegionTab}
             hasCams={cams.length > 0}
+            hasTripReports={hasTripReports}
           />
         </>
       )}
@@ -152,8 +154,10 @@ export function SummaryTableLoader() {
       {/* Cams tab (only when filtered, for regions with cameras) */}
       {regionKey && activeRegionTab === 'cams' && cams.length > 0 && (
         <div className='region-cams'>
-          <PassConditions passIds={PASSES_BY_REGION[regionKey] || []} />
-          <Webcams cams={cams} />
+          <CamsWithPasses
+            cams={cams}
+            passIds={PASSES_BY_REGION[regionKey] || []}
+          />
         </div>
       )}
       {/* Trip Reports tab (only when filtered) */}

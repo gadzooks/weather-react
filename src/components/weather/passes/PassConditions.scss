@@ -4,6 +4,28 @@
   margin: 0 0 8px;
 }
 
+.passes__title {
+  margin: 16px 0 2px;
+  color: var(--color-text-primary, #e8eaf0);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+// A summary line jumps here: clear of the status bar
+.pass-report {
+  scroll-margin-top: calc(var(--safe-top, 0px) + 8px);
+}
+
+// Reopening: "Opens Fri, May 22 ·" and "in 150 days" each stay whole
+.pass__nowrap {
+  white-space: nowrap;
+}
+
+// Summary lines: one short line each, 44px to tap
+.pass--summary {
+  padding: 4px 2px;
+}
+
 .passes__list {
   list-style: none;
   margin: 0;
@@ -84,6 +106,17 @@
   margin-top: 2px;
   color: var(--color-text-secondary, #b4b9c9);
   font-size: 0.9rem;
+}
+
+// Reopening: no line clamp, which would keep the countdown from wrapping
+// as a whole (each nowrap part becomes its own box in -webkit-box)
+.pass__details--reopening {
+  display: block;
+}
+
+// A reopening date WSDOT named: a fact, so the text colour
+.pass__details--known {
+  color: var(--color-text-primary, #e8eaf0);
 }
 
 // Chains required, closed: alerts, so alert red. The note ("except

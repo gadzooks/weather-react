@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import forecastReducer, {
@@ -70,6 +70,61 @@ it('shows no restrictions in green and chains required as chains', () => {
   expect(lines[1].querySelector('.pass__note')?.textContent).toBe(
     'except AWD/4WD',
   );
-  // Each line says a tap opens more
-  lines.forEach((line) => expect(line.textContent).toMatch(/Details ›$/));
+  // Each report says a tap opens WSDOT's
+  lines.forEach((line) => expect(line.textContent).toMatch(/WSDOT ›$/));
+  expect(lines[0].closest('li')?.id).toBe('pass-11');
+});
+
+it('summary lines are short and jump to the report further down', () => {
+  const store = configureStore({ reducer: { forecast: forecastReducer } });
+  store.dispatch(
+    setPasses([
+      report(11, 33, 'No restrictions'),
+      report(10, 24, 'Chains are required on all vehicles except AWD.'),
+    ]),
+  );
+  const { container } = render(
+    <Provider store={store}>
+      <PassConditions passIds={[11, 10]} variant='summary' />
+      <PassConditions passIds={[11, 10]} title='Pass reports' />
+    </Provider>,
+  );
+  const summary = container.querySelectorAll('.pass--summary');
+  expect(summary).toHaveLength(2);
+  // Name and status only: no temperature or road condition
+  expect(summary[1].textContent).toBe(
+    'Stevens PassChains required except AWD/4WDDetails ↓',
+  );
+  expect(summary[1].getAttribute('href')).toBe('#pass-10');
+  const scroll = vi.fn();
+  container.querySelector<HTMLElement>('#pass-10')!.scrollIntoView = scroll;
+  fireEvent.click(summary[1]);
+  expect(scroll).toHaveBeenCalled();
+  expect(window.location.hash).toBe('#pass-10');
+  expect(screen.getByRole('heading', { name: 'Pass reports' })).toBeTruthy();
+});
+
+it('puts passes closed for winter on one summary line', () => {
+  const store = configureStore({ reducer: { forecast: forecastReducer } });
+  const winter = (id: number, name: string) => ({
+    ...report(id, null, 'The pass is closed for the season.'),
+    name,
+  });
+  store.dispatch(
+    setPasses([
+      winter(2, 'Cayuse Pass SR 123'),
+      winter(3, 'Chinook Pass SR 410'),
+      report(16, 30, 'Traction tires advised'),
+    ]),
+  );
+  const { container } = render(
+    <Provider store={store}>
+      <PassConditions passIds={[3, 2, 16]} variant='summary' />
+    </Provider>,
+  );
+  const lines = [...container.querySelectorAll('.pass--summary')];
+  expect(lines.map((l) => l.querySelector('.pass__name')?.textContent)).toEqual(
+    [expect.any(String), 'Chinook, Cayuse'],
+  );
+  expect(lines[1].getAttribute('href')).toBe('#pass-3');
 });

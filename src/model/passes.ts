@@ -54,3 +54,25 @@ export function passPage(id: number): string {
     ? `https://wsdot.com/travel/real-time/mountainpasses/${name}`
     : 'https://wsdot.com/travel/real-time/mountainpasses';
 }
+
+/**
+ * When a pass closed for winter usually reopens, for the pass line until
+ * WSDOT names a date ("Usually reopens in late May · about 5 months away").
+ * WSDOT's feed has no reopening date, so this is a rough guide: check it
+ * against WSDOT's reopening history and adjust. `month` (1–12) and `day` are
+ * the start of the window, for the countdown; `label` is what the line says.
+ */
+export interface UsualReopening {
+  label: string;
+  month: number;
+  day?: number;
+}
+
+export const PASS_USUAL_REOPENING: Record<number, UsualReopening> = {
+  // Cayuse (SR 123) and Chinook (SR 410): WSDOT aims to open them before
+  // Memorial Day weekend; Cayuse is usually first
+  2: { label: 'in May', month: 5 },
+  3: { label: 'in late May', month: 5, day: 15 },
+  // North Cascades Highway (SR 20): spring, depending on the snow
+  7: { label: 'in April or May', month: 4 },
+};

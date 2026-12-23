@@ -262,12 +262,15 @@ for that location's day; tap the hike score (▾) for why it scored that way,
 in a row under it (`common/HikeScore`, one open at a time).
 
 **Location page** (`/location/:slug`): header with ‹ › between locations,
-alerts first, then Forecast / Trip Reports tabs. Forecast: the chart, then a
+alerts first, then Forecast / Cams / Trip Reports tabs (`common/PageTabs`;
+a tab shows only where it has something: Cams where the region has cameras,
+Trip Reports where there is a WTA region; no tab bar when only Forecast is left). Forecast: the chart, then a
 table with one row per day (day, condition over cloud, high over low, rain,
 hike, with the same ▾ reasons as the date page). Cams (only where the region
 has cameras): its webcams. Tap a day for the hourly page.
 
-**Webcams** (`/cams/:region`, and the location page's Cams tab): one card
+**Webcams** (`/cams/:region`, and the Cams tab of the location, location-day
+and one-region pages): one card
 per camera, image edge to edge with its name and source under it, "Updated
 8:24 pm · every 5 min" and Reload on top. Images reload every 5 minutes
 while on screen, and on a visit or return to the app only once 5 minutes
@@ -279,21 +282,27 @@ picture's edges (a dark disc, so they read on snow). Until the first step,
 "‹ Swipe for more cameras ›" sits on the picture, once ever. Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
 regions with cameras. Reached from 📷 in a grid region heading; a one-region
-grid (`/?region=…`) shows the same in its Cams tab. Above the
-cameras, one line per mountain pass: name, temperature, what it means
-("Traction tires advised"; green "No restrictions"; red "Chains required",
-followed by "except AWD/4WD" in plain text when WSDOT says so, or "Closed";
-muted "Closed for winter"), then road condition and report time, with
-"Details ›" in the link colour on the right.
+grid (`/?region=…`) shows the same in its Cams tab. Passes must not push the
+cameras down. Above the cameras, one short line per mountain pass: name and
+what it means ("Traction tires advised"; green "No restrictions"; red "Chains
+required", followed by "except AWD/4WD" in plain text when WSDOT says so, or
+"Closed"; muted "Closed for winter", one line for all of them: "Chinook,
+Cayuse"), with "Details ↓" in the link colour on the right; a tap jumps to
+its report. Below the cameras, "Pass reports": the same plus temperature,
+road condition and report time, or for a pass closed for winter when it
+reopens ("Opens Fri, May 22 · in 150 days", or "Usually reopens in late May ·
+about 5 months away"), with "WSDOT ›" on the right; a tap opens WSDOT's page.
 When WSDOT reports no temperature, this hour's forecast at the pass shows
-as "28° forecast". Tap for WSDOT's page.
+as "28° forecast".
 
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain
 windows), daylight hours as cards, charts behind "More details". Today it shows
 what Near me does instead of the card and hours: elevation, a passing "Updated",
 the headline, strip, now, tonight and 48 hours. If that can't load, the day
-view stays, under one line that says so with Try again.
+view stays, under one line that says so with Try again. Where the region has
+cameras, Forecast · Cams tabs sit under the alerts; the tab stays as you step
+through days.
 
 ## Light theme
 

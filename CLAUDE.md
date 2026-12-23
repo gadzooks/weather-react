@@ -195,7 +195,7 @@ ForecastResponse {
 ```
 App (loads forecast, banners, settings)
 ├── /                          SummaryTableLoader (region filter, filter criteria)
-│   ├── RegionTabs             (/?region=…: Forecast, Cams, Trip Reports)
+│   ├── PageTabs               (/?region=…: Forecast, Cams, Trip Reports)
 │   └── SummaryTable           (FilterBar + FilterSheet, weather grid)
 │       ├── Region             (one per region)
 │       │   └── Location       (row: alert badges + name, one DayCell per day)
@@ -210,8 +210,11 @@ App (loads forecast, banners, settings)
 
 Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
 (keyed by region name). `webcams/Webcams` shows them on `/cams/:regionSlug`
-and in the Cams tab of the location page and the one-region page (only for
-regions that have cameras). Cameras with the same `carousel` title (Snoqualmie,
+and in the Cams tab of the location page, the location-day page and the
+one-region page. The tabs are `common/PageTabs` everywhere: Cams only where the
+region has cameras, Trip Reports only where there is a WTA region
+(`wtaRegionKey`, region `search_key`; the day page has none), and no tab bar
+at all when only Forecast is left (`shownTab` falls back to it). Cameras with the same `carousel` title (Snoqualmie,
 Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
 one; it loads only the current camera and its neighbours. Round ‹ › on the
 picture's edges show it swipes, and "Swipe for more cameras" sits on the
@@ -231,8 +234,15 @@ count; chains with an AWD/4WD exception in every direction add the note
 "except AWD/4WD"). `model/passes.ts` maps WSDOT pass ids to regions and locations.
 Closed and chains-required become alerts (`features/forecast/passAlerts.ts`,
 ids `wsdot:<id>`, merged into the forecast like "My location", today only).
-`passes/PassConditions` shows one line per pass on `/cams/:regionSlug`, the
-Cams tab, and above the tabs on a pass location's page.
+Wherever there are cameras, `webcams/CamsWithPasses` puts one short line per
+pass above them (`PassConditions variant='summary'`: name and status;
+passes closed for winter share one line; "Details ↓" jumps down) and the full
+reports ("Pass reports": temperature, road condition, report time, or when it
+reopens; a tap opens WSDOT's page) below them, so passes don't push the
+cameras down. A pass location's page shows its own pass in full above the tabs.
+Reopening (`passReopening`): a date WSDOT's text names ("Opens Fri, May 22 ·
+in 150 days"), else the usual month (`PASS_USUAL_REOPENING` in
+`model/passes.ts`; the WSDOT API has no reopening field).
 WSDOT often has no temperature: the line then shows this hour's forecast at
 the pass (`PASS_FORECAST_LOCATION`, `utils/hourNow.ts`), marked "forecast".
 The Cams tab goes by the region that lists the location in `regions.byId`

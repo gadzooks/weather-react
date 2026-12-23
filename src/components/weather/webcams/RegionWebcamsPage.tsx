@@ -17,8 +17,8 @@ import {
 } from '../../../utils/useDayNavigation';
 import DayNavHeader from '../common/DayNavHeader';
 import { regionPath } from '../../../utils/region';
-import Webcams, { reloadWebcams } from './Webcams';
-import PassConditions from '../passes/PassConditions';
+import { reloadWebcams } from './Webcams';
+import CamsWithPasses from './CamsWithPasses';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import { usePageTitle } from '../../../utils/usePageTitle';
 import './RegionWebcamsPage.scss';
@@ -95,8 +95,10 @@ function RegionWebcamsPage() {
           className={`day-content${nav.dir ? ` day-content--from-${nav.dir}` : ''}`}
           style={dragStyle}
         >
-          <PassConditions passIds={PASSES_BY_REGION[region.name] || []} />
-          <Webcams cams={regionWebcams(region.name)} />
+          <CamsWithPasses
+            cams={regionWebcams(region.name)}
+            passIds={PASSES_BY_REGION[region.name] || []}
+          />
         </div>
       </PullToRefresh>
     </div>

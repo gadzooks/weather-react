@@ -10,8 +10,8 @@ const ALERT_LINK_EVENT = 'alert-link';
 /** Whether the address points at this alert (#id) */
 export const hashIs = (id: string) => window.location.hash === `#${id}`;
 
-/** Jump to the alert with this id on the current page and open it */
-export function jumpToAlert(id: string) {
+/** Put #id in the address without the router, and scroll to it */
+export function jumpTo(id: string) {
   const { pathname, search } = window.location;
   // Keep React Router's history state so back/forward still work
   window.history.replaceState(
@@ -19,12 +19,17 @@ export function jumpToAlert(id: string) {
     '',
     `${pathname}${search}#${id}`,
   );
+  document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+}
+
+/** Jump to the alert with this id on the current page and open it. Inside a
+ * closed group it isn't rendered yet: AlertItem scrolls to itself when it
+ * mounts. */
+export function jumpToAlert(id: string) {
+  jumpTo(id);
   window.dispatchEvent(
     new CustomEvent<string>(ALERT_LINK_EVENT, { detail: id }),
   );
-  // Inside a closed group it isn't rendered yet: AlertItem scrolls to itself
-  // when it mounts
-  document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
 }
 
 /** Call `onLink(id)` whenever an alert letter is followed; returns unsubscribe */

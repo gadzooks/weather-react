@@ -1,22 +1,32 @@
 // PassConditions.tsx
-// WSDOT pass reports, one line each: name, temperature and what it means for
-// a driver (utils/passStatus), then the road condition and the report time.
-// A tap opens WSDOT's page for the pass ("Details ›" on the right says so).
+// WSDOT pass reports, in two forms:
+//   summary  one short line per pass (name and what it means for a driver,
+//            utils/passStatus) above the cameras; a tap jumps to its report
+//            further down ("Details ↓"), so the cameras stay near the top
+//   full     the report: name, temperature, status, then the road condition
+//            and report time, or for a pass closed for winter when it opens
+//            again (passReopening); a tap opens WSDOT's page ("WSDOT ›")
 // Chains required and closed are red (they are alerts too:
 // features/forecast/passAlerts), with "except AWD/4WD" after it in plain text
-// when WSDOT says so; no restrictions green, closed for winter muted. Shows nothing until reports have loaded (or when
-// the API has none).
+// when WSDOT says so; no restrictions green, closed for winter muted. Shows
+// nothing until reports have loaded (or when the API has none).
 //
 // Temperature: WSDOT's reading; when it has none (often), this hour's
 // forecast at the pass (model/passes PASS_FORECAST_LOCATION), marked
 // "forecast" so the two aren't confused.
 
+import { Fragment } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import type { PassCondition } from '../../../interfaces/PassConditionInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import { PASS_FORECAST_LOCATION, passPage } from '../../../model/passes';
-import { passShortName, passStatus } from '../../../utils/passStatus';
+import {
+  passReopening,
+  passShortName,
+  passStatus,
+} from '../../../utils/passStatus';
 import { shortTime } from '../../../utils/alertDays';
+import { jumpTo } from '../../../utils/alertLink';
 import { forecastTempNow } from '../../../utils/hourNow';
 import './PassConditions.scss';
 
@@ -42,6 +52,63 @@ export function passTemp(
   return value === null ? null : { value, isForecast: true };
 }
 
+type Status = ReturnType<typeof passStatus>;
+
+/** "Chains required" in red, then "except AWD/4WD" in plain text */
+function PassStatusText({ status }: { status: Status }) {
+  return (
+    <span className='pass__status'>
+      <span className='pass__label'>{status.label}</span>
+      {status.note && (
+        <>
+          {/* The space outside: the line may break here */}{' '}
+          <span className='pass__note'>{status.note}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The id of a pass's full report, for the summary line to jump to */
+export const passReportId = (id: number) => `pass-${id}`;
+
+/** "Chinook Pass" → "Chinook", for a list of names */
+const bareName = (name: string) => passShortName(name).replace(/\s+Pass$/i, '');
+
+/** One line above the cameras: a tap jumps to the full report below. Two or
+ * more passes closed for winter share one line: "Chinook, Cayuse". */
+function PassSummary({ passes }: { passes: PassCondition[] }) {
+  const [pass] = passes;
+  const status = passStatus(pass);
+  const target = passReportId(pass.id);
+  const name =
+    passes.length > 1
+      ? passes.map((p) => bareName(p.name)).join(', ')
+      : passShortName(pass.name);
+  return (
+    <li>
+      <a
+        className={`pass pass--summary pass--${status.level}`}
+        href={`#${target}`}
+        onClick={(e) => {
+          e.preventDefault();
+          jumpTo(target);
+        }}
+      >
+        <span className='pass__body'>
+          <span className='pass__main'>
+            <span className='pass__name'>{name}</span>
+            <PassStatusText status={status} />
+          </span>
+        </span>
+        <span className='pass__more'>
+          Details <span aria-hidden='true'>↓</span>
+        </span>
+      </a>
+    </li>
+  );
+}
+
 function PassLine({
   pass,
   forecasts,
@@ -58,9 +125,10 @@ function PassLine({
     : [pass.roadCondition.replace(/\.$/, ''), updated && shortTime(updated)];
   const detailText = details.filter(Boolean).join(' · ');
   const temp = seasonal ? null : passTemp(pass, forecasts);
+  const reopening = passReopening(pass);
 
   return (
-    <li>
+    <li id={passReportId(pass.id)} className='pass-report'>
       <a
         className={`pass pass--${status.level}`}
         href={passPage(pass.id)}
@@ -81,32 +149,55 @@ function PassLine({
                 )}
               </span>
             )}
-            <span className='pass__status'>
-              <span className='pass__label'>{status.label}</span>
-              {status.note && (
-                <>
-                  {/* The space outside: the line may break here */}{' '}
-                  <span className='pass__note'>{status.note}</span>
-                </>
-              )}
-            </span>
+            <PassStatusText status={status} />
           </span>
           {detailText && <span className='pass__details'>{detailText}</span>}
+          {reopening && (
+            <span
+              className={`pass__details pass__details--reopening${reopening.isKnown ? ' pass__details--known' : ''}`}
+            >
+              {/* Breaks only between the date and the countdown */}
+              {reopening.parts.map((part, i) => (
+                <Fragment key={part}>
+                  {/* The space outside: the line may break here */}
+                  {i > 0 && ' '}
+                  <span className='pass__nowrap'>{part}</span>
+                </Fragment>
+              ))}
+            </span>
+          )}
         </span>
         <span className='pass__more'>
-          Details <span aria-hidden='true'>›</span>
+          WSDOT <span aria-hidden='true'>›</span>
         </span>
       </a>
     </li>
   );
 }
 
+/** One group per pass, except the passes closed for winter: one group, at
+ * the end, as they matter least */
+function summaryGroups(passes: PassCondition[]): PassCondition[][] {
+  const seasonal = passes.filter((p) => passStatus(p).level === 'seasonal');
+  const open = passes.filter((p) => passStatus(p).level !== 'seasonal');
+  if (seasonal.length < 2) return passes.map((p) => [p]);
+  return [...open.map((p) => [p]), seasonal];
+}
+
 interface PassConditionsProps {
   /** WSDOT pass ids, in the order to show them */
   passIds: number[];
+  /** summary: one line each, jumping to the full reports further down */
+  variant?: 'summary' | 'full';
+  /** A heading over the list, e.g. "Pass reports" below the cameras */
+  title?: string;
 }
 
-function PassConditions({ passIds }: PassConditionsProps) {
+function PassConditions({
+  passIds,
+  variant = 'full',
+  title,
+}: PassConditionsProps) {
   const passes = useAppSelector((state) => state.forecast.passes);
   const forecasts = useAppSelector(
     (state) => state.forecast.forecast?.forecasts.byId,
@@ -117,11 +208,19 @@ function PassConditions({ passIds }: PassConditionsProps) {
   if (shown.length === 0) return null;
 
   return (
-    <section className='passes' aria-label='Pass conditions from WSDOT'>
+    <section
+      className={`passes passes--${variant}`}
+      aria-label={title ? undefined : 'Pass conditions from WSDOT'}
+    >
+      {title && <h3 className='passes__title'>{title}</h3>}
       <ul className='passes__list'>
-        {shown.map((pass) => (
-          <PassLine key={pass.id} pass={pass} forecasts={forecasts} />
-        ))}
+        {variant === 'summary'
+          ? summaryGroups(shown).map((group) => (
+              <PassSummary key={group[0].id} passes={group} />
+            ))
+          : shown.map((pass) => (
+              <PassLine key={pass.id} pass={pass} forecasts={forecasts} />
+            ))}
       </ul>
     </section>
   );
