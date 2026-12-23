@@ -1,0 +1,132 @@
+// LoadingSkeleton.scss
+// The home grid's shape while the forecast loads. Widths in fr and %, so it
+// never scrolls sideways; one slow, shared pulse, still with reduced motion.
+
+.loading-skeleton {
+  --skeleton-block: rgba(255, 255, 255, 0.09);
+  --skeleton-head: var(--color-bg-elevated, #2d323d);
+  --skeleton-line: rgba(255, 255, 255, 0.07);
+  --skeleton-location-col: 32%;
+  --skeleton-days: 5;
+
+  padding: 0.5rem 0 0;
+}
+
+[data-theme='light'] .loading-skeleton {
+  --skeleton-block: rgba(0, 0, 0, 0.08);
+  --skeleton-head: #eceef2;
+  --skeleton-line: rgba(0, 0, 0, 0.07);
+}
+
+.loading-skeleton__status {
+  margin: 0 0 0.5rem;
+  padding: 0 0.75rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.loading-skeleton__grid {
+  background: var(--color-bg-surface, #242831);
+  border-radius: 8px;
+  overflow: hidden;
+  animation: loading-skeleton-pulse 1.6s ease-in-out infinite alternate;
+  // Fades out towards the bottom: there is more to come
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+@keyframes loading-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+.loading-skeleton__row {
+  display: grid;
+  grid-template-columns: var(--skeleton-location-col) repeat(
+      var(--skeleton-days),
+      minmax(0, 1fr)
+    );
+  align-items: center;
+  min-height: 52px;
+  border-top: 1px solid var(--skeleton-line);
+
+  &--head {
+    min-height: 48px;
+    background: var(--skeleton-head);
+    border-top: 0;
+  }
+}
+
+.loading-skeleton__name {
+  padding: 0 0.5rem 0 0.75rem;
+}
+
+.loading-skeleton__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  &--wide {
+    display: none;
+  }
+}
+
+.loading-skeleton__heading {
+  padding: 14px 0.75rem 8px;
+  border-top: 1px solid var(--skeleton-line);
+
+  .loading-skeleton__bar {
+    width: 40%;
+    height: 0.9rem;
+  }
+}
+
+.loading-skeleton__bar {
+  display: block;
+  height: 0.8rem;
+  border-radius: 4px;
+  background: var(--skeleton-block);
+
+  &--day {
+    width: 60%;
+    height: 0.7rem;
+  }
+
+  &--date {
+    width: 40%;
+    height: 0.7rem;
+  }
+
+  &--temp {
+    width: 50%;
+  }
+}
+
+.loading-skeleton__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--skeleton-block);
+}
+
+@media (min-width: 620px) {
+  .loading-skeleton {
+    --skeleton-location-col: minmax(160px, 22%);
+    --skeleton-days: 7;
+  }
+
+  .loading-skeleton__cell--wide {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-skeleton__grid {
+    animation: none;
+  }
+}

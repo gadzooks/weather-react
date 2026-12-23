@@ -7,7 +7,6 @@ import { BasePage } from './base.page';
 export class SummaryTablePage extends BasePage {
   // Loading state
   readonly loadingIndicator: Locator;
-  readonly loadingImage: Locator;
   readonly loadingText: Locator;
 
   // Error state
@@ -27,8 +26,7 @@ export class SummaryTablePage extends BasePage {
 
     // Loading selectors
     this.loadingIndicator = page.locator('.loading');
-    this.loadingImage = page.locator('.loading img');
-    this.loadingText = page.locator('.loading h2');
+    this.loadingText = page.locator('.loading [role=status]');
 
     // Error selectors
     this.errorContainer = page.locator('.error');
@@ -144,9 +142,7 @@ export class SummaryTablePage extends BasePage {
    * Click on a specific location
    */
   async clickLocation(locationName: string): Promise<void> {
-    await this.page
-      .locator('.location-row', { hasText: locationName })
-      .click();
+    await this.page.locator('.location-row', { hasText: locationName }).click();
   }
 
   /**
@@ -163,7 +159,7 @@ export class SummaryTablePage extends BasePage {
    */
   async assertLoading(): Promise<void> {
     await expect(this.loadingIndicator.first()).toBeVisible();
-    await expect(this.loadingText).toContainText('Weather loading');
+    await expect(this.loadingText).toContainText('Loading forecast');
   }
 
   /**

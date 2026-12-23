@@ -1,6 +1,5 @@
 // LocationDetail.tsx
 
-import { useState } from 'react';
 import '../../../css/weather-icons.css';
 import './LocationDetail.scss';
 import DayNavHeader from '../common/DayNavHeader';
@@ -27,8 +26,8 @@ import LocationDayTable from './LocationDayTable';
 import { hikeScore } from '../../../utils/hikeScore';
 import { usePageSwipe } from '../../../utils/useDayNavigation';
 import { regionPath } from '../../../utils/region';
-
-type TabType = 'forecast' | 'cams' | 'tripreports';
+import { TAB_LABEL, usePageTab } from '../../../utils/usePageTab';
+import { PageTitle } from '../../../utils/usePageTitle';
 
 /** Previous/next location (home-grid order) */
 export interface LocationNav {
@@ -79,7 +78,7 @@ function LocationDetail(props: LocationDetailProps) {
     locationSlug,
     nav = NO_NAV,
   } = props;
-  const [activeTab, setActiveTab] = useState<TabType>('forecast');
+  const [activeTab, setActiveTab] = usePageTab();
   const now = useAlertClock(props.alertsById);
 
   // Swipe left/right for the next/previous location
@@ -133,6 +132,7 @@ function LocationDetail(props: LocationDetailProps) {
       onTouchMove={swipe.onTouchMove}
       onTouchEnd={swipe.onTouchEnd}
     >
+      <PageTitle parts={[description, tab !== 'forecast' && TAB_LABEL[tab]]} />
       <DayNavHeader
         title={description}
         subtitle={regionName}

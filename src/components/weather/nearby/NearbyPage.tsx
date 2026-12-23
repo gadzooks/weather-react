@@ -22,6 +22,7 @@ import { PullToRefresh } from '../../ui/PullToRefresh';
 import RefreshButton from '../../ui/RefreshButton';
 import AlertDetail from '../alerts/AlertDetail';
 import ForecastDetail from './ForecastDetail';
+import { usePageTitle } from '../../../utils/usePageTitle';
 import './NearbyPage.scss';
 
 function OptIn() {
@@ -64,6 +65,8 @@ function NearbyPage() {
   // Straight from the weather service if it answered, else the ones that
   // came with the grid's "Near you" row
   const pointAlerts = useAppSelector((s) => s.forecast.point?.alerts);
+
+  usePageTitle(['Near me']);
 
   if (!enabled) return <OptIn />;
 

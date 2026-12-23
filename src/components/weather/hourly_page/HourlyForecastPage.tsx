@@ -10,6 +10,7 @@ import {
   Navigate,
 } from 'react-router-dom';
 import { format, parse } from 'fecha';
+import { usePageTitle } from '../../../utils/usePageTitle';
 import './HourlyForecastPage.scss';
 import type { HourlyForecastInterface } from '../../../interfaces/HourlyForecastInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
@@ -170,6 +171,10 @@ function HourlyForecastPage() {
     parsedDate && !isNaN(parsedDate.getTime())
       ? format(parsedDate, 'ddd, MMM D')
       : date || '';
+  usePageTitle([
+    locationDescription || locationName || location?.description,
+    formattedDate,
+  ]);
 
   // Hourly data comes from the forecast already in Redux, so this re-runs
   // after a refresh too

@@ -226,6 +226,10 @@ quietly; a status line shows only while finding the position or when an
 update fails, and the last forecast stays visible with its age ("Showing the
 forecast from 2 h ago").
 
+**Loading**: the first load (no cached forecast) shows the home grid's shape
+in soft placeholder blocks, one slow pulse (still with reduced motion), under
+"Loading forecast…". No other spinner while it shows.
+
 **Refresh**: a forecast over an hour old refreshes by itself on open, on
 return to the app and on coming back online; nothing asks first. Only a
 failure shows ("Failed to update forecast", with Retry, stuck to the top of

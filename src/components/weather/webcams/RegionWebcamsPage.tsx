@@ -20,6 +20,7 @@ import { regionPath } from '../../../utils/region';
 import Webcams, { reloadWebcams } from './Webcams';
 import PassConditions from '../passes/PassConditions';
 import { PASSES_BY_REGION } from '../../../model/passes';
+import { usePageTitle } from '../../../utils/usePageTitle';
 import './RegionWebcamsPage.scss';
 
 /** Path of a region's webcams page */
@@ -57,6 +58,7 @@ function RegionWebcamsPage() {
   });
 
   const region = regionSlug ? camRegions.get(regionSlug) : undefined;
+  usePageTitle([region && `${region.description} webcams`]);
   if (!region) {
     return (
       <div className='region-webcams-page'>

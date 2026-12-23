@@ -14,7 +14,7 @@ import { useNearbyUpdates } from './app/useNearby';
 import { NEAR_ME_PATH } from './utils/launch';
 import { ErrorState } from './components/ui/ErrorState';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
-import weatherLoading from './images/weather-loading.gif';
+import LoadingSkeleton from './components/ui/LoadingSkeleton';
 import BottomNav from './components/weather/common/BottomNav';
 import { SettingsDrawer } from './components/weather/settings/SettingsDrawer';
 import { OfflineStatusBanner } from './components/weather/forecast_summary/OfflineStatusBanner';
@@ -112,19 +112,15 @@ export function App() {
       />
     );
   } else {
-    page = (
-      <div className='loading'>
-        <h2>Weather loading...</h2>
-        <img src={weatherLoading} alt='' />
-      </div>
-    );
+    page = <LoadingSkeleton />;
   }
 
   return (
     <div className='theme font-loader'>
       {/* New pages open at the top; history back returns to where you were */}
       <ScrollRestoration />
-      {!isNearMe && <RefreshSpinner />}
+      {/* The loading screen says so itself before the first forecast */}
+      {!isNearMe && appState.forecast && <RefreshSpinner />}
       <UpdateToast />
       <div className='container'>
         {/* Global offline/cached data banner - shows on all pages but Near me */}

@@ -1,6 +1,6 @@
 // SummaryTableLoader.tsx
 
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   useOutletContext,
   useSearchParams,
@@ -14,13 +14,15 @@ import type { OutletContextType } from '../../../App';
 import Breadcrumbs, { placesCrumb } from '../common/Breadcrumbs';
 import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
-import RegionTabs, { type RegionTabType } from './RegionTabs';
+import RegionTabs from './RegionTabs';
 import TripReports from '../location_details/TripReports';
 import { PullToRefresh } from '../../ui/PullToRefresh';
 import Webcams, { reloadWebcams } from '../webcams/Webcams';
 import PassConditions from '../passes/PassConditions';
 import { regionWebcams } from '../../../model/webcams';
 import { PASSES_BY_REGION } from '../../../model/passes';
+import { TAB_LABEL, usePageTab } from '../../../utils/usePageTab';
+import { usePageTitle } from '../../../utils/usePageTitle';
 import './SummaryTableLoader.scss';
 
 export function SummaryTableLoader() {
@@ -35,8 +37,7 @@ export function SummaryTableLoader() {
   } = useOutletContext<OutletContextType>();
   const [searchParams] = useSearchParams();
   const regionFilter = searchParams.get('region');
-  const [activeRegionTab, setActiveRegionTab] =
-    useState<RegionTabType>('forecast');
+  const [pageTab, setActiveRegionTab] = usePageTab();
   const appState = useAppSelector((state) => state.forecast);
 
   const matchedAreas: MatchedAreas = useMemo(
@@ -77,10 +78,16 @@ export function SummaryTableLoader() {
   const regionKey = currentRegionData?.name;
   const cams = regionWebcams(regionKey);
 
-  // Reset tab to forecast when region filter changes
-  useEffect(() => {
-    setActiveRegionTab('forecast');
-  }, [regionFilter]);
+  // Tabs belong to a one-region grid, Cams only where it has cameras;
+  // a new region opens on its forecast (the link drops ?tab=)
+  const activeRegionTab =
+    !regionFilter || (pageTab === 'cams' && cams.length === 0)
+      ? 'forecast'
+      : pageTab;
+  usePageTitle([
+    regionFilter && (currentRegionDescription || regionFilter),
+    activeRegionTab !== 'forecast' && TAB_LABEL[activeRegionTab],
+  ]);
 
   const handleRegionChange = (regionSlug: string) => {
     navigate(`/?region=${regionSlug}`);

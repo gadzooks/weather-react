@@ -30,11 +30,13 @@ interface RenderOptions {
   region?: string;
   /** The grid's region key, as LocationDetailWrapper passes it */
   regionKey?: string;
+  /** The page's URL, for ?tab= */
+  url?: string;
 }
 
 function renderDetail(
   startIndex = 0,
-  { region = 'snowqualmie_region', regionKey }: RenderOptions = {},
+  { region = 'snowqualmie_region', regionKey, url = '/' }: RenderOptions = {},
 ) {
   const response = mockWeatherForecastNormalized()
     .data as unknown as ForecastResponse;
@@ -70,7 +72,7 @@ function renderDetail(
     forecast,
     ...render(
       <Provider store={store}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[url]}>
           <LocationDetail {...props} />
         </MemoryRouter>
       </Provider>,
@@ -130,4 +132,36 @@ it("goes by the grid's region key over the location's own field", () => {
     regionKey: 'mt_rainier',
   });
   expect(queryByRole('button', { name: 'Cams' })).not.toBeNull();
+});
+
+describe('tab in the URL', () => {
+  afterEach(() => {
+    document.title = 'Weather';
+  });
+
+  it('opens on the tab in ?tab=, and names it in the page title', () => {
+    const { getByRole, container } = renderDetail(0, { url: '/?tab=cams' });
+    expect(getByRole('button', { name: 'Cams' }).className).toContain('active');
+    expect(container.querySelectorAll('.webcams img').length).toBeGreaterThan(
+      0,
+    );
+    expect(document.title).toBe('Cle Elum Area1 · Cams · Weather');
+  });
+
+  it('shows the forecast for ?tab=cams where there are no cameras', () => {
+    const { getByRole } = renderDetail(0, {
+      region: 'cities',
+      url: '/?tab=cams',
+    });
+    expect(getByRole('button', { name: 'Forecast' }).className).toContain(
+      'active',
+    );
+    expect(document.title).toBe('Cle Elum Area1 · Weather');
+  });
+
+  it('names a tab picked on the page in the title', () => {
+    const { getByRole } = renderDetail();
+    fireEvent.click(getByRole('button', { name: 'Trip Reports' }));
+    expect(document.title).toBe('Cle Elum Area1 · Trip Reports · Weather');
+  });
 });

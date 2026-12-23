@@ -83,7 +83,8 @@ Routes (SummaryTableLoader, NearbyPage, DateDetail, LocationDetailWrapper, Hourl
 ```
 
 `App` loads the forecast once for every route: Redux → localStorage cache →
-API. It renders the loading/error state itself, so routes can assume
+API. It renders the loading state (`ui/LoadingSkeleton`, the grid's shape in
+placeholder blocks under "Loading forecast…") and the error state itself, so routes can assume
 `state.forecast.forecast` is set. Routes get `{ showAqi, refreshForecast }`
 from `useOutletContext<OutletContextType>()` (exported from `App.tsx`); use
 `refreshForecast` for any refresh/retry/pull-to-refresh. The refresh-error
@@ -244,7 +245,11 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 
 **Settings** has a share icon beside ✕ (`common/ShareButton`,
 `utils/sharePage.ts`: the share sheet, else it copies the link and says "Link
-copied"). **Settings → About** shows how long ago the app and the Worker were deployed,
+copied"). It shares the URL and `document.title`, so both name the page:
+the Forecast / Cams / Trip Reports tab is in the URL (`?tab=cams`,
+`?tab=trip-reports`; `utils/usePageTab.ts`, forecast never written, switching
+replaces the history entry, stepping locations keeps it), and every route
+sets its title with `utils/usePageTitle.ts` ("Bonney Lake · Cams · Weather"). **Settings → About** shows how long ago the app and the Worker were deployed,
 the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
 `__BUILD_INFO__`); the Worker's time is from `GET /health` → `build` (written at
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
