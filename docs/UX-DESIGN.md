@@ -277,9 +277,12 @@ while on screen, and on a visit or return to the app only once 5 minutes
 have passed (paused in the background and offline). Reload answers the tap:
 "Reloading…", and each picture dims until its new image is in. A pass road
 with many cameras (Snoqualmie, Stevens) is one carousel: swipe or ‹ West /
-East ›, with the place, milepost and "5 of 18" between them, and round ‹ › on the
-picture's edges (a dark disc, so they read on snow). Until the first step,
-"‹ Swipe for more cameras ›" sits on the picture, once ever. Images load only when shown; big ones (over
+East › (small, in the link colour), with the camera's name over its road and
+milepost ("I-90, milepost 58", semibold) between them, and round ‹ › on the
+picture's edges (a dark disc, so they read on snow). On every visit, until
+the first step, "‹ Swipe for more cameras ›" sits on the picture. A tap on a
+picture asks before leaving the app: "See this camera on WSDOT?" with Cancel
+and Open on WSDOT ›, on the picture itself. Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
 regions with cameras. Reached from 📷 in a grid region heading; a one-region
 grid (`/?region=…`) shows the same in its Cams tab. Passes must not push the

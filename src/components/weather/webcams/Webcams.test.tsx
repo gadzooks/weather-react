@@ -197,40 +197,39 @@ describe('pass carousel', () => {
 
   it('opens at the summit, loads only the cameras next to it, and steps', () => {
     render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
-    expect(screen.getByText('I-90, milepost 52 · 5 of 18')).toBeTruthy();
+    expect(screen.getByText('I-90, milepost 52')).toBeTruthy();
     expect(images()).toEqual([
       'Franklin Falls',
       'Snoqualmie Pass summit',
       'East of the summit',
     ]);
     step(/^East: East of the summit/);
-    expect(screen.getByText('I-90, milepost 53 · 6 of 18')).toBeTruthy();
+    expect(screen.getByText('I-90, milepost 53')).toBeTruthy();
+    expect(screen.queryByText(/of 18/)).toBeNull();
   });
 
   it('stops at both ends', () => {
     render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
-    for (let i = 0; i < 4; i += 1) step(/^West/);
-    expect(screen.getByText(/1 of 18/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^West/ })).toBeDisabled();
-    for (let i = 0; i < 17; i += 1) step(/^East/);
-    expect(screen.getByText(/18 of 18/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^East/ })).toBeDisabled();
+    for (let i = 0; i < 4; i += 1) step(/^West(:|$)/);
+    expect(screen.getByRole('button', { name: /^West(:|$)/ })).toBeDisabled();
+    for (let i = 0; i < 17; i += 1) step(/^East(:|$)/);
+    expect(screen.getByRole('button', { name: /^East(:|$)/ })).toBeDisabled();
   });
 
   describe('showing that it swipes', () => {
     beforeEach(() => localStorage.clear());
     const hint = () => screen.queryByText('Swipe for more cameras');
 
-    it('says to swipe until the first step, then never again', () => {
+    it('says to swipe on every visit, until the first step', () => {
       const { unmount } = render(
         <Webcams cams={regionWebcams('snowqualmie_region')} />,
       );
       expect(hint()).not.toBeNull();
-      step(/^East/);
+      step(/^East(:|$)/);
       expect(hint()).toBeNull();
       unmount();
       render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
-      expect(hint()).toBeNull();
+      expect(hint()).not.toBeNull();
     });
 
     it('has ‹ › on the picture edges that step, none past the ends', () => {
@@ -240,9 +239,8 @@ describe('pass carousel', () => {
       const edge = (side: string) =>
         container.querySelector(`.webcam-carousel__edge--${side}`);
       fireEvent.click(edge('next')!);
-      expect(screen.getByText(/6 of 18/)).toBeTruthy();
+      expect(screen.getByText('I-90, milepost 53')).toBeTruthy();
       for (let i = 0; i < 5; i += 1) fireEvent.click(edge('prev')!);
-      expect(screen.getByText(/1 of 18/)).toBeTruthy();
       expect(edge('prev')).toBeNull();
       expect(edge('next')).not.toBeNull();
     });
@@ -258,7 +256,25 @@ describe('pass carousel', () => {
       );
     });
     render(<Webcams cams={regionWebcams('central_cascades')} />);
-    expect(screen.getByText(/4 of 6/)).toBeTruthy();
+    expect(screen.getByText(/^US 2, milepost 65/)).toBeTruthy();
     expect(screen.getByText('Blewett Pass summit (US 97)')).toBeTruthy();
   });
+});
+
+it('asks before opening the camera on its source page', () => {
+  render(<Webcams cams={regionWebcams('snowqualmie_region')} />);
+  const picture = screen.getByRole('button', {
+    name: 'Snoqualmie Pass summit, open on WSDOT',
+  });
+  expect(screen.queryByRole('link', { name: /Open on WSDOT/ })).toBeNull();
+  fireEvent.click(picture);
+  const open = screen.getByRole('link', { name: /Open on WSDOT/ });
+  expect(open.getAttribute('target')).toBe('_blank');
+  expect(open.getAttribute('href')).toMatch(/^https:/);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('link', { name: /Open on WSDOT/ })).toBeNull();
+  // Stepping to another camera cancels the question
+  fireEvent.click(picture);
+  fireEvent.click(screen.getByRole('button', { name: /^East(:|$)/ }));
+  expect(screen.queryByRole('link', { name: /Open on WSDOT/ })).toBeNull();
 });

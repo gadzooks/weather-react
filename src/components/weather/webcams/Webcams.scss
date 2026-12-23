@@ -107,6 +107,79 @@
 }
 
 // Holds the space while the image loads, so the list doesn't jump
+// The picture and the question that sits on it
+.webcam__picture {
+  position: relative;
+}
+
+// The image is a button: a tap asks before leaving for the source's page
+.webcam__open {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+// "See this camera on WSDOT?": over the picture, above the carousel's
+// edge arrows. White on a dark scrim, so the same in both themes.
+.webcam__ask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  text-align: center;
+}
+
+.webcam__ask-text {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.webcam__ask-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.webcam__ask-cancel,
+.webcam__ask-open {
+  display: inline-flex;
+  align-items: center;
+  // Flex drops the space before the ›
+  gap: 0.3em;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.webcam__ask-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: #fff;
+}
+
+.webcam__ask-open {
+  border: 0;
+  background: #6b9bd1;
+  color: #10141c;
+}
+
 .webcam__frame--loading img {
   aspect-ratio: 4 / 3;
 }

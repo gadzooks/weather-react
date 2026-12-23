@@ -6,15 +6,15 @@
 //
 // Swiping has to be found: round ‹ › on the picture's edges show there is
 // more either way (a tap steps too), and "Swipe for more cameras" sits on
-// the picture until the first step, in any carousel (saved, so once only).
+// the picture on every visit until the first step in this carousel.
+//
+// Under the picture: ‹ West, the camera's name over its place ("I-90,
+// milepost 58"), East ›.
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { Webcam } from '../../../model/webcams';
-import { loadFlag, saveFlag } from '../../../features/forecast/pointForecast';
 import WebcamPicture, { type WebcamPictureProps } from './WebcamPicture';
 import './WebcamCarousel.scss';
-
-export const LS_WEBCAM_SWIPED_KEY = 'webcamCarouselSwiped';
 
 interface WebcamCarouselProps extends Omit<WebcamPictureProps, 'cam'> {
   title: string;
@@ -28,9 +28,7 @@ function WebcamCarousel({ title, cams, ...pictureProps }: WebcamCarouselProps) {
       cams.findIndex((cam) => cam.start),
     ),
   );
-  const [hasSwiped, setHasSwiped] = useState(() =>
-    loadFlag(LS_WEBCAM_SWIPED_KEY),
-  );
+  const [hasSwiped, setHasSwiped] = useState(false);
   const stripRef = useRef<HTMLUListElement>(null);
   // Where a button press is scrolling to: the cameras passed on the way
   // must not become the current one
@@ -46,10 +44,7 @@ function WebcamCarousel({ title, cams, ...pictureProps }: WebcamCarouselProps) {
   // A new camera: the user has found how to step, the hint can go
   const show = (next: number) => {
     setIndex(next);
-    if (next !== index && !hasSwiped) {
-      setHasSwiped(true);
-      saveFlag(LS_WEBCAM_SWIPED_KEY, true);
-    }
+    if (next !== index) setHasSwiped(true);
   };
 
   const goTo = (next: number) => {
@@ -99,7 +94,11 @@ function WebcamCarousel({ title, cams, ...pictureProps }: WebcamCarouselProps) {
           {cams.map((c, i) => (
             <li key={c.image} className='webcam-carousel__slide'>
               {Math.abs(i - index) <= 1 && (
-                <WebcamPicture cam={c} {...pictureProps} />
+                <WebcamPicture
+                  cam={c}
+                  isCurrent={i === index}
+                  {...pictureProps}
+                />
               )}
             </li>
           ))}
@@ -147,9 +146,7 @@ function WebcamCarousel({ title, cams, ...pictureProps }: WebcamCarouselProps) {
         </button>
         <div className='webcam-carousel__caption' aria-live='polite'>
           <span className='webcam__label'>{cam.label}</span>
-          <span className='webcam__source'>
-            {cam.place} · {index + 1} of {cams.length}
-          </span>
+          <span className='webcam-carousel__place'>{cam.place}</span>
         </div>
         <button
           type='button'

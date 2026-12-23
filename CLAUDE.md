@@ -218,8 +218,9 @@ at all when only Forecast is left (`shownTab` falls back to it). Cameras with th
 Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
 one; it loads only the current camera and its neighbours. Round ‹ › on the
 picture's edges show it swipes, and "Swipe for more cameras" sits on the
-picture until the user's first step in any carousel (`webcamCarouselSwiped`
-in localStorage).
+picture on every visit until the first step in that carousel. Tapping a
+picture asks first ("See this camera on WSDOT?" with Cancel / Open on WSDOT ›,
+over the picture, in `WebcamPicture`); stepping away cancels it.
 Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 (`tapToLoad`) wait for a tap. `useWebcamStamp` reloads them every
 `WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
