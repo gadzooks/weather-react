@@ -15,7 +15,7 @@
   // of the 34px, so the buttons stay clear of it and the bar is a third
   // shorter than with the full inset
   padding: 0 env(safe-area-inset-right, 0px)
-    calc(env(safe-area-inset-bottom, 0px) * 0.5) env(safe-area-inset-left, 0px);
+    calc(var(--safe-bottom, 0px) * 0.5) env(safe-area-inset-left, 0px);
   box-sizing: border-box;
   background: var(--color-bg-elevated, #2d323d);
   border-top: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.07));

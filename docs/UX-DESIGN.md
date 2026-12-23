@@ -128,8 +128,7 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   (`common/Breadcrumbs`, compact: "⌂ › North Cascades", 0.9rem, every
   crumb a link in semibold accent, separators in muted text, not faded;
   the page itself is the title, not a crumb), then ‹ · title / subtitle ·
-  ›, all 44px. The trail line ends with a share icon (`common/ShareButton`;
-  on the location-day page it has that line to itself). Places is always a home icon (`placesCrumb`, labelled
+  ›, all 44px. Places is always a home icon (`placesCrumb`, labelled
   "Places"). Used by the date, location, location-day and webcams pages.
   The trail's Places works like the bottom bar's (`useGoHome`). The
   location-day page has no separate trail: the trail is its title
@@ -202,13 +201,12 @@ when it matters. Lows live on the day pages and in the filter. Weekends
 tinted. The bottom bar's Filter opens a sheet; non-matching cells fade, and
 a one-line summary of the active filter (tap to edit, ✕ to clear) sits above
 the grid. With no filter on, nothing sits above the grid but the one-time
-"📍 My location" button. Share sits in the grid's "Location" corner. Tap a cell for that location's day; a date header
+"📍 My location" button. Tap a cell for that location's day; a date header
 for that date; a location name for the location.
 
 **Near me** (`/near-me`): the next hours where you are, and where the app opens
 once "My location" is on. Its first line names the nearest town ("2 mi NE of
-North Bend", or just "North Bend" within a mile) and the elevation, with
-share at its end; the grid's
+North Bend", or just "North Bend" within a mile) and the elevation; the grid's
 row says "Near North Bend" instead of "My location". One sentence leads, in the largest type in the app:
 "Rain in about 40 min", "Rain for about 90 min", "Dry until about 7pm",
 "Rain tonight". It always says "about", gets rounder with distance, and puts

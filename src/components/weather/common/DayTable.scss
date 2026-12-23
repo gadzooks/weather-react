@@ -20,7 +20,7 @@ table.day-table {
 
   thead th {
     position: sticky;
-    top: 0;
+    top: var(--safe-top, 0px); // below the status bar
     z-index: 1;
     padding: 10px 6px;
     background: #2d323d;

@@ -296,15 +296,6 @@ table.table {
     left: 28px;
   }
 
-  // "Location" with share under it (full grid only): side by side they
-  // don't fit the 100px corner on a phone
-  .location-header__inner {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
   // Body alerts column - sticky when alerts are present with iOS blur
   td.alerts-cell {
     position: sticky;

@@ -1,6 +1,6 @@
 // ShareButton.scss
-// A quiet accent icon. The 44px touch target comes from padding cancelled by
-// negative margin, so the line it sits on keeps its own height.
+// A quiet accent icon with a 44px touch target (padding cancelled by negative
+// margin).
 
 .share {
   position: relative;
@@ -50,15 +50,8 @@
   color: #8fd694;
   font-size: 0.9rem;
   font-weight: 600;
+  right: -6px;
   white-space: nowrap;
-
-  &--right {
-    right: -6px;
-  }
-
-  &--left {
-    left: -6px;
-  }
 
   &:empty {
     display: none;

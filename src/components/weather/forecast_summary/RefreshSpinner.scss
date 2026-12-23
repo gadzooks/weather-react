@@ -1,6 +1,6 @@
 .refresh-spinner {
   position: fixed;
-  top: 16px;
+  top: calc(16px + var(--safe-top, 0px));
   right: 16px;
   display: flex;
   align-items: center;

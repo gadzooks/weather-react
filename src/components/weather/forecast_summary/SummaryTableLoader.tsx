@@ -12,7 +12,6 @@ import SummaryTable, { type SummaryTableProps } from './SummaryTable';
 import { useAppSelector } from '../../../app/hooks';
 import type { OutletContextType } from '../../../App';
 import Breadcrumbs, { placesCrumb } from '../common/Breadcrumbs';
-import ShareButton from '../common/ShareButton';
 import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
 import RegionTabs, { type RegionTabType } from './RegionTabs';
@@ -120,15 +119,12 @@ export function SummaryTableLoader() {
     <PullToRefresh onRefresh={refresh}>
       {regionFilter && (
         <>
-          <div className='region-title'>
-            <Breadcrumbs
-              items={[
-                placesCrumb(),
-                { label: currentRegionDescription || regionFilter },
-              ]}
-            />
-            <ShareButton />
-          </div>
+          <Breadcrumbs
+            items={[
+              placesCrumb(),
+              { label: currentRegionDescription || regionFilter },
+            ]}
+          />
           <RegionNavigation
             currentRegion={regionFilter}
             allRegions={allRegions}

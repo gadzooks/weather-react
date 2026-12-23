@@ -46,6 +46,7 @@
     "serve": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest watch",
+    "test:iphone": "playwright test -c playwright.iphone.config.ts",
     "test:coverage": "vitest run --coverage",
     "heroku-prebuild": "npm config set ignore-scripts true",
     "typecheck": "tsc --noEmit",
