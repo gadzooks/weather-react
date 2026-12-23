@@ -95,12 +95,6 @@
       color: var(--nearby-text);
     }
   }
-
-  // Its 44px target spills 11px each side: clear of Try again, on screen
-  .share {
-    margin: 0 0 0 auto;
-    padding-left: 11px;
-  }
 }
 
 .nearby-refresh {
@@ -325,7 +319,7 @@
 
   thead th {
     position: sticky;
-    top: 0;
+    top: var(--safe-top, 0px); // below the status bar
     z-index: 1;
     height: 36px;
     border-top: 0;

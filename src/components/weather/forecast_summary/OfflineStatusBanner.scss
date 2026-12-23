@@ -1,6 +1,6 @@
 .offline-banner {
   position: sticky;
-  top: 0;
+  top: var(--safe-top, 0px); // below the status bar
   z-index: 100;
   background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
   color: white;

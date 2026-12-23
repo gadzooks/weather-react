@@ -153,18 +153,3 @@
     }
   }
 }
-
-// A one-region grid's title (the full-size trail) with share at its end
-.region-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 0.75rem;
-  padding-right: 11px; // the icon's touch target stays on screen
-
-  .breadcrumbs {
-    margin-bottom: 0;
-    min-width: 0;
-  }
-}

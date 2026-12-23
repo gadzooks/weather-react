@@ -1,6 +1,6 @@
 .refresh-error-banner {
   position: sticky;
-  top: 0;
+  top: var(--safe-top, 0px); // below the status bar
   z-index: 900;
   background: var(--color-warning, #ff9800);
   color: #1a1a1a; // white fails contrast on amber

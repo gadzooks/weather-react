@@ -8,7 +8,12 @@
   /* The bottom bar (common/BottomNav) and the home-indicator inset under it.
      In rem so it grows with the font-size setting. */
   /* One 44px row, plus half the home-indicator inset (BottomNav.scss) */
-  --bottom-nav-height: calc(2.75rem + env(safe-area-inset-bottom, 0px) * 0.5);
+  --bottom-nav-height: calc(2.75rem + var(--safe-bottom) * 0.5);
+  /* The status bar / Dynamic Island and the home indicator, when installed to
+     the home screen (black-translucent status bar). Use these, not env(), so
+     the iPhone layout test (e2e/iphone) can set an iPhone's insets. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 html {
@@ -226,7 +231,7 @@ td.day-cell,
 /* Installed to the home screen the status bar is translucent: keep content
    clear of it and of the notch / home indicator */
 .theme > .container {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
   /* Scroll the last content clear of the bottom bar */

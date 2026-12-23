@@ -34,40 +34,7 @@ exports[`renders a snapshot 1`] = `
             <td
               class="location-header"
             >
-              <span
-                class="location-header__inner"
-              >
-                Location
-                <span
-                  class="share"
-                >
-                  <button
-                    aria-label="Share this page"
-                    class="share__btn"
-                    title="Share this page"
-                    type="button"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M12 3v12"
-                      />
-                      <path
-                        d="M7.5 7.5 12 3l4.5 4.5"
-                      />
-                      <path
-                        d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"
-                      />
-                    </svg>
-                  </button>
-                  <span
-                    class="share__note share__note--left"
-                    role="status"
-                  />
-                </span>
-              </span>
+              Location
             </td>
             <td
               align="center"

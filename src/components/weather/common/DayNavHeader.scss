@@ -1,25 +1,5 @@
 // DayNavHeader.scss
 
-// The compact trail, and the share icon at the line's right end
-.day-nav-header__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 24px;
-  margin-bottom: 2px;
-  padding-right: 11px; // the icon's touch target stays on screen
-
-  .breadcrumbs.breadcrumbs--compact {
-    margin: 0;
-    min-width: 0;
-  }
-
-  .share {
-    margin-left: auto;
-  }
-}
-
 .day-nav-header {
   display: grid;
   grid-template-columns: 44px 1fr 44px;

@@ -8,6 +8,7 @@
   right: 0;
   z-index: 1000;
   padding: 1rem;
+  padding-top: calc(1rem + var(--safe-top, 0px)); // below the status bar
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);

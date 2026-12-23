@@ -43,6 +43,7 @@ yarn preview             # Preview production build on port 8080
 yarn test                # Run tests once
 yarn test:watch          # Watch mode for tests
 yarn test:coverage       # Generate coverage report
+yarn test:iphone         # Layout on an iPhone 16 Pro Max home-screen app (Playwright, WebKit)
 
 # Code Quality
 yarn typecheck           # TypeScript (neither tests nor the build check types)
@@ -241,10 +242,9 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 - **Retry logic:** 6 retries with 10-second timeout per request
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
 
-**Share** (`common/ShareButton`, `utils/sharePage.ts`: the share sheet, else
-it copies the link and says "Link copied") is on every page's top line: the
-end of `DayNavHeader`'s trail line, Near me's top line, the one-region grid's
-title, the full grid's "Location" corner, and beside ✕ in Settings. **Settings → About** shows how long ago the app and the Worker were deployed,
+**Settings** has a share icon beside ✕ (`common/ShareButton`,
+`utils/sharePage.ts`: the share sheet, else it copies the link and says "Link
+copied"). **Settings → About** shows how long ago the app and the Worker were deployed,
 the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.config.ts` as
 `__BUILD_INFO__`); the Worker's time is from `GET /health` → `build` (written at
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
@@ -290,6 +290,15 @@ docs/UX-DESIGN.md, imported here:
 - **Location:** Tests co-located with components in `src/components/weather/` and `src/utils/`
 - **Testing Library:** React Testing Library 16.x for component tests
 - **Coverage:** V8 coverage tool (run `yarn test:coverage`)
+- **iPhone layout:** `yarn test:iphone` (`playwright.iphone.config.ts`,
+  `e2e/iphone/`): WebKit at 440 × 956 with the iPhone 16 Pro Max's insets
+  (62pt status bar and Dynamic Island, 34pt home indicator). Nothing to tap
+  under the status bar, no sideways scroll, the bottom bar and the Settings
+  header in place. It uses the dev server and a seeded forecast
+  (`scripts/testForecast.mjs`), no API. Not in the pre-commit hook or CI.
+  Safe-area insets go through `--safe-top` / `--safe-bottom` (`index.css`),
+  never `env()` directly, so the test can set them. Anything fixed or sticky
+  at the top uses `top: var(--safe-top)`.
 
 ## Important Implementation Details
 

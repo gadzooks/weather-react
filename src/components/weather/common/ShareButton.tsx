@@ -1,8 +1,7 @@
 // ShareButton.tsx
 // Share the page you're on (utils/sharePage): the phone's share sheet, else
 // it copies the link and says so for a moment ("Link copied", under the
-// button). The icon is 20-22px; its 44px touch target adds no visual space,
-// so it can sit at the end of a breadcrumb line or a table heading.
+// button). In the Settings drawer's header, beside ✕.
 
 import { useEffect, useRef, useState } from 'react';
 import { sharePage, type ShareResult } from '../../../utils/sharePage';
@@ -24,16 +23,7 @@ function ShareIcon() {
   );
 }
 
-interface ShareButtonProps {
-  className?: string;
-  /** Which edge of the button the "Link copied" note lines up with */
-  noteAlign?: 'left' | 'right';
-}
-
-function ShareButton({
-  className = '',
-  noteAlign = 'right',
-}: ShareButtonProps) {
+function ShareButton({ className = '' }: { className?: string }) {
   const [note, setNote] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -56,7 +46,7 @@ function ShareButton({
       >
         <ShareIcon />
       </button>
-      <span className={`share__note share__note--${noteAlign}`} role='status'>
+      <span className='share__note' role='status'>
         {note}
       </span>
     </span>

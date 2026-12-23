@@ -25,6 +25,11 @@
   bottom: 0;
   width: 300px;
   max-width: 85vw;
+  // Header (share, ✕) below the status bar and Dynamic Island; the last
+  // setting above the home indicator
+  padding-top: var(--safe-top, 0px);
+  padding-bottom: var(--safe-bottom, 0px);
+  box-sizing: border-box;
   background: var(--color-bg-surface, #242831);
   transform: translateX(100%);
   transition: transform var(--transition-normal, 250ms ease-out);

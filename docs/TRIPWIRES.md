@@ -29,6 +29,13 @@ links here.
   found".
 - **The location-day page needs hourly data.** A day with no `hours` shows
   "No hourly data available for <date>" instead of the page.
+- **A headless browser has no notch.** `env(safe-area-inset-*)` is always 0
+  there, which is how the Settings header ended up under the Dynamic Island
+  unseen. Use `--safe-top` / `--safe-bottom` (src/index.css) instead of
+  `env()`; `yarn test:iphone` sets them to an iPhone 16 Pro Max's. Its WebKit
+  needs `yarn playwright install webkit` after a Playwright upgrade, and
+  desktop WebKit draws the app's 12px scrollbars (iOS doesn't), so the test
+  hides them.
 - **First load on the dev server is slow** (~20 s while Vite optimizes
   dependencies). Wait for content, or pass `--timeout 60000`.
 
