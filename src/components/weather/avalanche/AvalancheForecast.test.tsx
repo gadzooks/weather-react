@@ -1,10 +1,20 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import {
+  fireEvent,
+  render as renderInDom,
+  screen,
+} from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import {
   fetchAvalancheDetail,
   fetchAvalancheZones,
 } from '../../../api/avalanche';
 import type { AvalancheZone } from '../../../utils/avalanche';
 import AvalancheForecast from './AvalancheForecast';
+
+// The credit line links to /avalanche-danger
+const render = (ui: ReactElement) =>
+  renderInDom(<MemoryRouter>{ui}</MemoryRouter>);
 
 vi.mock('../../../api/avalanche');
 

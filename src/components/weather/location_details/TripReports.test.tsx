@@ -1,4 +1,11 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import {
+  render as renderInDom,
+  screen,
+  fireEvent,
+  waitFor,
+} from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import TripReports, { clearTripReportsCache } from './TripReports';
 import apiFetch from '../../../api/apiFetch';
 import {
@@ -7,6 +14,11 @@ import {
   fetchZoneBands,
 } from '../../../api/avalanche';
 import type { AvalancheZone } from '../../../utils/avalanche';
+import { clearTrailsCache } from '../../../api/wtaTrails';
+
+// The avalanche reasons link to /avalanche-danger
+const render = (ui: ReactElement) =>
+  renderInDom(<MemoryRouter>{ui}</MemoryRouter>);
 
 vi.mock('../../../api/apiFetch', () => ({ default: vi.fn() }));
 vi.mock('../../../api/avalanche', () => ({
@@ -38,6 +50,8 @@ describe('TripReports', () => {
   beforeEach(() => {
     mockFetch.mockReset();
     clearTripReportsCache();
+    // No avalanche zones: no avalanche lines here
+    vi.mocked(fetchAvalancheZones).mockReset().mockResolvedValue([]);
   });
 
   it('shows placeholder cards while loading', () => {
@@ -141,6 +155,7 @@ describe('TripReports: avalanche danger on each hike', () => {
   beforeEach(() => {
     mockFetch.mockReset();
     clearTripReportsCache();
+    clearTrailsCache();
     vi.mocked(fetchAvalancheZones).mockReset().mockResolvedValue([zone]);
     vi.mocked(fetchZoneBands)
       .mockReset()
@@ -230,14 +245,63 @@ describe('TripReports: avalanche danger on each hike', () => {
     await Promise.resolve();
     expect(fetchZoneBands).not.toHaveBeenCalled();
     expect(fetchAvalancheDetail).not.toHaveBeenCalled();
+    expect(mockFetch).toHaveBeenCalledTimes(1); // the listing; no trails
     expect(screen.queryByRole('button', { name: /Avalanche/ })).toBeNull();
   });
 
-  it('reports without trails fetch nothing', async () => {
-    mockFetch.mockResolvedValueOnce(okResponse());
+  it('reports first, then a spinner while trails load, then the line', async () => {
+    const id = 'trip_report-2026-12-22.1';
+    const later = { ...reports[0], id, trailName: 'Looked up later' };
+    delete (later as { trails?: unknown }).trails;
+    mockFetch.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ data: { reports: [later], totalCount: 1 } }),
+      ),
+    );
+    let answer: (r: Response) => void = () => {};
+    mockFetch.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      }),
+    );
     render(<TripReports wtaRegion='r' isActive />);
-    await screen.findByText('Rattlesnake Ledge');
-    expect(fetchAvalancheZones).not.toHaveBeenCalled();
+    await screen.findByText('Looked up later');
+    await screen.findByText('Checking avalanche danger…');
+    expect(String(mockFetch.mock.calls[1][0])).toContain(
+      `/api/wta/trails?ids=${id}`,
+    );
+
+    answer(
+      new Response(
+        JSON.stringify({
+          data: { trails: { [id]: [trail('mount-si', 3900, 3150)] } },
+        }),
+      ),
+    );
+    await screen.findByRole('button', { name: /Avalanche 3 Considerable/ });
+    expect(screen.queryByText('Checking avalanche danger…')).toBeNull();
+  });
+
+  it('a report the Worker could not read shows no line', async () => {
+    const id = 'trip_report-2026-12-22.2';
+    const later = { ...reports[0], id, trailName: 'Unreadable' };
+    delete (later as { trails?: unknown }).trails;
+    mockFetch
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ data: { reports: [later], totalCount: 1 } }),
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { trails: {} } })),
+      );
+    render(<TripReports wtaRegion='r' isActive />);
+    await screen.findByText('Unreadable');
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.queryByText('Checking avalanche danger…')).toBeNull(),
+    );
+    expect(screen.queryByRole('button', { name: /Avalanche/ })).toBeNull();
   });
 
   it('a forecast that failed to load shows no line', async () => {

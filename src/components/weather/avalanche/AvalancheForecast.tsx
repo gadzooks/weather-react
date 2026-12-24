@@ -6,6 +6,7 @@
 // every zone, off season, or while it loads.
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   fetchAvalancheDetail,
   fetchAvalancheZones,
@@ -19,6 +20,7 @@ import {
   type AvalancheZone,
   type Point,
 } from '../../../utils/avalanche';
+import { AVALANCHE_HELP_PATH } from './AvalancheHelp';
 import DangerChip from './DangerChip';
 import './AvalancheForecast.scss';
 
@@ -207,6 +209,8 @@ function AvalancheForecast({ points }: AvalancheForecastProps) {
         <a href='https://nwac.us' target='_blank' rel='noreferrer'>
           Northwest Avalanche Center
         </a>
+        {' · '}
+        <Link to={AVALANCHE_HELP_PATH}>Danger on a hike, explained</Link>
       </p>
     </section>
   );
