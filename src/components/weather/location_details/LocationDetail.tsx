@@ -16,6 +16,7 @@ import LocationDetailChart, {
   type LocationDetailChartProps,
 } from './LocationDetailChart';
 import TripReports from './TripReports';
+import AvalancheForecast from '../avalanche/AvalancheForecast';
 import CamsWithPasses from '../webcams/CamsWithPasses';
 import { regionWebcams } from '../../../model/webcams';
 import PassConditions from '../passes/PassConditions';
@@ -203,11 +204,14 @@ function LocationDetail(props: LocationDetailProps) {
         )}
 
         {tab === 'tripreports' && (
-          <TripReports
-            wtaRegion={location.wtaRegionKey}
-            wtaSubRegion={location.sub_region}
-            isActive={tab === 'tripreports'}
-          />
+          <>
+            <AvalancheForecast points={[location]} />
+            <TripReports
+              wtaRegion={location.wtaRegionKey}
+              wtaSubRegion={location.sub_region}
+              isActive={tab === 'tripreports'}
+            />
+          </>
         )}
       </div>
     </div>

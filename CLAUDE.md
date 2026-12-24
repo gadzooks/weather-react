@@ -235,6 +235,17 @@ Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 app only if the last load is that old. Reload shows "Reloading…" until the
 first new image settles; automatic reloads are quiet. They are not cached for offline use.
 
+Avalanche forecast: the Trip Reports tab (location page, one-region grid)
+starts with NWAC's forecast (`avalanche/AvalancheForecast`).
+`api/avalanche.ts` calls avalanche.org's public API **directly from the
+browser** (no key, CORS open), in memory for 30 min: the NWAC map layer
+(every zone's shape, danger and travel advice, ~15 KB) and, when a zone is
+opened, its forecast (bottom line, danger by elevation today and tomorrow,
+problems, ~9 KB). `utils/avalanche.ts` finds a place's zone by its
+coordinates inside the zone's polygon, so there is no table to keep; places
+outside every zone (cities, the coast) and off-season zones show nothing.
+The map layer's times have no "Z" but are UTC (`parseApiTime`).
+
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
 refresh, in memory only. `utils/passStatus.ts` is the one place that reads a
@@ -410,8 +421,10 @@ then calls `navigate(-1)`, so the grid comes back at its scroll position
 (saved in sessionStorage by `SummaryTable`).
 
 The bottom bar (Near me · Places · Filter · Settings; Places is the home grid) is fixed; `App` owns the filter
-criteria and whether the sheet is open, and passes them to the grid through
-the outlet context. `<ScrollRestoration />` in `App` opens new
+criteria and whether the sheet is open, and passes them to the grid and the
+date page (`/:date`, which leaves out places that don't match that day)
+through the outlet context. Filter opens the sheet in place on those two
+(`pageHasFilter` in `utils/weatherFilter.ts`) and on the grid elsewhere. `<ScrollRestoration />` in `App` opens new
 pages at the top.
 
 ## Docker Support

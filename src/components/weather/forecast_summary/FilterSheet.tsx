@@ -16,8 +16,10 @@ interface FilterSheetProps {
   onClose: () => void;
   criteria: WeatherCriteria;
   onChange: (criteria: WeatherCriteria) => void;
-  matchingDays: number;
-  matchingLocations: number;
+  /** How much matches, e.g. "12 days · 5 places" */
+  countText: string;
+  /** The close button, e.g. "Show 12 days" */
+  showText: string;
 }
 
 const AMOUNT_OPTIONS: { label: string; value: number | undefined }[] = [
@@ -87,8 +89,8 @@ function FilterSheet({
   onClose,
   criteria,
   onChange,
-  matchingDays,
-  matchingLocations,
+  countText,
+  showText,
 }: FilterSheetProps) {
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -119,7 +121,7 @@ function FilterSheet({
         <div className='filter-sheet__header'>
           <h2>Filter by weather</h2>
           <span className='filter-sheet__count' aria-live='polite'>
-            {matchingDays} days · {matchingLocations} places
+            {countText}
           </span>
         </div>
 
@@ -234,7 +236,7 @@ function FilterSheet({
             className='filter-btn filter-btn--primary'
             onClick={onClose}
           >
-            Show {matchingDays} days
+            {showText}
           </button>
         </div>
       </div>

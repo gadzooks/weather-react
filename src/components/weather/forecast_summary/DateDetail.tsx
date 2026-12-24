@@ -1,6 +1,7 @@
 // DateDetail.tsx
 // One day, every location (/:date). Same header, day strip and readable
-// full-width table as the location and day pages.
+// full-width table as the location and day pages. The home grid's weather
+// filter applies here too: places that don't match this day are left out.
 
 import {
   Link,
@@ -42,6 +43,13 @@ import {
   useDaySwipe,
 } from '../../../utils/useDayNavigation';
 import classify from '../../../utils/dayCondition';
+import {
+  EMPTY_CRITERIA,
+  isCriteriaActive,
+  matchesCriteria,
+} from '../../../utils/weatherFilter';
+import FilterBar from './FilterBar';
+import FilterSheet from './FilterSheet';
 import '../common/DayTable.scss';
 import './DateDetail.scss';
 
@@ -71,7 +79,14 @@ function moonPhaseName(phase: number | undefined): string {
 function DateDetail() {
   const { date } = useParams<{ date: string }>();
   const navigate = useNavigate();
-  const { showAqi, refreshForecast } = useOutletContext<OutletContextType>();
+  const {
+    showAqi,
+    refreshForecast,
+    criteria,
+    setCriteria,
+    isFilterOpen,
+    setFilterOpen,
+  } = useOutletContext<OutletContextType>();
   const forecastResponse = useAppSelector((state) => state.forecast.forecast);
   const now = useAlertClock(forecastResponse?.alertsById);
 
@@ -129,10 +144,34 @@ function DateDetail() {
   const todaysAlertIds = alertsForDate(allAlertIds, alertsById, date).map(
     (a) => a.id,
   );
-  // The letter column only shows when some location has an alert this day
-  const hasAlertColumn = regions.some((r) =>
-    r.locations?.some(
-      (l) => alertsForDate(l.alertIds || [], alertsById, date).length > 0,
+  // Each region's places with a forecast this day; with a filter on, only
+  // those that match it (and only regions with one left)
+  const filterActive = isCriteriaActive(criteria);
+  const allRows = regions.map((region) => ({
+    region,
+    rows: (region.locations || []).flatMap((location) => {
+      const day = forecastFor(location);
+      return day ? [{ location, day }] : [];
+    }),
+  }));
+  const placeCount = allRows.reduce((n, r) => n + r.rows.length, 0);
+  const shownRegions = filterActive
+    ? allRows
+        .map((r) => ({
+          ...r,
+          rows: r.rows.filter(({ day }) => matchesCriteria(day, criteria)),
+        }))
+        .filter((r) => r.rows.length > 0)
+    : allRows;
+  const matchCount = shownRegions.reduce((n, r) => n + r.rows.length, 0);
+  const countText = `${matchCount} of ${placeCount} places`;
+  const clearFilter = () => setCriteria({ ...EMPTY_CRITERIA });
+
+  // The letter column only shows when some place shown has an alert this day
+  const hasAlertColumn = shownRegions.some((r) =>
+    r.rows.some(
+      ({ location }) =>
+        alertsForDate(location.alertIds || [], alertsById, date).length > 0,
     ),
   );
 
@@ -186,52 +225,73 @@ function DateDetail() {
             groupAbove={1}
           />
 
-          <div className='day-table-wrap'>
-            <table className='day-table date-table'>
-              <thead>
-                <tr>
-                  {hasAlertColumn && (
-                    <th scope='col' className='alerts-col'>
-                      <i className='wi wi-lightning' aria-label='Alerts' />
-                    </th>
-                  )}
-                  <th scope='col'>Location</th>
-                  <th scope='col'>Weather</th>
-                  <th scope='col' className='num'>
-                    Rain
-                  </th>
-                  <th scope='col' className='num'>
-                    Wind
-                  </th>
-                  {showAqi && (
-                    <th scope='col' className='num'>
-                      AQI
-                    </th>
-                  )}
-                  <th scope='col' className='num col-wide'>
-                    UV
-                  </th>
-                  <th scope='col' className='num col-wide'>
-                    Vis
-                  </th>
-                  <th scope='col' className='num'>
-                    Hike
-                  </th>
-                </tr>
-              </thead>
-              {regions.map((region) => {
-                return (
-                  <tbody key={region.name}>
-                    <tr className='region-row'>
-                      <th scope='colgroup' colSpan={colCount}>
-                        <Link to={regionPath(region.name)}>
-                          {region.description}
-                        </Link>
+          <FilterBar
+            criteria={criteria}
+            isActive={filterActive}
+            countText={countText}
+            onOpen={() => setFilterOpen(true)}
+            onClear={clearFilter}
+          />
+
+          {filterActive && matchCount === 0 ? (
+            <div className='filter-empty'>
+              <p>
+                No places match these conditions on{' '}
+                {parsed ? format(parsed, 'dddd') : date}.
+              </p>
+              <button
+                type='button'
+                className='filter-btn filter-btn--secondary'
+                onClick={clearFilter}
+              >
+                Clear filter
+              </button>
+            </div>
+          ) : (
+            <div className='day-table-wrap'>
+              <table className='day-table date-table'>
+                <thead>
+                  <tr>
+                    {hasAlertColumn && (
+                      <th scope='col' className='alerts-col'>
+                        <i className='wi wi-lightning' aria-label='Alerts' />
                       </th>
-                    </tr>
-                    {(region.locations || []).map((loc) => {
-                      const day = forecastFor(loc);
-                      return day ? (
+                    )}
+                    <th scope='col'>Location</th>
+                    <th scope='col'>Weather</th>
+                    <th scope='col' className='num'>
+                      Rain
+                    </th>
+                    <th scope='col' className='num'>
+                      Wind
+                    </th>
+                    {showAqi && (
+                      <th scope='col' className='num'>
+                        AQI
+                      </th>
+                    )}
+                    <th scope='col' className='num col-wide'>
+                      UV
+                    </th>
+                    <th scope='col' className='num col-wide'>
+                      Vis
+                    </th>
+                    <th scope='col' className='num'>
+                      Hike
+                    </th>
+                  </tr>
+                </thead>
+                {shownRegions.map(({ region, rows }) => {
+                  return (
+                    <tbody key={region.name}>
+                      <tr className='region-row'>
+                        <th scope='colgroup' colSpan={colCount}>
+                          <Link to={regionPath(region.name)}>
+                            {region.description}
+                          </Link>
+                        </th>
+                      </tr>
+                      {rows.map(({ location: loc, day }) => (
                         <DateRow
                           key={loc.name}
                           location={loc}
@@ -246,15 +306,23 @@ function DateDetail() {
                           isHikeOpen={hike.isOpen(loc.name)}
                           onToggleHike={() => hike.toggle(loc.name)}
                         />
-                      ) : null;
-                    })}
-                  </tbody>
-                );
-              })}
-            </table>
-          </div>
+                      ))}
+                    </tbody>
+                  );
+                })}
+              </table>
+            </div>
+          )}
         </div>
       </PullToRefresh>
+      <FilterSheet
+        isOpen={isFilterOpen}
+        onClose={() => setFilterOpen(false)}
+        criteria={criteria}
+        onChange={setCriteria}
+        countText={countText}
+        showText={`Show ${matchCount} ${matchCount === 1 ? 'place' : 'places'}`}
+      />
     </div>
   );
 }

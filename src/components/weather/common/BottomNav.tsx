@@ -2,13 +2,15 @@
 // The app's bottom bar, always on screen: Near me, Places, Filter, Settings.
 // - Near me opens the forecast where the user is; on it already, scrolls to top.
 // - Places (home) opens the full grid (see useGoHome); on it already, scrolls to top.
-// - Filter opens the weather filter sheet on the grid, from any page.
+// - Filter opens the weather filter sheet: in place on the grid and the date
+//   page, on the grid from any other page.
 // - Settings opens the settings drawer.
 // The page keeps clear of it with padding (--bottom-nav-height, index.css).
 
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { NEAR_ME_PATH } from '../../../utils/launch';
+import { pageHasFilter } from '../../../utils/weatherFilter';
 import { scrollToTop, useGoHome } from '../../../utils/useDayNavigation';
 import './BottomNav.scss';
 
@@ -69,8 +71,9 @@ function BottomNav({
   const isNearMe = pathname === NEAR_ME_PATH;
 
   const openFilter = () => {
-    // The filter works on the grid: go there first from any other page
-    if (!onGrid) navigate('/');
+    // The filter works on the grid and the date page: go to the grid first
+    // from any other page
+    if (!pageHasFilter(pathname)) navigate('/');
     onOpenFilter();
   };
 
