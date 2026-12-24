@@ -39,6 +39,16 @@ export function AvalancheHelp() {
         among them.
       </p>
 
+      <h2>Use at your own risk</h2>
+      <p>
+        This is for information and fun only, not a safety tool. It is our own
+        reading of NWAC’s forecast and of map data, worked out by a computer,
+        and it can be wrong, out of date or miss things. It is no substitute for
+        NWAC’s full forecast, avalanche training and what you see on the day.
+        You decide where to go, and we accept no liability for any loss, damage
+        or injury from using it.
+      </p>
+
       <ol className='avalanche-help__steps'>
         <li>
           <h2>Which hike?</h2>

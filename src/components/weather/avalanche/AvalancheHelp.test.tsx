@@ -26,6 +26,10 @@ describe('AvalancheHelp', () => {
       screen.getByRole('link', { name: 'OpenStreetMap contributors' }),
     ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
     expect(screen.getByText(/USDA Forest Service/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Use at your own risk' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/we accept no liability/)).toBeInTheDocument();
     expect(document.title).toBe('Avalanche danger on a hike · Weather');
   });
 });

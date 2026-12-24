@@ -126,6 +126,10 @@ export function HikeAvalancheReasons({
             Service tree cover.
           </span>
         )}
+        <span className='hike-avy-why__disclaimer'>
+          For information only, not a safety tool; we accept no liability for
+          any harm.
+        </span>
         {zones.map((zone) => (
           <a key={zone.id} href={zone.link} target='_blank' rel='noreferrer'>
             {zones.length > 1
