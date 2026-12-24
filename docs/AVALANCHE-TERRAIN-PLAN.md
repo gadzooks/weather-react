@@ -1,8 +1,8 @@
 # Slope direction and avalanche terrain for each hike
 
-Plan, written 2026-12-24. T1 and T2 are built (weather-expressjs branch
-`wta-trails`); T3–T6 are not started. The prototype and a matching check
-are done (below).
+Plan, written 2026-12-24. T1, T2 and T4 are built (weather-expressjs
+branch `wta-trails`; T4 has run on staging); T3, T5 and T6 are not
+started. The prototype and a matching check are done (below).
 
 ## Goal
 
@@ -182,9 +182,30 @@ Source Lake, Big Four (challenging) must come out clearly above Mount Si,
 Rattlesnake Ledge, Little Si. If they don't, ship slope direction only and
 leave exposure for T6.
 
-### T4. The job and KV
+### T4. The job and KV — built (staging)
 
-Workflow, KV writes, first run on staging's KV; then prod's.
+`scripts/terrain/run.ts` (weather-expressjs), run nightly by
+`.github/workflows/terrain.yml` (10:23 UTC, or by hand with a limit and a
+dry run): lists `wta:hike:*` without a current `wta:terrain:*`, reads WTA's
+length for hikes stored before T1, matches 5 hikes per Overpass request and
+writes `wta:terrain:<slug>` (`src/terrain/entry.ts`: verdict, lengths, top,
+trail names, OSM way ids; metadata `{ v }`). A good match is kept until
+`TERRAIN_VERSION` changes; any other verdict expires in 90 days. KV goes
+through wrangler, so it runs with CI's token or a local login.
+
+First run, 2026-12-24 on staging's 15 hikes: 11 good, 2 winter, 2
+unconfirmed, the same as the tests; 2 min 15 s. A second run had nothing to
+do.
+
+- For now it borrows the qa environment's Worker deploy token, with
+  `deployment: false` so it doesn't count as a staging deploy for the prod
+  gate. A KV-only token is on TODO.md.
+- It runs only once on `master` (GitHub runs schedules from the default
+  branch).
+- Prod: once the Worker with the WTA binding is deployed there (its KV
+  namespace doesn't exist before), add a prod step. The production
+  environment has required reviewers, so the job can't use it nightly; the
+  KV-only token as a repository or new environment secret avoids that.
 
 ### T5. Worker and app
 
