@@ -64,6 +64,9 @@ it('shows the danger and advice for the zone a place is in', async () => {
     screen.getByText('Very dangerous avalanche conditions.'),
   ).toBeInTheDocument();
   expect(screen.getByText('Northwest Avalanche Center')).toBeInTheDocument();
+  expect(
+    screen.getByText(/^For information only, not a safety tool\./),
+  ).toBeInTheDocument();
 });
 
 it('opens the bottom line, elevations and problems on a tap', async () => {

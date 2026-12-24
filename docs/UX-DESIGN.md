@@ -297,7 +297,8 @@ word ("3 Considerable"), the zone's name, and NWAC's travel advice under it
 in muted text. A tap opens the forecaster's bottom line, danger above, near
 and below treeline for that day and the next (just the number), the
 avalanche problems and "Full forecast on NWAC ›". It ends "From the
-Northwest Avalanche Center".
+Northwest Avalanche Center", then "For information only, not a safety tool…
+we accept no liability for any harm" in muted text.
 
 **Avalanche danger on a trip report** (`avalanche/HikeAvalanche`, under each
 card's header, full width): for a hike that reaches an NWAC band, one line,
@@ -365,6 +366,11 @@ the headline, strip, now, tonight and 48 hours. If that can't load, the day
 view stays, under one line that says so with Try again. Where the region has
 cameras, Forecast · Cams tabs sit under the alerts; the tab stays as you step
 through days.
+
+**Disclaimer**: Settings → About ends with "For information and fun only…
+We accept no liability for any loss, damage or injury from using this app."
+Avalanche views repeat it briefly where they are (forecast, reasons, help
+page), in muted text, never as a box or a pop-up.
 
 ## Light theme
 

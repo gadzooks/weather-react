@@ -212,6 +212,10 @@ function AvalancheForecast({ points }: AvalancheForecastProps) {
         {' · '}
         <Link to={AVALANCHE_HELP_PATH}>Danger on a hike, explained</Link>
       </p>
+      <p className='avy__disclaimer'>
+        For information only, not a safety tool. Read NWAC&apos;s full forecast
+        and decide for yourself; we accept no liability for any harm.
+      </p>
     </section>
   );
 }
