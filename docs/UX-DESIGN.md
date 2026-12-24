@@ -313,7 +313,9 @@ matched the route ("Open steep E–SW slopes rise above this route, about
 3,550–6,250 ft…"; nothing when it found none, never "low"), problems on
 those bands with their slopes (and "open E–SW slopes lie above this route"
 when they match), terrain, the next day if it differs, then "Trailhead
-elevation estimated", the map data credit when Slopes shows, and "Full
+elevation estimated", the map data credit when Slopes shows, "For
+information only, not a safety tool; we accept no liability for any harm",
+and "Full
 forecast on NWAC ›". Unrated: "No avalanche rating today
 · Olympics" in muted text; an expired forecast says so; out of season, below
 every band, or outside every zone: nothing. The reports show first; while a

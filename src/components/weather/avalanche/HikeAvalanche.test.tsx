@@ -47,6 +47,13 @@ const show = (r: TrailRating) =>
   );
 
 describe('HikeAvalancheReasons', () => {
+  it('says it is for information only', () => {
+    show(rating);
+    expect(
+      screen.getByText(/^For information only, not a safety tool/),
+    ).toBeInTheDocument();
+  });
+
   it('credits the map data when it shows slopes from it', () => {
     show({
       ...rating,
