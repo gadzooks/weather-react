@@ -14,17 +14,6 @@ import { calculateWeekends } from '../../../utils/date';
 import { hikeScore } from '../../../utils/hikeScore';
 import LocationDetail, { type LocationDetailProps } from './LocationDetail';
 
-// Recharts needs ResizeObserver, which jsdom lacks
-beforeAll(() => {
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-
-    unobserve() {}
-
-    disconnect() {}
-  } as unknown as typeof ResizeObserver;
-});
-
 interface RenderOptions {
   /** The location's own region field */
   region?: string;
