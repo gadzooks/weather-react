@@ -18,13 +18,15 @@
 // keys step through days. A sideways drag here doesn't turn the page
 // (data-no-swipe). The day table below has every number too.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { format } from 'fecha';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { ForecastDates } from '../../../interfaces/ForecastResponseInterface';
 import classify from '../../../utils/dayCondition';
 import { PRECIP_CHANCE_SHOWN } from '../forecast_summary/DayCell';
+import TempGradient from '../common/chart/TempGradient';
+import useWidth from '../common/chart/useWidth';
 import './LocationDetailChart.scss';
 
 export interface LocationDetailChartProps {
@@ -52,10 +54,6 @@ const PRECIP_SHOWN = 0.01;
 /** Columns at least this wide say "Sat", narrower ones "S" */
 const WIDE_COLUMN = 32;
 
-/** Temperature colours, as gradient stops at these temperatures (°F); the
- * colours are CSS (.day-chart__stop--n), so the light theme has its own */
-const TEMP_STOPS = [0, 32, 50, 65, 80, 95];
-
 const isSnow = (d: DailyForecastInterface) =>
   (d.snow ?? 0) >= 0.1 || !!d.preciptype?.includes('snow');
 
@@ -81,25 +79,6 @@ function tempScale(days: DailyForecastInterface[]) {
   for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
   const y = (t: number) => TEMP_BOTTOM - ((t - lo) / (hi - lo)) * TEMP_HEIGHT;
   return { lo, hi, ticks, y };
-}
-
-/** Width of the element, kept up to date */
-function useWidth<T extends HTMLElement>(fallback: number) {
-  const ref = useRef<T>(null);
-  const [width, setWidth] = useState(fallback);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const measure = () => {
-      if (el.clientWidth > 0) setWidth(el.clientWidth);
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
 }
 
 function dayName(date: Date | null | undefined, today: boolean): string {
@@ -230,26 +209,7 @@ function LocationDetailChart({
           aria-hidden='true'
         >
           <defs>
-            {/* Colour by temperature: fixed to the temperature axis */}
-            <linearGradient
-              id='day-chart-temp'
-              gradientUnits='userSpaceOnUse'
-              x1='0'
-              x2='0'
-              y1={scale.y(TEMP_STOPS[TEMP_STOPS.length - 1])}
-              y2={scale.y(TEMP_STOPS[0])}
-            >
-              {[...TEMP_STOPS].reverse().map((t) => (
-                <stop
-                  key={t}
-                  className={`day-chart__stop--${t}`}
-                  offset={
-                    (TEMP_STOPS[TEMP_STOPS.length - 1] - t) /
-                    (TEMP_STOPS[TEMP_STOPS.length - 1] - TEMP_STOPS[0])
-                  }
-                />
-              ))}
-            </linearGradient>
+            <TempGradient id='day-chart-temp' y={scale.y} />
           </defs>
 
           {/* The chosen day's column */}

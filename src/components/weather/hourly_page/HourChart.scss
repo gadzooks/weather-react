@@ -1,0 +1,197 @@
+/* HourChart.scss: the location-day page's hour-by-hour chart (plain SVG) */
+
+@use '../common/chart/chartColors' as *;
+
+.hour-chart {
+  @include chart-colors;
+
+  margin: 4px 0 0;
+  border-radius: 12px;
+  background: var(--color-bg-surface, #242831);
+  color: var(--chart-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .hour-chart {
+    margin: 4px -0.75rem 0;
+    border-radius: 0;
+  }
+}
+
+// The chosen hour, in words. Fixed height: choosing an hour doesn't move
+// the chart.
+.hour-chart__readout {
+  padding: 8px 12px 0;
+  min-height: 70px;
+}
+
+.hour-chart__line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.25;
+}
+
+.hour-chart__line--second {
+  color: var(--chart-muted);
+  font-size: 0.9rem;
+}
+
+.hour-chart__hour {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hour-chart__temp {
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hour-chart__muted {
+  color: var(--chart-muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.hour-chart__condition {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .wi {
+    font-size: 1rem;
+  }
+}
+
+.hour-chart__wet {
+  color: var(--chart-rain);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hour-chart__plot {
+  display: block;
+  width: 100%;
+  // Up and down scroll the page; sideways chooses an hour
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary, #6b9bd1);
+    outline-offset: -2px;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+}
+
+.hour-chart__night {
+  fill: var(--chart-night);
+}
+
+.hour-chart__chosen {
+  fill: var(--chart-chosen);
+}
+
+.hour-chart__grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.hour-chart__baseline {
+  stroke: var(--chart-muted);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+
+.hour-chart__freezing {
+  stroke: var(--chart-temp-32);
+  stroke-opacity: 0.7;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.hour-chart__caption {
+  fill: var(--chart-muted);
+  font-size: 0.8rem;
+}
+
+.hour-chart__axis,
+.hour-chart__tick {
+  fill: var(--chart-muted);
+  font-size: 0.8rem;
+}
+
+.hour-chart__tick--chosen {
+  fill: var(--chart-text);
+  font-weight: 700;
+}
+
+.hour-chart__temp-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hour-chart__feels {
+  fill: none;
+  stroke: var(--chart-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-opacity: 0.8;
+}
+
+.hour-chart__dot {
+  stroke: var(--color-bg-surface, #242831);
+  stroke-width: 2;
+}
+
+.hour-chart__precip {
+  fill: var(--chart-rain);
+}
+
+.hour-chart__precip--snow {
+  fill: var(--chart-snow);
+}
+
+// Under 30%: there, but not worth noticing
+.hour-chart__precip--faint {
+  opacity: 0.35;
+}
+
+.hour-chart__wind,
+.hour-chart__gust {
+  fill: none;
+  stroke: var(--chart-wind);
+  stroke-linejoin: round;
+}
+
+.hour-chart__wind {
+  stroke-width: 2;
+}
+
+.hour-chart__gust {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-opacity: 0.8;
+}
+
+[data-theme='light'] {
+  .hour-chart {
+    @include chart-colors-light;
+
+    background: #ffffff;
+  }
+
+  .hour-chart__dot {
+    stroke: #ffffff;
+  }
+}

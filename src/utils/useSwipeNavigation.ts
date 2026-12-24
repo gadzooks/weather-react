@@ -35,9 +35,7 @@ function startsInOwnGesture(
   container: EventTarget,
 ): boolean {
   for (let el = target; el && el !== container; el = el.parentElement) {
-    if (
-      el.matches('input, select, textarea, .recharts-wrapper, [data-no-swipe]')
-    ) {
+    if (el.matches('input, select, textarea, [data-no-swipe]')) {
       return true;
     }
     const { overflowX } = window.getComputedStyle(el);

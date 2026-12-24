@@ -299,17 +299,18 @@ describe('Cams tab', () => {
     ).toContain('active');
     expect(screen.queryByRole('button', { name: 'Trip Reports' })).toBeNull();
     expect(document.querySelectorAll('.webcams img').length).toBeGreaterThan(0);
-    expect(screen.queryByText(/More details/)).toBeNull();
+    expect(document.querySelector('.hour-chart')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Next day/ }));
     expect(router.state.location.search).toBe('?tab=cams');
     fireEvent.click(screen.getByRole('button', { name: 'Forecast' }));
     expect(router.state.location.search).toBe('');
-    expect(screen.getByText(/More details/)).toBeTruthy();
+    expect(document.querySelector('.hour-chart')).toBeTruthy();
   });
 
   it('has no tabs where the region has no cameras', async () => {
     open(`/location/paradise/${dayAt(1)}?tab=cams`);
-    expect(await screen.findByText(/More details/)).toBeTruthy();
+    expect(await screen.findByText('Daylight hours')).toBeTruthy();
+    expect(document.querySelector('.hour-chart')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cams' })).toBeNull();
   });
 });

@@ -13,6 +13,7 @@ import {
 import classify from '../../../utils/dayCondition';
 import { FEELS_LIKE_SHOWN } from '../../../utils/feelsLike';
 import DaySummaryCard from './DaySummaryCard';
+import HourChart from './HourChart';
 
 // Hour cards only show a metric when it is worth reading
 const HOUR_PRECIP_SHOWN = 20;
@@ -165,6 +166,8 @@ interface DayHoursProps {
   /** All 24 hours, not just daylight; the page keeps it across days */
   showAll: boolean;
   onShowAll: (showAll: boolean) => void;
+  /** Today: the chart opens on this hour */
+  currentHour?: number | null;
 }
 
 function DayHours({
@@ -175,6 +178,7 @@ function DayHours({
   sunset,
   showAll,
   onShowAll,
+  currentHour,
 }: DayHoursProps) {
   const sunTimes = useMemo(
     () => extractSunTimes(hours, sunrise, sunset),
@@ -203,6 +207,13 @@ function DayHours({
         sunset={sunTimes.sunset}
         bestWindow={bestWindow}
         rainWindows={rainWindows}
+      />
+
+      <HourChart
+        hours={hours}
+        sunrise={sunrise}
+        sunset={sunset}
+        currentHour={currentHour}
       />
 
       {/* Hourly Timeline */}

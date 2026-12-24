@@ -1,7 +1,7 @@
 // HourlyForecastPage.tsx
 // One day at one place (/location/:slug/:date). Today: the same detail as
 // Near me (app/usePlaceDetail), or DayHours if that can't load. Other days:
-// DayHours. Charts on request.
+// DayHours, with its hour-by-hour chart (HourChart).
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   useParams,
@@ -39,7 +39,6 @@ import {
   useAlertClock,
   locationAlertIds,
 } from '../../../utils/alertDays';
-import HourlyMetricCharts from './HourlyMetricCharts';
 import { useAppSelector } from '../../../app/hooks';
 import { usePlaceDetail } from '../../../app/usePlaceDetail';
 import { AUTO_REFRESH_MS } from '../../../app/useForecastLoader';
@@ -71,7 +70,6 @@ function HourlyForecastPage() {
   const [error, setError] = useState<string | null>(null);
   const wasToday = useRef<string | null>(null);
   const [showAllHours, setShowAllHours] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
   const [locationName, setLocationName] = useState<string>('');
   const [locationDescription, setLocationDescription] = useState<string>('');
   const [sunrise, setSunrise] = useState<string | null>(null);
@@ -397,30 +395,9 @@ function HourlyForecastPage() {
                   sunset={sunset}
                   showAll={showAllHours}
                   onShowAll={setShowAllHours}
+                  currentHour={isToday ? new Date(clock).getHours() : null}
                 />
               )}
-
-              {/* Charts are useful, but not first: shown on request (and only
-              rendered then, so the page stays light) */}
-              <section className='more-details'>
-                <button
-                  type='button'
-                  className='more-details__toggle'
-                  aria-expanded={showDetails}
-                  onClick={() => setShowDetails((v) => !v)}
-                >
-                  {showDetails ? 'Hide details' : 'More details'}: temperature,
-                  wind, rain, visibility
-                </button>
-                {showDetails && (
-                  <HourlyMetricCharts
-                    hours={hours}
-                    dayStats={dayStats}
-                    sunrise={sunrise}
-                    sunset={sunset}
-                  />
-                )}
-              </section>
             </>
           )}
         </div>
