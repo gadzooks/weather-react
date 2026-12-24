@@ -93,8 +93,10 @@ it('summary lines are short and jump to the report further down', () => {
   expect(summary).toHaveLength(2);
   // Name without "Pass" and a short status: no temperature or road
   // condition
-  expect(summary[0].textContent).toBe('SnoqualmieOpen↓Report');
-  expect(summary[1].textContent).toBe('StevensChains except AWD/4WD↓Report');
+  expect(summary[0].textContent).toBe('SnoqualmieOpenDetails ↓Report');
+  expect(summary[1].textContent).toBe(
+    'StevensChains except AWD/4WDDetails ↓Report',
+  );
   expect(summary[1].getAttribute('href')).toBe('#pass-10');
   const scroll = vi.fn();
   container.querySelector<HTMLElement>('#pass-10')!.scrollIntoView = scroll;
