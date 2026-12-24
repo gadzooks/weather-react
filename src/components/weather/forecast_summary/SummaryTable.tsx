@@ -199,14 +199,14 @@ function SummaryTable({
   );
 
   const clearFilter = () => onCriteriaChange({ ...EMPTY_CRITERIA });
+  const countText = `${matches.matchingDays} days · ${matches.matchingLocations} places`;
 
   return (
     <>
       <FilterBar
         criteria={criteria}
         isActive={filterActive}
-        matchingDays={matches.matchingDays}
-        matchingLocations={matches.matchingLocations}
+        countText={countText}
         onOpen={() => setIsFilterOpen(true)}
         onClear={clearFilter}
         extra={pointEnabled ? undefined : <MyLocationButton />}
@@ -217,8 +217,8 @@ function SummaryTable({
         onClose={() => setIsFilterOpen(false)}
         criteria={criteria}
         onChange={onCriteriaChange}
-        matchingDays={matches.matchingDays}
-        matchingLocations={matches.matchingLocations}
+        countText={countText}
+        showText={`Show ${matches.matchingDays} days`}
       />
 
       {filterActive && matches.matchingDays === 0 ? (

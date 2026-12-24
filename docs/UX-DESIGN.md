@@ -72,19 +72,20 @@ anything animating on its own, a row that needs reading twice.
 
 Dark theme first; every colour has a light-theme counterpart.
 
-| Meaning             | Dark                                    | Light                            | Used for                                        |
-| ------------------- | --------------------------------------- | -------------------------------- | ----------------------------------------------- |
-| Text                | `#e8eaf0`                               | `#1a1a1a`                        | Values, names                                   |
-| Muted text          | `#b4b9c9` (darkest allowed)             | `#555`                           | Second values, labels                           |
-| Accent / link       | `#6b9bd1`                               | `#1976d2`                        | Links, current day chip, header buttons         |
-| Rain worth noticing | `#6fb1ff`                               | `#1565c0`                        | Rain chance ≥ 30%                               |
-| Weekend             | `#5fd3e6` (day pages), orange (grid)    | `#00838f`                        | Saturday and Sunday labels                      |
-| Alert               | `#ff5a4a`, tint `rgba(255,69,58,.16)`   | `#c62828`, `rgba(229,57,53,.12)` | Alerts, and a pass's restriction. Nothing else. |
-| Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                             |
-| Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter           |
-| Pass open           | green `#8fd694`                         | `#2e7d32`                        | "Open" / "No restrictions" on a pass line       |
-| Just updated        | green `#8fd694`                         | `#2e7d32`                        | "✓ Updated just now", "Link copied"             |
-| Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                   |
+| Meaning             | Dark                                            | Light                            | Used for                                        |
+| ------------------- | ----------------------------------------------- | -------------------------------- | ----------------------------------------------- |
+| Text                | `#e8eaf0`                                       | `#1a1a1a`                        | Values, names                                   |
+| Muted text          | `#b4b9c9` (darkest allowed)                     | `#555`                           | Second values, labels                           |
+| Accent / link       | `#6b9bd1`                                       | `#1976d2`                        | Links, current day chip, header buttons         |
+| Rain worth noticing | `#6fb1ff`                                       | `#1565c0`                        | Rain chance ≥ 30%                               |
+| Weekend             | `#5fd3e6` (day pages), orange (grid)            | `#00838f`                        | Saturday and Sunday labels                      |
+| Alert               | `#ff5a4a`, tint `rgba(255,69,58,.16)`           | `#c62828`, `rgba(229,57,53,.12)` | Alerts, and a pass's restriction. Nothing else. |
+| Hike score          | green / amber / red tints                       | darker versions                  | Great / Fair / Poor                             |
+| Filter match        | green 1.5px outline                             | darker green                     | Home-grid cells that match the filter           |
+| Pass open           | green `#8fd694`                                 | `#2e7d32`                        | "Open" / "No restrictions" on a pass line       |
+| Just updated        | green `#8fd694`                                 | `#2e7d32`                        | "✓ Updated just now", "Link copied"             |
+| Avalanche danger    | danger scale: green, yellow, orange, red, black | same                             | Danger chips only (dark text; white on black)   |
+| Conditions          | `styles/conditions.scss` (`.wi.cond-*`)         | same file                        | Weather icons                                   |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
 headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
@@ -116,8 +117,9 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   screen, like an app's tab bar. One 44px row, icon beside label, over half
   the home-indicator inset (the indicator only needs the bottom of it). Near me opens the forecast
   where you are; Places opens the full grid (on it already,
-  it scrolls to the top); Filter opens the filter sheet on the grid from any
-  page and shows a green dot while a filter is on; Settings opens the
+  it scrolls to the top); Filter opens the filter sheet in place on the grid
+  and the date page (`pageHasFilter`), on the grid from any other page, and
+  shows a green dot while a filter is on; Settings opens the
   drawer. The page pads by `--bottom-nav-height` (index.css) so nothing
   ends up behind it, and the grid's own scroll box ends where the bar
   starts (`useGridFitsScreen` in `SummaryTable`). Anything else fixed to
@@ -267,7 +269,11 @@ until it is done, for 0.6 s at least, so a fast one is still seen.
 sunrise/sunset/moon line, alerts, then a compact table: location, weather
 (icon + high over low), rain (chance over cloud), wind, hike score. Tap a row
 for that location's day; tap the hike score (▾) for why it scored that way,
-in a row under it (`common/HikeScore`, one open at a time).
+in a row under it (`common/HikeScore`, one open at a time). The grid's
+filter applies: places that don't match this day are left out (regions with
+none left too), and the same one-line summary sits above the table ("High
+≥70° · 4 of 23 places", tap to edit, ✕ to clear); with no match, "No places
+match these conditions on Thursday" and Clear filter.
 
 **Location page** (`/location/:slug`): header with ‹ › between locations,
 alerts first, then Forecast / Cams / Trip Reports tabs (`common/PageTabs`;
@@ -279,7 +285,19 @@ axis; the chosen day in words above it, not in a floating tooltip; tap, drag
 or arrow keys choose a day), then a
 table with one row per day (day, condition over cloud, high over low, rain,
 hike, with the same ▾ reasons as the date page). Cams (only where the region
-has cameras): its webcams. Tap a day for the hourly page.
+has cameras): its webcams. Trip Reports: NWAC's avalanche forecast first
+(below), then WTA's reports. Tap a day for the hourly page.
+
+**Avalanche forecast** (`avalanche/AvalancheForecast`, top of the Trip
+Reports tab on the location and one-region pages): only for places inside an
+NWAC forecast zone (a city has none, so nothing shows), not off season, and
+nothing while it loads. "Avalanche forecast · Tomorrow", then one row per
+zone: the danger as a chip in the danger scale's colours with its number and
+word ("3 Considerable"), the zone's name, and NWAC's travel advice under it
+in muted text. A tap opens the forecaster's bottom line, danger above, near
+and below treeline for that day and the next (just the number), the
+avalanche problems and "Full forecast on NWAC ›". It ends "From the
+Northwest Avalanche Center".
 
 **Webcams** (`/cams/:region`, and the Cams tab of the location, location-day
 and one-region pages): one card

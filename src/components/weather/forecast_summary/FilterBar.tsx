@@ -13,8 +13,8 @@ import './FilterSheet.scss';
 interface FilterBarProps {
   criteria: WeatherCriteria;
   isActive: boolean;
-  matchingDays: number;
-  matchingLocations: number;
+  /** How much matches, e.g. "12 days · 5 places" */
+  countText: string;
   onOpen: () => void;
   onClear: () => void;
   /** More compact actions beside "Filter by weather" (e.g. My location) */
@@ -24,8 +24,7 @@ interface FilterBarProps {
 function FilterBar({
   criteria,
   isActive,
-  matchingDays,
-  matchingLocations,
+  countText,
   onOpen,
   onClear,
   extra,
@@ -45,9 +44,7 @@ function FilterBar({
         <span className='filter-bar__criteria'>
           {summarizeCriteria(criteria)}
         </span>
-        <span className='filter-bar__count'>
-          {matchingDays} days · {matchingLocations} places
-        </span>
+        <span className='filter-bar__count'>{countText}</span>
       </button>
       <button
         type='button'

@@ -131,3 +131,12 @@ export function computeMatches(
 
   return { byLocation, byDay, matchingDays, matchingLocations };
 }
+
+/**
+ * Pages that use the filter and have its sheet: the grid (/) and one day
+ * at every place (/:date). The bottom bar's Filter opens the sheet there,
+ * and takes anywhere else to the grid first.
+ */
+export function pageHasFilter(pathname: string): boolean {
+  return pathname === '/' || /^\/\d{4}-\d{2}-\d{2}$/.test(pathname);
+}

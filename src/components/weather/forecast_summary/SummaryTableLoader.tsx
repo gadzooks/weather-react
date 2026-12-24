@@ -16,6 +16,7 @@ import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
 import PageTabs, { shownTab } from '../common/PageTabs';
 import TripReports from '../location_details/TripReports';
+import AvalancheForecast from '../avalanche/AvalancheForecast';
 import { PullToRefresh } from '../../ui/PullToRefresh';
 import { reloadWebcams } from '../webcams/Webcams';
 import CamsWithPasses from '../webcams/CamsWithPasses';
@@ -162,10 +163,13 @@ export function SummaryTableLoader() {
       )}
       {/* Trip Reports tab (only when filtered) */}
       {regionFilter && activeRegionTab === 'tripreports' && (
-        <TripReports
-          wtaRegion={currentRegionData?.search_key}
-          isActive={activeRegionTab === 'tripreports'}
-        />
+        <>
+          <AvalancheForecast points={currentRegionData?.locations || []} />
+          <TripReports
+            wtaRegion={currentRegionData?.search_key}
+            isActive={activeRegionTab === 'tripreports'}
+          />
+        </>
       )}
     </PullToRefresh>
   );
