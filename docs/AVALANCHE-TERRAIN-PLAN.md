@@ -1,8 +1,8 @@
 # Slope direction and avalanche terrain for each hike
 
-Plan, written 2026-12-24. Not started; the prototype and a matching check
-are done (below). Builds on [Avalanche on trip reports](AVALANCHE-TRIP-REPORTS-PLAN.md):
-each report's hikes, with trailhead, high point and gain, are in Workers KV.
+Plan, written 2026-12-24. T1 and T2 are built (weather-expressjs branch
+`wta-trails`); T3–T6 are not started. The prototype and a matching check
+are done (below).
 
 ## Goal
 
@@ -98,11 +98,11 @@ it (Workers Free: 10 ms CPU a request; one Overpass query took ~50 s), so a
 1. List `wta:hike:<slug>` in KV with no `wta:terrain:<slug>`. These are only
    hikes that have appeared in trip reports, so the job only computes what's
    needed.
-2. Match each hike (pass 3 rules, plus T2's fixes). Overpass a few hikes a
+2. Match each hike (`matchHike`, T2). Overpass a few hikes a
    request, one request at a time.
 3. For a confirmed "good" match: slopes and aspects along the route (T3).
 4. Write `wta:terrain:<slug>` (under 1 KB):
-   `{ v, matched, osmWays: [ids, names], lengthMi, steepByAspect: { N: ha, … },
+   `{ v, matched, osmWays: [ids, names], oneWayMi, steepByAspect: { N: ha, … },
 steepByElevationFt, onRoute: { aspect: count }, computedAt }`. An
    unmatched hike is stored as `{ matched: false, reason }` with a 90-day
    expiry, so OSM edits get another try.
@@ -138,25 +138,40 @@ trails are copies, so terrain is read at request time, not stored in them).
 
 ## Milestones
 
-### T1. One-way length on hikes (Worker)
+### T1. One-way length on hikes (Worker) — built
 
-Parse WTA's "Length" ("8.0 miles, roundtrip" / "one-way") into
-`Trail.lengthMi` (one way). Stored hikes get it from the job.
+`parseHikePage` reads WTA's "Length" into `Trail.oneWayMi` (`oneWayMiles`:
+half of "8.0 miles, roundtrip", all of "one-way", nothing for an area's
+"miles of trails"). Hikes stored in KV before this have none until they
+expire (90 days); the job (T4) reads the length from WTA for those.
 
-### T2. Matching, with tests
+### T2. Matching, with tests — built
 
-`scripts/terrain/match.ts` from the prototype. Fixtures: the 39 hikes and
-their saved Overpass answers; expected trail names per hike as a regression
-test. Fixes to try:
+`src/terrain/` in weather-expressjs (typechecked, linted and covered with
+the shared core; not part of the Worker): `match.ts` (`matchHike`),
+`names.ts` (`nameFit`), `terrarium.ts` (elevation tiles), `overpass.ts`.
+The search is a shortest-path search where a trail named for the hike costs
+half and another branch of it ("Mailbox Peak Old Trail" for "Mailbox Peak")
+half again more; the route must use a trail named for the hike. Also added:
 
-- Prefer trails whose name has no words the hike's name lacks ("Mailbox Peak
-  Old Trail" for "Mailbox Peak").
-- Accept a named destination near the route's end (an OSM peak, lake or
-  pass named "Kendall …") when no trail carries the name.
-- Winter routes (WTA's snowshoe pages): match only when a winter way is
-  tagged; otherwise unconfirmed.
+- A named trail that ends at WTA's high point (±150 ft) passes with its
+  length up to 40% off (Tolmie Peak: WTA 3.75 mi, OSM 2.75 mi).
+- Winter routes (WTA's snowshoe and winter pages) are held back (`winter`)
+  unless a way is named or tagged for winter: the summer trail may not be
+  the way in snow.
 
-Done when: no wrong match passes, and at least 85% of the set is matched.
+Tests: each rule on a made-up mountain, and the 39 hikes as a regression
+(`src/terrain/__fixtures__/hikes.json.gz`, 0.8 MB: the OSM ways each
+search reaches and their elevations, built by
+`scripts/terrain/makeFixtures.ts`): each hike's verdict and main trail, and
+at least 85% matched. Result: **35 of 39 good, none wrong**; Mailbox Peak
+now takes the new trail. Held back: the two winter pages, Kendall Katwalk
+and Mount Washington (unconfirmed).
+
+Not done: accepting a named destination near the route's end (an OSM peak,
+lake or pass named "Kendall …") when no trail carries the name. Mount
+Ellinor's route uses "Mt. Ellinor winter route" for its upper 0.7 mi;
+check that before T5.
 
 ### T3. Exposure that tells forest from avalanche paths
 
