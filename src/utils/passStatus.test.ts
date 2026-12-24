@@ -1,5 +1,6 @@
 import type { PassCondition } from '../interfaces/PassConditionInterface';
 import {
+  passShortLabel,
   passReopening,
   passShortName,
   passStatus,
@@ -239,4 +240,17 @@ describe('when a pass closed for winter reopens', () => {
     expect(passReopening(pass('Bare and dry.'), dec23)).toBeNull();
     expect(passReopening(closed(11), dec23)).toBeNull();
   });
+});
+
+it('short labels for the summary rows', () => {
+  const short = (...texts: string[]) =>
+    passShortLabel(passStatus(pass('Bare and wet', ...texts)));
+  expect(short('No restrictions')).toBe('Open');
+  expect(short('Traction tires advised')).toBe('Traction advised');
+  expect(short('Traction tires required')).toBe('Traction required');
+  expect(short('Chains required on all vehicles except AWD.')).toBe('Chains');
+  expect(short('Pass Closed')).toBe('Closed');
+  expect(short('Oversize Vehicles Prohibited.')).toBe('Restrictions');
+  expect(short('Closed for the season')).toBe('Closed for winter');
+  expect(short('Reports have ended for this season.')).toBe('No reports');
 });

@@ -72,19 +72,19 @@ anything animating on its own, a row that needs reading twice.
 
 Dark theme first; every colour has a light-theme counterpart.
 
-| Meaning             | Dark                                    | Light                            | Used for                                      |
-| ------------------- | --------------------------------------- | -------------------------------- | --------------------------------------------- |
-| Text                | `#e8eaf0`                               | `#1a1a1a`                        | Values, names                                 |
-| Muted text          | `#b4b9c9` (darkest allowed)             | `#555`                           | Second values, labels                         |
-| Accent / link       | `#6b9bd1`                               | `#1976d2`                        | Links, current day chip, header buttons       |
-| Rain worth noticing | `#6fb1ff`                               | `#1565c0`                        | Rain chance ≥ 30%                             |
-| Weekend             | `#5fd3e6` (day pages), orange (grid)    | `#00838f`                        | Saturday and Sunday labels                    |
-| Alert               | `#ff5a4a`, tint `rgba(255,69,58,.16)`   | `#c62828`, `rgba(229,57,53,.12)` | Alerts only. Red means "alert", nothing else. |
-| Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                           |
-| Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter         |
-| Pass open           | green `#8fd694`                         | `#2e7d32`                        | "No restrictions" on a pass line              |
-| Just updated        | green `#8fd694`                         | `#2e7d32`                        | "✓ Updated just now", "Link copied"           |
-| Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                 |
+| Meaning             | Dark                                    | Light                            | Used for                                        |
+| ------------------- | --------------------------------------- | -------------------------------- | ----------------------------------------------- |
+| Text                | `#e8eaf0`                               | `#1a1a1a`                        | Values, names                                   |
+| Muted text          | `#b4b9c9` (darkest allowed)             | `#555`                           | Second values, labels                           |
+| Accent / link       | `#6b9bd1`                               | `#1976d2`                        | Links, current day chip, header buttons         |
+| Rain worth noticing | `#6fb1ff`                               | `#1565c0`                        | Rain chance ≥ 30%                               |
+| Weekend             | `#5fd3e6` (day pages), orange (grid)    | `#00838f`                        | Saturday and Sunday labels                      |
+| Alert               | `#ff5a4a`, tint `rgba(255,69,58,.16)`   | `#c62828`, `rgba(229,57,53,.12)` | Alerts, and a pass's restriction. Nothing else. |
+| Hike score          | green / amber / red tints               | darker versions                  | Great / Fair / Poor                             |
+| Filter match        | green 1.5px outline                     | darker green                     | Home-grid cells that match the filter           |
+| Pass open           | green `#8fd694`                         | `#2e7d32`                        | "Open" / "No restrictions" on a pass line       |
+| Just updated        | green `#8fd694`                         | `#2e7d32`                        | "✓ Updated just now", "Link copied"             |
+| Conditions          | `styles/conditions.scss` (`.wi.cond-*`) | same file                        | Weather icons                                   |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
 headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
@@ -168,8 +168,9 @@ them in the way that fits it:
 
 - WSDOT pass reports become alerts only for chains required (for cars) or a
   closure now (`utils/passStatus.ts`); they cover today and read "WSDOT
-  report 7:09pm" instead of "until …". Traction tires and "closed for
-  winter" never turn red.
+  report 7:09pm" instead of "until …". Traction tires and other
+  restrictions turn the pass's status words red, but are no alert; "closed
+  for winter" is muted.
 - The tint is a soft red over the cell's own background with a thin red
   top edge (inset shadows), so weekends and the current day still read
   through it.
@@ -277,18 +278,23 @@ while on screen, and on a visit or return to the app only once 5 minutes
 have passed (paused in the background and offline). Reload answers the tap:
 "Reloading…", and each picture dims until its new image is in. A pass road
 with many cameras (Snoqualmie, Stevens) is one carousel: swipe or ‹ West /
-East ›, with the place, milepost and "5 of 18" between them, and round ‹ › on the
-picture's edges (a dark disc, so they read on snow). Until the first step,
-"‹ Swipe for more cameras ›" sits on the picture, once ever. Images load only when shown; big ones (over
+East › (small, in the link colour), with the camera's name over its road and
+milepost ("I-90, milepost 58", semibold) between them, and round ‹ › on the
+picture's edges (a dark disc, so they read on snow). On every visit, until
+the first step, "‹ Swipe for more cameras ›" sits on the picture. A tap on a
+picture asks before leaving the app: "See this camera on WSDOT?" with Cancel
+and Open on WSDOT ›, on the picture itself. Images load only when shown; big ones (over
 ~1 MB) wait for a "Show image · 2 MB" tap. ‹ › and swipe step through
 regions with cameras. Reached from 📷 in a grid region heading; a one-region
 grid (`/?region=…`) shows the same in its Cams tab. Passes must not push the
-cameras down. Above the cameras, one short line per mountain pass: name and
-what it means ("Traction tires advised"; green "No restrictions"; red "Chains
-required", followed by "except AWD/4WD" in plain text when WSDOT says so, or
-"Closed"; muted "Closed for winter", one line for all of them: "Chinook,
-Cayuse"), with "Details ↓" in the link colour on the right; a tap jumps to
-its report. Below the cameras, "Pass reports": the same plus temperature,
+cameras down. Above the cameras, one row per mountain pass, in columns like
+a table so the statuses line up: the name without "Pass" ("Stevens"), what
+it means in a word or two (green "Open"; red for any restriction: "Traction
+advised", "Chains" followed by "except AWD/4WD" in plain text when WSDOT says
+so, "Closed", "Restrictions"; muted "Closed for winter", one row for all of
+them: "Chinook, Cayuse"), and ↓ in the link colour; a tap jumps to its
+report. Below the cameras, "Pass reports": the full name and
+status plus temperature,
 road condition and report time, or for a pass closed for winter when it
 reopens ("Opens Fri, May 22 · in 150 days", or "Usually reopens in late May ·
 about 5 months away"), with "WSDOT ›" on the right; a tap opens WSDOT's page.

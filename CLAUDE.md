@@ -218,8 +218,9 @@ at all when only Forecast is left (`shownTab` falls back to it). Cameras with th
 Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
 one; it loads only the current camera and its neighbours. Round ‹ › on the
 picture's edges show it swipes, and "Swipe for more cameras" sits on the
-picture until the user's first step in any carousel (`webcamCarouselSwiped`
-in localStorage).
+picture on every visit until the first step in that carousel. Tapping a
+picture asks first ("See this camera on WSDOT?" with Cancel / Open on WSDOT ›,
+over the picture, in `WebcamPicture`); stepping away cancels it.
 Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 (`tapToLoad`) wait for a tap. `useWebcamStamp` reloads them every
 `WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
@@ -235,8 +236,10 @@ count; chains with an AWD/4WD exception in every direction add the note
 Closed and chains-required become alerts (`features/forecast/passAlerts.ts`,
 ids `wsdot:<id>`, merged into the forecast like "My location", today only).
 Wherever there are cameras, `webcams/CamsWithPasses` puts one short line per
-pass above them (`PassConditions variant='summary'`: name and status;
-passes closed for winter share one line; "Details ↓" jumps down) and the full
+pass above them (`PassConditions variant='summary'`: columns of name without
+"Pass", a short status from `passShortLabel` ("Open", "Traction advised",
+"Chains") and ↓, which jumps down; passes closed for winter share one row;
+any restriction in red) and the full
 reports ("Pass reports": temperature, road condition, report time, or when it
 reopens; a tap opens WSDOT's page) below them, so passes don't push the
 cameras down. A pass location's page shows its own pass in full above the tabs.

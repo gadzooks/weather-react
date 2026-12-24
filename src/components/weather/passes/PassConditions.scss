@@ -21,9 +21,33 @@
   white-space: nowrap;
 }
 
-// Summary lines: one short line each, 44px to tap
-.pass--summary {
+// Summary rows: name, status and ↓ in columns, like a table, each row one
+// link, 44px to tap. The columns are the list's (subgrid), so every status
+// starts where the longest name ends; a long status wraps in its column.
+.passes--summary .passes__list {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  column-gap: 16px;
+
+  > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+}
+
+.pass.pass--summary {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  // The list's gap (normal inherits it in a subgrid), not .pass's 8px
+  column-gap: normal;
   padding: 4px 2px;
+
+  .pass__more {
+    padding: 0 4px;
+    font-size: 1.1rem;
+  }
 }
 
 .passes__list {
@@ -119,10 +143,10 @@
   color: var(--color-text-primary, #e8eaf0);
 }
 
-// Chains required, closed: alerts, so alert red. The note ("except
-// AWD/4WD") is who it leaves out, so plain text.
-.pass--chains .pass__label,
-.pass--closed .pass__label {
+// Any restriction: red, so a pass to think about stands out (only chains
+// and closed are alerts as well). The note ("except AWD/4WD") is who it
+// leaves out, so plain text.
+.pass:not(.pass--clear, .pass--seasonal) .pass__label {
   color: #ff5a4a;
   font-weight: 600;
 }
@@ -138,8 +162,7 @@
 
 // Alert red and green have their own light-theme shades
 [data-theme='light'] {
-  .pass--chains .pass__label,
-  .pass--closed .pass__label {
+  .pass:not(.pass--clear, .pass--seasonal) .pass__label {
     color: #c62828;
   }
 
