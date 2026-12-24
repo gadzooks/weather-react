@@ -144,6 +144,12 @@ forecast and without its banners.
   they stay right offline. Less exact further out; no minutes once the
   forecast is over 3 h old. Storms come first (weather code, or rain with
   CAPE ≥ 800).
+- **Alerts** (`nearby/ForecastAlerts`, `utils/alertDays.ts` `alertSpans`):
+  one line under the headline (until the latest end), the strip tints their
+  hours and reads them out under a finger, the hour rows get a red rail and a
+  line where each starts, and the full text is at the bottom
+  (`#forecast-alerts`). Today at a place shows the day's alerts there, not
+  at the top (only on the Forecast tab, while the detail shows).
 - Page: `nearby/NearbyPage`, `PrecipStrip`, `HourTable`. The grid's
   "Near you" heading links there with the headline (`NearbyHeadline`). The
   grid row itself still comes from our API, so numbers can differ a little.

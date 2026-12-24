@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { Provider } from 'react-redux';
@@ -276,10 +277,16 @@ it('adds new warnings and shows ones we already had once', async () => {
     alert('urn:2', 'Severe Thunderstorm Warning'),
   ]);
   open(`/location/seattle-city/${dayAt(0)}`);
+  // The detail: one line at the top, the full alerts at the bottom
+  const list = await screen.findByRole('region', { name: 'Alerts' });
   expect(
-    await screen.findByText('Severe Thunderstorm Warning'),
+    await within(list).findByText('Severe Thunderstorm Warning'),
   ).toBeInTheDocument();
-  expect(screen.getAllByText('Winter Storm Warning')).toHaveLength(1);
+  expect(within(list).getAllByText('Winter Storm Warning')).toHaveLength(1);
+  expect(screen.getByRole('link', { name: /^2 alerts until/ })).toHaveAttribute(
+    'href',
+    '#forecast-alerts',
+  );
 });
 
 it('opens Near me for today at My location', async () => {

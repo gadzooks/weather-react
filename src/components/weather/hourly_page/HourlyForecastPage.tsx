@@ -335,12 +335,16 @@ function HourlyForecastPage() {
           className={`day-content${dir ? ` day-content--from-${dir}` : ''}`}
           style={dragStyle}
         >
-          <AlertDetail
-            alertsById={dayAlertsById}
-            allAlertIds={dayAlerts.map((a) => a.id)}
-            letterIds={letterIds}
-            now={now}
-          />
+          {/* The detail puts its alerts in the hours they cover, with the
+          full text at the bottom */}
+          {!(showDetail && tab === 'forecast') && (
+            <AlertDetail
+              alertsById={dayAlertsById}
+              allAlertIds={dayAlerts.map((a) => a.id)}
+              letterIds={letterIds}
+              now={now}
+            />
+          )}
 
           <PageTabs
             active={tab}
@@ -370,6 +374,8 @@ function HourlyForecastPage() {
                     error={detail.error}
                     isUpdating={detail.isUpdating}
                     onRefresh={detail.refresh}
+                    alerts={dayAlerts}
+                    letterIds={letterIds}
                     note={DETAIL_NOTE}
                   />
                 </div>

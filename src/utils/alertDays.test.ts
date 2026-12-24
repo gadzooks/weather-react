@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  alertSpans,
+  spansDuring,
   alertDayFlags,
   alertsForDate,
   alertUntil,
@@ -145,5 +147,31 @@ describe('alertUntil', () => {
     expect(alertUntil(alert('x', epoch(2026, 12, 15, 0)))).toBe(
       'until Tue 12am',
     );
+  });
+});
+
+describe('alertSpans', () => {
+  const HOUR = 3600 * 1000;
+  const now = new Date(2026, 11, 18, 12).getTime();
+  const make = (id: string, onsetH: number | null, endH: number) =>
+    ({
+      id,
+      event: id,
+      endsEpoch: (now + endH * HOUR) / 1000,
+      ...(onsetH === null ? {} : { onsetEpoch: (now + onsetH * HOUR) / 1000 }),
+    }) as AlertInterface;
+
+  it('keeps alerts still in effect, from their onset (or now) to their end', () => {
+    const spans = alertSpans(
+      [make('later', 3, 10), make('no-onset', null, 2), make('over', -5, -1)],
+      now,
+    );
+    expect(spans.map((s) => [s.alert.id, s.from, s.to])).toEqual([
+      ['later', now + 3 * HOUR, now + 10 * HOUR],
+      ['no-onset', now, now + 2 * HOUR],
+    ]);
+    expect(spansDuring(spans, now + HOUR, now + 2 * HOUR)).toHaveLength(1);
+    expect(spansDuring(spans, now + 2 * HOUR, now + 3 * HOUR)).toHaveLength(0);
+    expect(spansDuring(spans, now + 3 * HOUR, now + 4 * HOUR)).toHaveLength(1);
   });
 });

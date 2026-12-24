@@ -1,15 +1,25 @@
 // HourTable.tsx
 // The next 48 hours, one row per hour, grouped by day. For the first 24 a tap
-// on the row opens its 15-minute steps.
+// on the row opens its 15-minute steps. Hours under a weather alert have
+// a red rail down the left, and a red line where the alert starts (or at the
+// top, if it already has) names it and jumps to its full text at the bottom of
+// the page.
 
-import { Fragment, useState } from 'react';
+import { Fragment, type MouseEvent, useState } from 'react';
 import { format } from 'fecha';
 import type {
   NearbyForecast,
   NearbyHour,
 } from '../../../features/nearby/nearbyForecast';
 import classify from '../../../utils/dayCondition';
-import { shortTime } from '../../../utils/alertDays';
+import { getAlertIconFromAllAlerts } from '../../../model/alert';
+import {
+  type AlertSpan,
+  alertUntil,
+  shortTime,
+  spansDuring,
+} from '../../../utils/alertDays';
+import { jumpToAlert } from '../../../utils/alertLink';
 import {
   type TimelineStep,
   hourCondition,
@@ -70,13 +80,59 @@ function amountHeading(hours: NearbyHour[]): string {
   return snow ? 'Snow' : 'Rain';
 }
 
+/** "A  Flood Watch · until Thu 6pm", over the hour it starts in */
+function AlertStart({
+  span,
+  letterIds,
+}: {
+  span: AlertSpan;
+  letterIds: string[];
+}) {
+  const { alert } = span;
+  const letter = getAlertIconFromAllAlerts(letterIds, alert.id);
+  const until = alertUntil(alert);
+  return (
+    <tr className='nearby-hours__alert'>
+      <td colSpan={5}>
+        <a
+          href={`#${alert.id}`}
+          onClick={(e: MouseEvent) => {
+            e.preventDefault();
+            jumpToAlert(alert.id);
+          }}
+        >
+          {letter && (
+            <span className='nearby-hours__alert-letter' aria-hidden='true'>
+              {letter}
+            </span>
+          )}
+          <span>
+            {alert.event}
+            {until && <small> · {until}</small>}
+          </span>
+        </a>
+      </td>
+    </tr>
+  );
+}
+
 interface HourTableProps {
   forecast: NearbyForecast;
   steps: TimelineStep[];
   now: number;
+  /** Alerts in effect, to mark their hours */
+  alertSpans?: AlertSpan[];
+  /** Every alert id in the forecast, for the letters */
+  letterIds?: string[];
 }
 
-function HourTable({ forecast, steps, now }: HourTableProps) {
+function HourTable({
+  forecast,
+  steps,
+  now,
+  alertSpans = [],
+  letterIds = [],
+}: HourTableProps) {
   const [open, setOpen] = useState<number | null>(null);
   const hours = forecast.hours
     .filter((h) => h.start + HOUR > now)
@@ -101,6 +157,15 @@ function HourTable({ forecast, steps, now }: HourTableProps) {
             (s) => s.start >= h.start && s.start < h.start + HOUR,
           );
           const isOpen = open === h.start && quarters.length > 0;
+          const hourEnd = h.start + HOUR;
+          const underAlert = spansDuring(alertSpans, h.start, hourEnd).length;
+          // Named where they start; those already on, over the first hour
+          const starting = alertSpans.filter(
+            (a) =>
+              a.from < hourEnd &&
+              a.to > h.start &&
+              (i === 0 || a.from >= h.start),
+          );
           const { iconClass, shortLabel } = classify(
             hourCondition(forecast, h),
           );
@@ -125,8 +190,11 @@ function HourTable({ forecast, steps, now }: HourTableProps) {
                   </th>
                 </tr>
               )}
+              {starting.map((a) => (
+                <AlertStart key={a.alert.id} span={a} letterIds={letterIds} />
+              ))}
               <tr
-                className={`nearby-hours__hour${isOpen ? ' is-open' : ''}`}
+                className={`nearby-hours__hour${isOpen ? ' is-open' : ''}${underAlert ? ' is-alert' : ''}`}
                 // The button in the row is the keyboard way in; its click
                 // bubbles up to here
                 onClick={

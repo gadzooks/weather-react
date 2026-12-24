@@ -12,7 +12,6 @@ import {
   LS_POINT_ENABLED_KEY,
   loadFlag,
 } from '../../../features/forecast/pointForecast';
-import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import { shortTime } from '../../../utils/alertDays';
 import { elevationText, isStale } from '../../../utils/nowcast';
 import { nearPlaceText } from '../../../api/nwsPlace';
@@ -20,7 +19,6 @@ import { useNow } from '../../../utils/useNow';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 import { PullToRefresh } from '../../ui/PullToRefresh';
 import RefreshButton from '../../ui/RefreshButton';
-import AlertDetail from '../alerts/AlertDetail';
 import ForecastDetail from './ForecastDetail';
 import { usePageTitle } from '../../../utils/usePageTitle';
 import './NearbyPage.scss';
@@ -100,9 +98,6 @@ function NearbyPage() {
   }
 
   const alerts = forecast.alerts ?? pointAlerts ?? [];
-  const alertsById = Object.fromEntries(
-    alerts.map((a) => [a.id, a]),
-  ) as AlertsById;
   const at = isStale(forecast, now)
     ? ` at ${shortTime(new Date(forecast.fetchedAt))}`
     : '';
@@ -117,14 +112,7 @@ function NearbyPage() {
           error={error}
           isUpdating={isUpdating}
           onRefresh={refresh}
-          alerts={
-            <AlertDetail
-              alertsById={alertsById}
-              allAlertIds={alerts.map((a) => a.id)}
-              now={now}
-              groupAbove={2}
-            />
-          }
+          alerts={alerts}
         />
       </PullToRefresh>
     </div>
