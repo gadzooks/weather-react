@@ -7,9 +7,10 @@
 //             clause: "Chains required on vehicles over 10,000 GVW" (trucks,
 //             towing, oversize) doesn't count. "except all wheel drive"
 //             (AWD, 4WD) adds a note: "except AWD/4WD".
-//   traction  traction tires required or advised: plain text
+//   traction  traction tires required or advised: red words, no alert
 //   clear     no restrictions: green
-//   open      any other restriction text, shown as WSDOT wrote it
+//   open      any other restriction text, shown as WSDOT wrote it (red
+//             words, no alert)
 
 import { format } from 'fecha';
 import type { PassCondition } from '../interfaces/PassConditionInterface';
@@ -119,6 +120,27 @@ export function passStatus(pass: PassCondition): PassStatus {
     label: restrictions.replace(/\.$/, ''),
     isAlert: false,
   };
+}
+
+/** The status in a word or two, for the summary lines above the cameras:
+ * "Open", "Traction advised", "Chains" (with the note, "Chains except
+ * AWD/4WD"), "Closed", "Closed for winter". Any other restriction reads
+ * "Restrictions": the report below has WSDOT's words. */
+export function passShortLabel(status: PassStatus): string {
+  switch (status.level) {
+    case 'clear':
+      return 'Open';
+    case 'traction':
+      return status.label.replace('Traction tires', 'Traction');
+    case 'chains':
+      return 'Chains';
+    case 'open':
+      return 'Restrictions';
+    case 'seasonal':
+      return status.label === 'Closed for winter' ? status.label : 'No reports';
+    default:
+      return status.label;
+  }
 }
 
 /** "Stevens Pass US 2" → "Stevens Pass"; "Mt. Baker Hwy SR 542" → "Mt. Baker Hwy" */

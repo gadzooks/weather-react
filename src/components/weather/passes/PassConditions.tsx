@@ -1,14 +1,16 @@
 // PassConditions.tsx
 // WSDOT pass reports, in two forms:
-//   summary  one short line per pass (name and what it means for a driver,
-//            utils/passStatus) above the cameras; a tap jumps to its report
-//            further down ("Details ↓"), so the cameras stay near the top
+//   summary  one line per pass above the cameras, in columns: name
+//            without "Pass", status in a word or two (passShortLabel: "Open",
+//            "Traction advised", "Chains except AWD/4WD") and ↓; a tap jumps
+//            to its report further down, so the cameras stay near the top
 //   full     the report: name, temperature, status, then the road condition
 //            and report time, or for a pass closed for winter when it opens
 //            again (passReopening); a tap opens WSDOT's page ("WSDOT ›")
-// Chains required and closed are red (they are alerts too:
-// features/forecast/passAlerts), with "except AWD/4WD" after it in plain text
-// when WSDOT says so; no restrictions green, closed for winter muted. Shows
+// Any restriction is red (traction tires, chains, closed, anything else;
+// only chains and closed are alerts too: features/forecast/passAlerts), with
+// "except AWD/4WD" after it in plain text when WSDOT says so; no
+// restrictions green, closed for winter muted. Shows
 // nothing until reports have loaded (or when the API has none).
 //
 // Temperature: WSDOT's reading; when it has none (often), this hour's
@@ -22,6 +24,7 @@ import type { DailyForecastInterface } from '../../../interfaces/DailyForecastIn
 import { PASS_FORECAST_LOCATION, passPage } from '../../../model/passes';
 import {
   passReopening,
+  passShortLabel,
   passShortName,
   passStatus,
 } from '../../../utils/passStatus';
@@ -55,10 +58,19 @@ export function passTemp(
 type Status = ReturnType<typeof passStatus>;
 
 /** "Chains required" in red, then "except AWD/4WD" in plain text */
-function PassStatusText({ status }: { status: Status }) {
+function PassStatusText({
+  status,
+  short = false,
+}: {
+  status: Status;
+  /** The summary's word or two: "Chains" rather than "Chains required" */
+  short?: boolean;
+}) {
   return (
     <span className='pass__status'>
-      <span className='pass__label'>{status.label}</span>
+      <span className='pass__label'>
+        {short ? passShortLabel(status) : status.label}
+      </span>
       {status.note && (
         <>
           {/* The space outside: the line may break here */}{' '}
@@ -75,16 +87,14 @@ export const passReportId = (id: number) => `pass-${id}`;
 /** "Chinook Pass" → "Chinook", for a list of names */
 const bareName = (name: string) => passShortName(name).replace(/\s+Pass$/i, '');
 
-/** One line above the cameras: a tap jumps to the full report below. Two or
- * more passes closed for winter share one line: "Chinook, Cayuse". */
+/** One row above the cameras, in the list's columns: "Stevens · Traction
+ * advised · ↓"; a tap jumps to the full report below. Two or more passes
+ * closed for winter share one row: "Chinook, Cayuse". */
 function PassSummary({ passes }: { passes: PassCondition[] }) {
   const [pass] = passes;
   const status = passStatus(pass);
   const target = passReportId(pass.id);
-  const name =
-    passes.length > 1
-      ? passes.map((p) => bareName(p.name)).join(', ')
-      : passShortName(pass.name);
+  const name = passes.map((p) => bareName(p.name)).join(', ');
   return (
     <li>
       <a
@@ -95,14 +105,11 @@ function PassSummary({ passes }: { passes: PassCondition[] }) {
           jumpTo(target);
         }}
       >
-        <span className='pass__body'>
-          <span className='pass__main'>
-            <span className='pass__name'>{name}</span>
-            <PassStatusText status={status} />
-          </span>
-        </span>
+        <span className='pass__name'>{name}</span>
+        <PassStatusText status={status} short />
         <span className='pass__more'>
-          Details <span aria-hidden='true'>↓</span>
+          <span aria-hidden='true'>↓</span>
+          <span className='visually-hidden'>Report</span>
         </span>
       </a>
     </li>
