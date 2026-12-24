@@ -61,7 +61,6 @@ function useLoad<T>(load: () => Promise<T>, key: unknown) {
     return () => {
       live = false;
     };
-     
   }, [key, attempt]);
   return [state, () => setAttempt((n) => n + 1)] as const;
 }
@@ -225,6 +224,10 @@ function AvalancheForecast({ points }: AvalancheForecastProps) {
         <a href='https://nwac.us' target='_blank' rel='noreferrer'>
           Northwest Avalanche Center
         </a>
+      </p>
+      <p className='avy__disclaimer'>
+        For information only, not a safety tool. Read NWAC&apos;s full forecast
+        and decide for yourself; we accept no liability for any harm.
       </p>
     </section>
   );

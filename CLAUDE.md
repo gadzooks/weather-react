@@ -292,7 +292,10 @@ the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.c
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
 shows how fresh the data is: `forecast.fetchedAt`, set by the Worker's full
 build to when the oldest location was fetched from Visual Crossing (kept in
-the cached body, so it doesn't reset on a cache hit).
+the cached body, so it doesn't reset on a cache hit). It ends with the
+app's disclaimer (`DISCLAIMER` in `AboutSection.tsx`: for information and fun
+only, no liability); the avalanche forecast, the avalanche reasons and
+`/avalanche-danger` each say it again in their own words.
 
 ### Key Directories
 
