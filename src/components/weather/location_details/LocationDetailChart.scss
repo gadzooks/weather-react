@@ -1,42 +1,207 @@
-/* LocationDetailChart.scss */
+/* LocationDetailChart.scss: the location page's daily chart (plain SVG) */
 
-div.custom-tooltip {
-  background-color: #2d323d;
-  color: #d6d9e3;
-  border: 1px solid #656b7e;
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  font-size: 0.7rem;
-}
-
-// Fills the page width (was a fixed 600px, wider than a phone)
-div.weather-weekly-chart {
-  width: 100%;
-  height: 300px;
+.day-chart {
+  margin: 0;
   background: var(--color-bg-surface, #242831);
+  color: var(--color-text-primary, #e8eaf0);
+  font-variant-numeric: tabular-nums;
+
+  // Temperature colours: cold blue, then teal, gold, orange (no red: red
+  // means an alert)
+  --day-chart-0: #b9c7ff;
+  --day-chart-32: #6fb1ff;
+  --day-chart-50: #5fd3c6;
+  --day-chart-65: #e8c46a;
+  --day-chart-80: #ff9f5a;
+  --day-chart-95: #ff8040;
+  --day-chart-rain: #6fb1ff;
+  --day-chart-snow: #d9e6f7;
+  --day-chart-chosen: rgba(255, 255, 255, 0.07);
+  --day-chart-grid: rgba(255, 255, 255, 0.07);
+  --day-chart-weekend: #5fd3e6;
 }
 
 @media (max-width: 480px) {
-  div.weather-weekly-chart {
-    width: auto;
+  .day-chart {
     margin: 0 -12px;
-    height: 280px;
   }
 }
 
+// The chosen day, in words. Fixed height: choosing a day doesn't move the
+// chart.
+.day-chart__readout {
+  padding: 8px 12px 2px;
+  min-height: 52px;
+}
+
+.day-chart__line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.25;
+}
+
+.day-chart__line--second {
+  color: var(--color-text-secondary, #b4b9c9);
+  font-size: 0.9rem;
+}
+
+.day-chart__day {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.day-chart__temps {
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.day-chart__low {
+  color: var(--color-text-secondary, #b4b9c9);
+  font-weight: 400;
+}
+
+.day-chart__condition {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .wi {
+    font-size: 1rem;
+  }
+}
+
+.day-chart__wet {
+  color: var(--day-chart-rain);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.day-chart__plot {
+  display: block;
+  width: 100%;
+  // Up and down scroll the page; sideways chooses a day
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary, #6b9bd1);
+    outline-offset: -2px;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+}
+
+@each $t in 0, 32, 50, 65, 80, 95 {
+  .day-chart__stop--#{$t} {
+    stop-color: var(--day-chart-#{$t});
+  }
+}
+
+.day-chart__chosen {
+  fill: var(--day-chart-chosen);
+}
+
+.day-chart__grid {
+  stroke: var(--day-chart-grid);
+  stroke-width: 1;
+}
+
+.day-chart__baseline {
+  stroke: var(--color-text-secondary, #b4b9c9);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+
+.day-chart__freezing {
+  stroke: var(--day-chart-32);
+  stroke-opacity: 0.7;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.day-chart__axis {
+  fill: var(--color-text-secondary, #b4b9c9);
+  font-size: 0.8rem;
+}
+
+.day-chart__value {
+  fill: var(--color-text-primary, #e8eaf0);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.day-chart__value--low {
+  fill: var(--color-text-secondary, #b4b9c9);
+  font-weight: 400;
+}
+
+.day-chart__precip {
+  fill: var(--day-chart-rain);
+}
+
+.day-chart__precip--snow {
+  fill: var(--day-chart-snow);
+}
+
+.day-chart__day-label {
+  fill: var(--color-text-secondary, #b4b9c9);
+  font-size: 0.8rem;
+}
+
+.day-chart__day-label--weekend {
+  fill: var(--day-chart-weekend);
+}
+
+.day-chart__day-label--chosen {
+  fill: var(--color-text-primary, #e8eaf0);
+  font-weight: 700;
+}
+
 // ============================================
-// Light Theme Overrides
+// Light Theme
 // ============================================
 
 [data-theme='light'] {
-  div.custom-tooltip {
-    background-color: #f5f5f5;
-    color: #000000;
-    border: 1px solid #cccccc;
+  .day-chart {
+    background: #f9f9f9;
+    color: #1a1a1a;
+
+    --day-chart-0: #3949ab;
+    --day-chart-32: #1565c0;
+    --day-chart-50: #00796b;
+    --day-chart-65: #a16207;
+    --day-chart-80: #c2410c;
+    --day-chart-95: #b23c00;
+    --day-chart-rain: #1565c0;
+    --day-chart-snow: #8aa4c4;
+    --day-chart-chosen: rgba(0, 0, 0, 0.06);
+    --day-chart-grid: rgba(0, 0, 0, 0.08);
+    --day-chart-weekend: #00838f;
   }
 
-  div.weather-weekly-chart {
-    background: #f9f9f9;
+  .day-chart__line--second,
+  .day-chart__low,
+  .day-chart__axis,
+  .day-chart__value--low,
+  .day-chart__day-label {
+    color: #555;
+    fill: #555;
+  }
+
+  .day-chart__day-label--weekend {
+    fill: var(--day-chart-weekend);
+  }
+
+  .day-chart__value,
+  .day-chart__day-label--chosen {
+    fill: #1a1a1a;
   }
 }

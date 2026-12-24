@@ -26,8 +26,8 @@ interface TouchPoint {
 
 /**
  * Whether a touch belongs to something with its own sideways gesture: a strip
- * that scrolls sideways (only when it actually overflows), a chart (its
- * tooltip follows the finger) or a form control. Rows, buttons and links are
+ * that scrolls sideways (only when it actually overflows), a chart (the
+ * finger moves its tooltip or chooses a day) or a form control. Rows, buttons and links are
  * fine: a moving finger never taps them.
  */
 function startsInOwnGesture(

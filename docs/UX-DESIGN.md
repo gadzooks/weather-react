@@ -265,7 +265,11 @@ in a row under it (`common/HikeScore`, one open at a time).
 **Location page** (`/location/:slug`): header with ‹ › between locations,
 alerts first, then Forecast / Cams / Trip Reports tabs (`common/PageTabs`;
 a tab shows only where it has something: Cams where the region has cameras,
-Trip Reports where there is a WTA region; no tab bar when only Forecast is left). Forecast: the chart, then a
+Trip Reports where there is a WTA region; no tab bar when only Forecast is left). Forecast: the chart
+(`LocationDetailChart`, plain SVG: one column per day, a high-low bar coloured
+by temperature, rain and snow in a panel of their own below, never a second
+axis; the chosen day in words above it, not in a floating tooltip; tap, drag
+or arrow keys choose a day), then a
 table with one row per day (day, condition over cloud, high over low, rain,
 hike, with the same ▾ reasons as the date page). Cams (only where the region
 has cameras): its webcams. Tap a day for the hourly page.
