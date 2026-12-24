@@ -39,7 +39,10 @@ beforeEach(() => {
     bottomLine: 'Heavy snow and wind will produce dangerous conditions.',
     today: { upper: 4, middle: 3, lower: 3 },
     tomorrow: { upper: 3, middle: 3, lower: 2 },
-    problems: [{ name: 'Storm Slab', likelihood: 'likely' }],
+    problems: [
+      { name: 'Storm Slab', likelihood: 'likely', size: [], locations: [] },
+    ],
+    expires: '2026-12-25T02:00:00+00:00',
   });
 });
 

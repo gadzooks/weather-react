@@ -247,6 +247,20 @@ coordinates inside the zone's polygon, so there is no table to keep; places
 outside every zone (cities, the coast) and off-season zones show nothing.
 The map layer's times have no "Z" but are UTC (`parseApiTime`).
 
+Avalanche danger on each trip report ([plan](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)):
+the Worker adds `trails` to each report (WTA's "Trails Hiked": slug,
+trailhead, high point, gain; kept in Workers KV; no field yet = not looked
+up). `utils/avalanche.ts` `rateHike` is the one place that decides: the
+trail's zone (trailhead in a polygon), the NWAC bands it reaches (trailhead =
+high point − gain; bands in feet from `/avalanche-center/NWAC`,
+`fetchZoneBands`), the highest danger there, the problems listed for those
+bands, the next day if it differs; `hikeLineWords` / `hikeReasons` word it.
+`avalanche/useHikeRatings` loads only what the cards need (nothing past the
+map layer out of season); `avalanche/HikeAvalanche` draws the line and ▾
+reasons under the card's header. `model/avalancheTerrain.ts`: ATES class per
+WTA slug, each with its source; challenging or complex trails below every
+band are rated by the lower band.
+
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
 refresh, in memory only. `utils/passStatus.ts` is the one place that reads a

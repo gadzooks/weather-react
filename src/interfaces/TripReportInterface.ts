@@ -19,6 +19,25 @@ export interface TripReport {
   helpfulCount: number;
   body: string;
   reportUrl: string;
+  /**
+   * The hikes under the report's "Trails Hiked" on WTA. Missing while the
+   * Worker is still looking them up; [] when the report names none.
+   */
+  trails?: Trail[];
+}
+
+/** A WTA hike (the Worker reads it from the hike's page) */
+export interface Trail {
+  /** WTA hike slug: /go-hiking/hikes/<slug> */
+  slug: string;
+  name: string;
+  /** Trailhead */
+  lat: number;
+  lon: number;
+  /** WTA's "Highest Point" */
+  topFt: number;
+  /** WTA's "Elevation Gain" */
+  gainFt: number;
 }
 
 export interface TripReportResponse {

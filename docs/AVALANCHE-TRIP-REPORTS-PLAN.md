@@ -1,6 +1,27 @@
 # Avalanche danger on trip reports
 
-Plan, written 2026-12-23. Not started. Builds on the NWAC forecast at the
+Plan, written 2026-12-23. **Status (2026-12-23): M1–M5 built** (app:
+`mobile-ux-simplify`; Worker: weather-expressjs `wta-trails`), not yet
+deployed: M3's staging check (listing loaded three times, WTA fetches
+dropping to the listing alone) and M4's check on dev with real data wait
+for the deploy. M5's entries wait for review; trails with no source found
+are listed at the top of `model/avalancheTerrain.ts`. M6 is April–May 2027.
+
+Built as planned, except:
+
+- The line sits full width under the card's header (the conditions chips sit
+  beside the thumbnail, too narrow for it), and starts with the word
+  "Avalanche" and ends with the day ("today", "tomorrow", "on Thursday").
+- A terrain entry adds "· Challenging terrain" (its ATES class) to the line.
+- A challenging or complex trail below every band (Big Four Ice Caves) is
+  rated by the lower band: "where avalanche paths cross the trail".
+- The estimated trailhead is rounded to 50 ft in the reasons.
+- The Worker looks up 10 reports or 4 s, whichever is first, before it
+  answers, and at most 40 WTA pages per request (Workers Free: 50
+  subrequests). It parses only the few KB of each page it needs (10 ms CPU).
+- The danger chips' text is black, not #111: 4.8:1 on the High red.
+
+Builds on the NWAC forecast at the
 top of the Trip Reports tab (`avalanche/AvalancheForecast`, `api/avalanche.ts`,
 `utils/avalanche.ts`).
 

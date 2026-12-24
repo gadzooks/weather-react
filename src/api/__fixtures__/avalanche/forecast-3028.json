@@ -1,0 +1,66 @@
+{
+ "id": 188007,
+ "published_time": "2026-12-24T02:00:00+00:00",
+ "expires_time": "2026-12-25T02:00:00+00:00",
+ "updated_at": "2026-12-24T02:17:20+00:00",
+ "product_type": "forecast",
+ "status": "published",
+ "bottom_line": "<p>Heavy snow and wind will produce dangerous avalanche conditions on Thursday. A combination of unstable wind loaded and new snow slabs could produce natural or human-triggered avalanches. Choose simple terrain with limited exposure to slopes greater than 35 degrees to enjoy the new snow. </p>",
+ "danger": [
+  {
+   "lower": 3,
+   "upper": 3,
+   "middle": 3,
+   "valid_day": "current"
+  },
+  {
+   "lower": 2,
+   "upper": 3,
+   "middle": 3,
+   "valid_day": "tomorrow"
+  }
+ ],
+ "forecast_avalanche_problems": [
+  {
+   "rank": 1,
+   "likelihood": "likely",
+   "location": [
+    "northwest lower",
+    "northwest middle",
+    "northwest upper",
+    "north upper",
+    "north middle",
+    "north lower",
+    "northeast lower",
+    "northeast middle",
+    "northeast upper",
+    "east upper",
+    "east middle",
+    "east lower",
+    "southeast lower",
+    "southeast middle",
+    "southeast upper",
+    "south upper",
+    "south middle",
+    "south lower",
+    "southwest lower",
+    "west upper",
+    "west middle",
+    "west lower",
+    "southwest middle",
+    "southwest upper"
+   ],
+   "size": [
+    "1.5",
+    "2.5"
+   ],
+   "name": "Storm Slab"
+  }
+ ],
+ "forecast_zone": [
+  {
+   "id": 3028,
+   "name": "Snoqualmie Pass"
+  }
+ ]
+}
