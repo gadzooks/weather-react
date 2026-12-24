@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
+- **[Avalanche terrain per hike](docs/AVALANCHE-TERRAIN-PLAN.md)** - Plan: slope direction from OSM trails and elevation data, nightly job; matching check done
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
 
