@@ -1,0 +1,47 @@
+// chartColors.scss
+// Colours shared by the SVG charts (location_details/LocationDetailChart,
+// hourly_page/HourChart): temperature stops for TempGradient, rain, snow,
+// wind, grid, the chosen column, night. Include `chart-colors` on the
+// chart's root and `chart-colors-light` on it under [data-theme='light'].
+
+@mixin chart-colors {
+  --chart-temp-0: #b9c7ff;
+  --chart-temp-32: #6fb1ff;
+  --chart-temp-50: #5fd3c6;
+  --chart-temp-65: #e8c46a;
+  --chart-temp-80: #ff9f5a;
+  --chart-temp-95: #ff8040;
+  --chart-rain: #6fb1ff;
+  --chart-snow: #d9e6f7;
+  --chart-wind: #e0b05c;
+  --chart-chosen: rgba(255, 255, 255, 0.07);
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-night: rgba(0, 0, 0, 0.28);
+  --chart-weekend: #5fd3e6;
+  --chart-text: #e8eaf0;
+  --chart-muted: #b4b9c9;
+}
+
+@mixin chart-colors-light {
+  --chart-temp-0: #3949ab;
+  --chart-temp-32: #1565c0;
+  --chart-temp-50: #00796b;
+  --chart-temp-65: #a16207;
+  --chart-temp-80: #c2410c;
+  --chart-temp-95: #b23c00;
+  --chart-rain: #1565c0;
+  --chart-snow: #8aa4c4;
+  --chart-wind: #92400e;
+  --chart-chosen: rgba(0, 0, 0, 0.06);
+  --chart-grid: rgba(0, 0, 0, 0.08);
+  --chart-night: rgba(30, 40, 80, 0.07);
+  --chart-weekend: #00838f;
+  --chart-text: #1a1a1a;
+  --chart-muted: #555;
+}
+
+@each $t in 0, 32, 50, 65, 80, 95 {
+  .chart-temp-stop--#{$t} {
+    stop-color: var(--chart-temp-#{$t});
+  }
+}

@@ -21,7 +21,8 @@ fix or delete any that are no longer true.
 
 ## Project Overview
 
-Weather forecast visualization app built with React 19.0 + TypeScript 5.x, using Vite as the build tool. Displays weather forecasts in a table format with detailed views and charts powered by Recharts. Mobile-first dark mode design optimized for iPhone.
+Weather forecast visualization app built with React 19.0 + TypeScript 5.x, using Vite as the build tool. Displays weather forecasts in a table format with detailed views and charts drawn in plain SVG (`common/chart/`: shared
+colours, `TempGradient`, `useWidth`; no chart library). Mobile-first dark mode design optimized for iPhone.
 
 **Note:** The project was migrated from Create React App to Vite - ignore outdated CRA references in README.md.
 
@@ -204,7 +205,8 @@ App (loads forecast, banners, settings)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
 ├── /location/:slug/:date      HourlyForecastPage (today: ForecastDetail; other
-│                              days: DayHours; charts in a collapsed section)
+│                              days: DayHours: summary card, HourChart, hour
+│                              cards)
 └── /cams/:regionSlug          RegionWebcamsPage (📷 in a grid region heading)
 ```
 
@@ -586,8 +588,8 @@ In Chrome DevTools:
   grid cells, weather filter, calmer one-location/one-day page
 - One forecast loader in `App` (deep links work), shared hiking score
 - PWA offline support with vite-plugin-pwa
-- Area charts for cloud cover visualization with 100% reference line
-- Chart legend refinements
+- Charts in plain SVG with the chosen day or hour read out above them
+  (Recharts removed)
 - Mobile-first dark mode redesign
 - API retry logic implementation (6 retries, 10s timeout)
 - Location details table optimization

@@ -1,24 +1,14 @@
 /* LocationDetailChart.scss: the location page's daily chart (plain SVG) */
 
+@use '../common/chart/chartColors' as *;
+
 .day-chart {
   margin: 0;
   background: var(--color-bg-surface, #242831);
   color: var(--color-text-primary, #e8eaf0);
   font-variant-numeric: tabular-nums;
 
-  // Temperature colours: cold blue, then teal, gold, orange (no red: red
-  // means an alert)
-  --day-chart-0: #b9c7ff;
-  --day-chart-32: #6fb1ff;
-  --day-chart-50: #5fd3c6;
-  --day-chart-65: #e8c46a;
-  --day-chart-80: #ff9f5a;
-  --day-chart-95: #ff8040;
-  --day-chart-rain: #6fb1ff;
-  --day-chart-snow: #d9e6f7;
-  --day-chart-chosen: rgba(255, 255, 255, 0.07);
-  --day-chart-grid: rgba(255, 255, 255, 0.07);
-  --day-chart-weekend: #5fd3e6;
+  @include chart-colors;
 }
 
 @media (max-width: 480px) {
@@ -75,7 +65,7 @@
 }
 
 .day-chart__wet {
-  color: var(--day-chart-rain);
+  color: var(--chart-rain);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -99,18 +89,12 @@
   }
 }
 
-@each $t in 0, 32, 50, 65, 80, 95 {
-  .day-chart__stop--#{$t} {
-    stop-color: var(--day-chart-#{$t});
-  }
-}
-
 .day-chart__chosen {
-  fill: var(--day-chart-chosen);
+  fill: var(--chart-chosen);
 }
 
 .day-chart__grid {
-  stroke: var(--day-chart-grid);
+  stroke: var(--chart-grid);
   stroke-width: 1;
 }
 
@@ -121,7 +105,7 @@
 }
 
 .day-chart__freezing {
-  stroke: var(--day-chart-32);
+  stroke: var(--chart-temp-32);
   stroke-opacity: 0.7;
   stroke-width: 1;
   stroke-dasharray: 3 3;
@@ -144,11 +128,11 @@
 }
 
 .day-chart__precip {
-  fill: var(--day-chart-rain);
+  fill: var(--chart-rain);
 }
 
 .day-chart__precip--snow {
-  fill: var(--day-chart-snow);
+  fill: var(--chart-snow);
 }
 
 .day-chart__day-label {
@@ -157,7 +141,7 @@
 }
 
 .day-chart__day-label--weekend {
-  fill: var(--day-chart-weekend);
+  fill: var(--chart-weekend);
 }
 
 .day-chart__day-label--chosen {
@@ -174,17 +158,7 @@
     background: #f9f9f9;
     color: #1a1a1a;
 
-    --day-chart-0: #3949ab;
-    --day-chart-32: #1565c0;
-    --day-chart-50: #00796b;
-    --day-chart-65: #a16207;
-    --day-chart-80: #c2410c;
-    --day-chart-95: #b23c00;
-    --day-chart-rain: #1565c0;
-    --day-chart-snow: #8aa4c4;
-    --day-chart-chosen: rgba(0, 0, 0, 0.06);
-    --day-chart-grid: rgba(0, 0, 0, 0.08);
-    --day-chart-weekend: #00838f;
+    @include chart-colors-light;
   }
 
   .day-chart__line--second,
@@ -197,7 +171,7 @@
   }
 
   .day-chart__day-label--weekend {
-    fill: var(--day-chart-weekend);
+    fill: var(--chart-weekend);
   }
 
   .day-chart__value,

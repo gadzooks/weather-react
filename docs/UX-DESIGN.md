@@ -62,7 +62,7 @@ Tools, roughly in the order to reach for them:
 - **Colour means something, or it isn't there.** See the colour table below.
   Plain values use the plain text colour.
 - **Collapse the long tail.** Many alerts collapse into one "5 weather
-  alerts" line; charts sit behind "More details"; trip reports are a tab.
+  alerts" line; trip reports are a tab.
 
 Signs a screen has become overwhelming: glow or drop shadows on icons, more
 than two text colours in one row, ALL-CAPS small labels, badges on badges,
@@ -307,7 +307,10 @@ as "28° forecast".
 
 **Location-day page** (`/location/:slug/:date`): header, day strip, alerts,
 a day summary card (the answer: condition, temps, best window, rain
-windows), daylight hours as cards, charts behind "More details". Today it shows
+windows), the hour-by-hour chart (`HourChart`: temperature with feels-like
+dashed, rain or snow chance as bars, faint under 30%, wind with gusts dashed,
+each panel named and on its own scale, night shaded; the chosen hour in words
+above it, noon to start, now today), then daylight hours as cards. Today it shows
 what Near me does instead of the card and hours: elevation, a passing "Updated",
 the headline, strip, now, tonight and 48 hours. If that can't load, the day
 view stays, under one line that says so with Try again. Where the region has
