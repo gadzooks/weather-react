@@ -299,6 +299,20 @@ and below treeline for that day and the next (just the number), the
 avalanche problems and "Full forecast on NWAC ›". It ends "From the
 Northwest Avalanche Center".
 
+**Avalanche danger on a trip report** (`avalanche/HikeAvalanche`, under each
+card's header, full width): for a hike that reaches an NWAC band, one line,
+"Avalanche [3 Considerable] on steep open slopes up to 3,900 ft today ▾"
+(only the chip coloured; "on Lake Valhalla" when the report has several
+trails; "· Challenging terrain" with a terrain entry; "where avalanche paths
+cross the trail" below every band). The danger is on slopes, never "on the
+trail". ▾ opens the reasons under it, one card at a time, without opening the
+report: zone and forecast day, elevations and bands, danger there (a more
+dangerous band out of reach is named), problems on those bands with their
+slopes, terrain, the next day if it differs, then "Trailhead elevation
+estimated" and "Full forecast on NWAC ›". Unrated: "No avalanche rating today
+· Olympics" in muted text; an expired forecast says so; out of season, below
+every band, or outside every zone: nothing.
+
 **Webcams** (`/cams/:region`, and the Cams tab of the location, location-day
 and one-region pages): one card
 per camera, image edge to edge with its name and source under it, "Updated

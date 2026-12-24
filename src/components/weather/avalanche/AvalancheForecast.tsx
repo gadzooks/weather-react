@@ -11,7 +11,6 @@ import {
   fetchAvalancheZones,
 } from '../../../api/avalanche';
 import {
-  dangerName,
   forecastDayWord,
   forecastWeekdays,
   parseApiTime,
@@ -20,24 +19,8 @@ import {
   type AvalancheZone,
   type Point,
 } from '../../../utils/avalanche';
+import DangerChip from './DangerChip';
 import './AvalancheForecast.scss';
-
-function DangerChip({ level, short }: { level: number; short?: boolean }) {
-  const rated = level >= 1 && level <= 5;
-  if (!rated) {
-    return <span className='danger-chip danger-chip--none'>No rating</span>;
-  }
-  return (
-    <span className={`danger-chip danger-chip--${level}`}>
-      {level}
-      {short ? (
-        <span className='visually-hidden'> {dangerName(level)}</span>
-      ) : (
-        ` ${dangerName(level)}`
-      )}
-    </span>
-  );
-}
 
 const ELEVATIONS: { key: 'upper' | 'middle' | 'lower'; label: string }[] = [
   { key: 'upper', label: 'Above treeline' },
@@ -61,7 +44,6 @@ function useLoad<T>(load: () => Promise<T>, key: unknown) {
     return () => {
       live = false;
     };
-     
   }, [key, attempt]);
   return [state, () => setAttempt((n) => n + 1)] as const;
 }

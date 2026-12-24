@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
+- **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
 
@@ -245,6 +246,20 @@ problems, ~9 KB). `utils/avalanche.ts` finds a place's zone by its
 coordinates inside the zone's polygon, so there is no table to keep; places
 outside every zone (cities, the coast) and off-season zones show nothing.
 The map layer's times have no "Z" but are UTC (`parseApiTime`).
+
+Avalanche danger on each trip report ([plan](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)):
+the Worker adds `trails` to each report (WTA's "Trails Hiked": slug,
+trailhead, high point, gain; kept in Workers KV; no field yet = not looked
+up). `utils/avalanche.ts` `rateHike` is the one place that decides: the
+trail's zone (trailhead in a polygon), the NWAC bands it reaches (trailhead =
+high point − gain; bands in feet from `/avalanche-center/NWAC`,
+`fetchZoneBands`), the highest danger there, the problems listed for those
+bands, the next day if it differs; `hikeLineWords` / `hikeReasons` word it.
+`avalanche/useHikeRatings` loads only what the cards need (nothing past the
+map layer out of season); `avalanche/HikeAvalanche` draws the line and ▾
+reasons under the card's header. `model/avalancheTerrain.ts`: ATES class per
+WTA slug, each with its source; challenging or complex trails below every
+band are rated by the lower band.
 
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
