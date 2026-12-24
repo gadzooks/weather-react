@@ -92,7 +92,7 @@ function TrailReasons({ r, named }: { r: TrailRating; named: boolean }) {
   );
 }
 
-/** Why: zone, elevations, danger there, problems, terrain, the next day */
+/** Why: zone, elevations, danger there, slopes, problems, terrain, the next day */
 export function HikeAvalancheReasons({
   rating,
   reportId,
@@ -118,6 +118,14 @@ export function HikeAvalancheReasons({
       ))}
       <p className='hike-avy-why__foot'>
         <em>Trailhead elevation estimated from WTA&apos;s gain.</em>
+        {trails.some((r) => r.slopes) && (
+          // Credit the data the Slopes reason comes from (ODbL, CC BY 4.0);
+          // the links are on the help page
+          <span className='hike-avy-why__credit'>
+            Slopes from map data © OpenStreetMap contributors and USDA Forest
+            Service tree cover.
+          </span>
+        )}
         {zones.map((zone) => (
           <a key={zone.id} href={zone.link} target='_blank' rel='noreferrer'>
             {zones.length > 1

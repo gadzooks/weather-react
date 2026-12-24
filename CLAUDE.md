@@ -265,7 +265,13 @@ with a spinner, then the line and ▾ reasons under the card's header.
 the forecast's credit line) explains it all in plain words; keep it in step
 with `rateHike`. `App` renders it without the main forecast, like Near me. `model/avalancheTerrain.ts`: ATES class per
 WTA slug, each with its source; challenging or complex trails below every
-band are rated by the lower band.
+band are rated by the lower band. A trail may carry `terrain` from the
+Worker's nightly job (its OSM route and the open steep slopes above it):
+`routeSlopes` keeps the directions with ≥ 1 ha and ≥ 10% of the area, and
+the reasons get a "Slopes" line, and "open E–SW slopes lie above this route"
+on problems facing those ways. Only what was found (the model misses some):
+never "none" or "low", and it changes neither the danger nor the line. The
+reasons then credit OpenStreetMap and the USDA Forest Service.
 
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every

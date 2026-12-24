@@ -307,9 +307,13 @@ trails; "· Challenging terrain" with a terrain entry; "where avalanche paths
 cross the trail" below every band). The danger is on slopes, never "on the
 trail". ▾ opens the reasons under it, one card at a time, without opening the
 report: zone and forecast day, elevations and bands, danger there (a more
-dangerous band out of reach is named), problems on those bands with their
-slopes, terrain, the next day if it differs, then "Trailhead elevation
-estimated" and "Full forecast on NWAC ›". Unrated: "No avalanche rating today
+dangerous band out of reach is named), "Slopes" where the terrain job
+matched the route ("Open steep E–SW slopes rise above this route, about
+3,550–6,250 ft…"; nothing when it found none, never "low"), problems on
+those bands with their slopes (and "open E–SW slopes lie above this route"
+when they match), terrain, the next day if it differs, then "Trailhead
+elevation estimated", the map data credit when Slopes shows, and "Full
+forecast on NWAC ›". Unrated: "No avalanche rating today
 · Olympics" in muted text; an expired forecast says so; out of season, below
 every band, or outside every zone: nothing. The reports show first; while a
 card's hike and forecast load, it says "Checking avalanche danger…" with a

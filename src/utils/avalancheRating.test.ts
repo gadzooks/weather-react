@@ -331,6 +331,133 @@ describe('rateHike', () => {
   });
 });
 
+describe('rateHike: slopes above the route (terrain job)', () => {
+  // Snow Lake's real result (staging, 2026-12-24), on Mailbox's trailhead so
+  // it is in Snoqualmie Pass, where the storm slab is on all slopes
+  const snowLakeTerrain = {
+    lengthMi: 3.6,
+    along: ['Snow Lake Trail', 'Rock Creek Trail'],
+    exposure: {
+      exposedMi: 2.63,
+      exposedShare: 0.74,
+      crossesMi: 0.14,
+      startHa: 40.8,
+      startHaByAspect: {
+        N: 0.2,
+        NE: 1.4,
+        E: 6.1,
+        SE: 6.1,
+        S: 16.3,
+        SW: 8.8,
+        W: 1.6,
+        NW: 0.4,
+      },
+      startFt: [3564, 6232] as [number, number],
+    },
+  };
+  const withSlopes = { ...mailbox, terrain: snowLakeTerrain };
+
+  it('names the ways the open slopes mainly face, and the problems on them', () => {
+    const { worst } = rated(rate([withSlopes]));
+    // Over 1 ha and a tenth of the total: E, SE, S, SW (not NE, W)
+    expect(worst.slopes?.faces).toEqual(['E', 'SE', 'S', 'SW']);
+    const text = reasonsText(worst);
+    expect(text).toContain(
+      'Slopes: Open steep E–SW slopes rise above this route, about 3,550–6,250 ft; the trail crosses them for about 0.1 mi. Worked out from maps along Snow Lake Trail, Rock Creek Trail (3.6 mi); it can miss some.',
+    );
+    // After the danger, before the problems
+    expect(text.findIndex((t) => t.startsWith('Slopes'))).toBe(
+      text.findIndex((t) => t.startsWith('Problem')) - 1,
+    );
+    const problem = text.find((t) => t.startsWith('Problem: storm slab'));
+    expect(problem).toMatch(
+      /on all slopes; open E–SW slopes lie above this route$/,
+    );
+  });
+
+  it('changes neither the danger nor the line', () => {
+    const plain = rated(rate([mailbox])).worst;
+    const { worst } = rated(rate([withSlopes]));
+    expect(worst.level).toBe(plain.level);
+    expect(hikeLineWords(worst, false)).toBe(hikeLineWords(plain, false));
+  });
+
+  it('says nothing of a problem on other slopes', () => {
+    const detail = forecasts.get(SNOQUALMIE)!;
+    forecasts.set(SNOQUALMIE, {
+      ...detail,
+      problems: [
+        {
+          name: 'Wind Slab',
+          likelihood: 'possible',
+          size: ['1', '2'],
+          locations: [
+            { direction: 'N', band: 'middle' },
+            { direction: 'NE', band: 'middle' },
+            { direction: 'SE', band: 'middle' },
+          ],
+        },
+      ],
+    });
+    const text = reasonsText(rated(rate([withSlopes])).worst);
+    expect(text.filter((t) => t.startsWith('Problem'))).toEqual([
+      'Problem: wind slab, possible, size 1–2, on N, NE and SE slopes; open SE slopes lie above this route',
+    ]);
+    forecasts.set(SNOQUALMIE, {
+      ...detail,
+      problems: [
+        {
+          ...detail.problems[0],
+          locations: [{ direction: 'N', band: 'lower' }],
+        },
+      ],
+    });
+    const none = reasonsText(rated(rate([withSlopes])).worst);
+    expect(none.find((t) => t.startsWith('Problem'))).not.toMatch(/above/);
+  });
+
+  it('nothing when little or nothing was found, or not worked out', () => {
+    // Mount Si's real result: 0.5 ha, no direction over 1 ha
+    const si = {
+      ...mountSi,
+      terrain: {
+        lengthMi: 3.7,
+        along: ['Mount Si Trail'],
+        exposure: {
+          exposedMi: 0.69,
+          exposedShare: 0.19,
+          crossesMi: 0,
+          startHa: 0.5,
+          startHaByAspect: { SE: 0.2, SW: 0.2, S: 0.1 },
+          startFt: [3905, 4173] as [number, number],
+        },
+      },
+    };
+    const noExposure = { ...mailbox, terrain: { lengthMi: 9, along: [] } };
+    for (const trail of [si, noExposure]) {
+      const { worst } = rated(rate([trail]));
+      expect(worst.slopes).toBeUndefined();
+      const text = reasonsText(worst);
+      expect(text.some((t) => t.startsWith('Slopes'))).toBe(false);
+      expect(text.some((t) => t.includes('above this route'))).toBe(false);
+    }
+  });
+
+  it('a route without named trails, and no crossing', () => {
+    const t = {
+      ...mailbox,
+      terrain: {
+        ...snowLakeTerrain,
+        along: [],
+        exposure: { ...snowLakeTerrain.exposure, crossesMi: 0.04 },
+      },
+    };
+    expect(reasonsText(rated(rate([t])).worst)).toContain(
+      'Slopes: Open steep E–SW slopes rise above this route, about 3,550–6,250 ft. Worked out from maps along the route (3.6 mi); it can miss some.',
+    );
+  });
+});
+
 describe('slopeWords', () => {
   it('all eight', () => {
     expect(slopeWords(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'])).toBe(

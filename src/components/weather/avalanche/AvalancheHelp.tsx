@@ -93,10 +93,26 @@ export function AvalancheHelp() {
             south slope. NWAC’s danger number covers a whole storey, whichever
             way a slope faces. The direction shows up in its avalanche problems:
             “wind slab, likely, on N–E slopes”. We keep only the problems on the
-            storeys your hike reaches and list their slopes in the reasons. WTA
-            doesn’t say which way a trail’s slopes face, so we can’t narrow the
-            number down to your trail: look at the map and check whether your
-            route crosses or sits under slopes facing those directions.
+            storeys your hike reaches and list their slopes in the reasons.
+          </p>
+          <p>
+            WTA doesn’t say which way a trail’s slopes face, so for many hikes
+            we work it out from maps. We find the trail in OpenStreetMap, then
+            look for slopes above it that are steep enough to slide (about 30°
+            to 55°) and open (few trees), using elevation maps and the US Forest
+            Service’s tree cover map. Only slopes big enough, and placed so that
+            a slide could run down onto the trail, count. The reasons then say
+            which way they face (“open steep E–SW slopes rise above this
+            route”), and a problem on slopes facing those ways says so too.
+          </p>
+          <p>
+            This is a map estimate. It can miss slopes: a narrow gully, thin
+            trees that don’t hold snow, a slope the maps get wrong. So when it
+            finds nothing it says nothing, and it never makes a hike look safer.
+            It doesn’t change the danger number either. Some hikes aren’t
+            matched to a trail with confidence, and get no slopes line. Look at
+            the map yourself and check whether your route crosses or sits under
+            slopes facing the problem’s directions.
           </p>
         </li>
         <li>
@@ -132,6 +148,33 @@ export function AvalancheHelp() {
         <li>
           NWAC gives no rating that day (often the Olympics): the card says “No
           avalanche rating”.
+        </li>
+      </ul>
+
+      <h2>Where the data comes from</h2>
+      <ul className='avalanche-help__sources'>
+        <li>
+          Danger, problems and zones: the{' '}
+          <a href='https://nwac.us/' target='_blank' rel='noopener noreferrer'>
+            Northwest Avalanche Center
+          </a>
+          .
+        </li>
+        <li>Trails, heights and the hike a report names: WTA’s hike pages.</li>
+        <li>
+          Trail lines: map data ©{' '}
+          <a
+            href='https://www.openstreetmap.org/copyright'
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            OpenStreetMap contributors
+          </a>
+          .
+        </li>
+        <li>
+          Tree cover: USDA Forest Service, Tree Canopy Cover (CC BY 4.0).
+          Elevation: USGS, through AWS Terrain Tiles.
         </li>
       </ul>
 

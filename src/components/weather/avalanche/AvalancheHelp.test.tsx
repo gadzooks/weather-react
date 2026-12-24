@@ -21,6 +21,11 @@ describe('AvalancheHelp', () => {
     // The danger scale, 1 to 5
     expect(screen.getByText('5 Extreme')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Places' })).toBeInTheDocument();
+    // Credit for the slope data
+    expect(
+      screen.getByRole('link', { name: 'OpenStreetMap contributors' }),
+    ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+    expect(screen.getByText(/USDA Forest Service/)).toBeInTheDocument();
     expect(document.title).toBe('Avalanche danger on a hike · Weather');
   });
 });
