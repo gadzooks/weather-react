@@ -69,7 +69,6 @@ function HourlyForecastPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const wasToday = useRef<string | null>(null);
-  const [showAllHours, setShowAllHours] = useState(false);
   const [locationName, setLocationName] = useState<string>('');
   const [locationDescription, setLocationDescription] = useState<string>('');
   const [sunrise, setSunrise] = useState<string | null>(null);
@@ -399,8 +398,6 @@ function HourlyForecastPage() {
                   stats={dayStats}
                   sunrise={sunrise}
                   sunset={sunset}
-                  showAll={showAllHours}
-                  onShowAll={setShowAllHours}
                   currentHour={isToday ? new Date(clock).getHours() : null}
                 />
               )}

@@ -162,7 +162,7 @@ open, then keeps it fresh (`app/useAutoUpdate.ts`, shared with Near me). State:
 `placeDetail` slice, by location name; the last 8 places are saved in
 localStorage (`features/placeDetail/savedPlaces.ts`) and are dropped first when
 storage is full. `nearby/ForecastDetail` draws it, on both pages. If it can't
-load, the page shows `DayHours` (summary card and hour cards), as on other
+load, the page shows `DayHours` (summary card and hour chart), as on other
 days. `utils/mergeAlerts.ts` updates the place's alerts with current NWS ones.
 "My location" today redirects to `/near-me`.
 
