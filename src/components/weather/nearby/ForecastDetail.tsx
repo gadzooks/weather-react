@@ -1,10 +1,13 @@
 // ForecastDetail.tsx
 // The next hours at one point, for "Near me" and for today at each place:
 // how fresh it is, one sentence (is it about to rain, when does it stop),
-// then the 24-hour strip, now, tonight, and 48 hours by the hour. The words
-// come from utils/nowcast.
+// one line for alerts, then the 24-hour strip, now, tonight, 48 hours by the
+// hour and the full alerts. The strip and the hour rows mark the hours an
+// alert covers (ForecastAlerts). The words come from utils/nowcast.
 
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
+import type { AlertInterface } from '../../../interfaces/AlertInterface';
+import { alertSpans } from '../../../utils/alertDays';
 import type { NearbyForecast } from '../../../features/nearby/nearbyForecast';
 import classify from '../../../utils/dayCondition';
 import {
@@ -20,6 +23,7 @@ import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 import { ageText } from '../my_location/MyLocation';
 import JustUpdated from '../../ui/JustUpdated';
 import RefreshButton from '../../ui/RefreshButton';
+import { AlertsList, AlertsSummary } from './ForecastAlerts';
 import HourTable from './HourTable';
 import PrecipStrip from './PrecipStrip';
 import './NearbyPage.scss';
@@ -94,8 +98,11 @@ interface ForecastDetailProps {
   error: string | null;
   isUpdating: boolean;
   onRefresh: () => void;
-  /** Under the headline */
-  alerts?: ReactNode;
+  /** Alerts here: a line under the headline, the hours they cover marked,
+   * the full text at the bottom */
+  alerts?: AlertInterface[];
+  /** Every alert id in the forecast, for the letters (defaults to alerts) */
+  letterIds?: string[];
   /** After the credit */
   note?: string;
 }
@@ -108,7 +115,8 @@ function ForecastDetail({
   error,
   isUpdating,
   onRefresh,
-  alerts,
+  alerts = [],
+  letterIds,
   note,
 }: ForecastDetailProps) {
   const isOnline = useOfflineStatus();
@@ -120,6 +128,8 @@ function ForecastDetail({
   const old = isStale(forecast, now);
   const problem = isOnline ? error : 'No connection';
   const age = ageText(now - forecast.fetchedAt);
+  const spans = alertSpans(alerts, now);
+  const letters = letterIds ?? alerts.map((a) => a.id);
 
   return (
     <>
@@ -162,20 +172,31 @@ function ForecastDetail({
         {words?.detail && <p>{words.detail}</p>}
         {!words && <p>Refresh when you have a signal.</p>}
       </div>
-      {alerts}
+      <AlertsSummary spans={spans} letterIds={letters} />
       {spells.length > 0 && (
         <PrecipStrip
           forecast={forecast}
           steps={steps}
           spells={spells}
           now={now}
+          alertSpans={spans}
+          letterIds={letters}
         />
       )}
       {!old && steps.length > 0 && (
         <Now forecast={forecast} step={steps[0]} now={now} />
       )}
       {words && <Tonight forecast={forecast} now={now} />}
-      {words && <HourTable forecast={forecast} steps={steps} now={now} />}
+      {words && (
+        <HourTable
+          forecast={forecast}
+          steps={steps}
+          now={now}
+          alertSpans={spans}
+          letterIds={letters}
+        />
+      )}
+      <AlertsList alerts={alerts} letterIds={letters} now={now} />
       <p className='nearby-credit'>
         Weather data by{' '}
         <a href='https://open-meteo.com/' target='_blank' rel='noreferrer'>

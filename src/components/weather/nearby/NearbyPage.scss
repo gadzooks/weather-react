@@ -17,6 +17,7 @@
   --nearby-accent: var(--color-accent-primary, #6b9bd1);
   --nearby-weekend: #5fd3e6;
   --nearby-sun: #f5b942;
+  --nearby-alert: #ff5a4a;
 
   max-width: 720px;
   margin: 0 auto;
@@ -66,6 +67,7 @@
     --nearby-muted: #555;
     --nearby-accent: #1976d2;
     --nearby-weekend: #00838f;
+    --nearby-alert: #c62828;
   }
 }
 
@@ -136,6 +138,53 @@
   }
 }
 
+// One line under the headline; the full alerts are at the bottom
+.nearby-alert-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 12px 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px 0 var(--alert-edge),
+    inset 0 0 0 999px var(--alert-tint);
+  color: var(--nearby-text);
+  text-decoration: none;
+  line-height: 1.25;
+
+  &__letters {
+    flex: none;
+    color: var(--nearby-alert);
+    font-weight: 700;
+  }
+
+  &__text {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  &__more {
+    flex: none;
+    color: var(--nearby-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.nearby-alerts {
+  padding: 12px 0 0;
+  scroll-margin-top: var(--safe-top, 0px);
+
+  h2 {
+    margin: 0 12px 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+}
+
 .nearby .alert-details {
   margin: 0 12px 12px;
 }
@@ -151,6 +200,71 @@
     display: block;
     width: 100%;
     height: 104px;
+  }
+
+  // The chosen 15 minutes, read out above the strip
+  &__readout {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+  }
+
+  &__line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    line-height: 1.3;
+
+    strong {
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__wet {
+    color: var(--nearby-rain);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__line--second {
+    font-size: 0.9rem;
+    color: var(--nearby-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Empty while the chosen time has no alert: the strip stays put
+  &__alert-line {
+    justify-content: flex-start;
+    min-height: 1.3em;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--nearby-alert);
+  }
+
+  // The finger moves along it: no page scroll sideways, no page swipe
+  &__plot {
+    touch-action: pan-y;
+    cursor: crosshair;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 2px solid var(--nearby-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__alert {
+    fill: var(--alert-tint);
+  }
+
+  &__alert-edge {
+    fill: var(--alert-edge);
+  }
+
+  &__chosen {
+    fill: var(--nearby-text);
+    fill-opacity: 0.22;
   }
 
   &__night {
@@ -436,6 +550,43 @@
   .nearby-hours__temp {
     font-size: 1.05em;
     font-weight: 600;
+  }
+
+  // Hours under an alert: a red rail down the left, so a long alert doesn't
+  // turn a whole day red; its line above (where it starts) is tinted
+  .nearby-hours__hour.is-alert > :first-child {
+    box-shadow: inset 4px 0 0 var(--alert-edge);
+  }
+
+  .nearby-hours__alert td {
+    height: auto;
+    padding: 0;
+    text-align: left;
+    box-shadow:
+      inset 0 2px 0 var(--alert-edge),
+      inset 0 0 0 999px var(--alert-tint);
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 4px 12px;
+      color: var(--nearby-alert);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    small {
+      display: inline;
+      font-weight: 400;
+      color: var(--nearby-text);
+    }
+  }
+
+  .nearby-hours__alert-letter {
+    flex: none;
+    font-weight: 700;
   }
 
   .nearby-hours__quarter {

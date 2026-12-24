@@ -159,12 +159,13 @@ Alerts are the one thing allowed to stand out, but steadily: they are there
 to be seen, not to pull the eye. Nothing about them moves. Each view marks
 them in the way that fits it:
 
-| View              | Alert days / rows                                  | Alert text                                 |
-| ----------------- | -------------------------------------------------- | ------------------------------------------ |
-| Home grid         | Whole cell tinted red; letter in the alerts column | Alert list after the grid's last row       |
-| Date page         | Red alert letters in the first column of the row   | One-line summaries at the top, tap to open |
-| Location page     | Covered days tinted; letters in the first column   | One-line summaries at the top, tap to open |
-| Location-day page | Day-strip chips tinted                             | That day's alerts at the top               |
+| View                      | Alert days / rows                                            | Alert text                                           |
+| ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
+| Home grid                 | Whole cell tinted red; letter in the alerts column           | Alert list after the grid's last row                 |
+| Date page                 | Red alert letters in the first column of the row             | One-line summaries at the top, tap to open           |
+| Location page             | Covered days tinted; letters in the first column             | One-line summaries at the top, tap to open           |
+| Location-day page         | Day-strip chips tinted                                       | That day's alerts at the top                         |
+| Near me, today at a place | Strip tinted; red rail on the hours, named where each starts | One line under the headline, full text at the bottom |
 
 - WSDOT pass reports become alerts only for chains required (for cars) or a
   closure now (`utils/passStatus.ts`); they cover today and read "WSDOT
@@ -212,12 +213,18 @@ row says "Near North Bend" instead of "My location". One sentence leads, in the 
 "Rain in about 40 min", "Rain for about 90 min", "Dry until about 7pm",
 "Rain tonight". It always says "about", gets rounder with distance, and puts
 storms first; a quieter line adds until when, how much, or a chance of some
-sooner. Then alerts, the 24-hour strip (one bar per 15 min, full width, night
-shaded, snow paler than rain, faded where estimated; a scale in words, light,
-moderate, heavy; left out when dry), now,
+sooner. Then one line for alerts ("Flood Watch · until Thu 6pm", or "2 alerts
+until Thu 6pm", the latest end; it jumps to the full alerts at the bottom of
+the page), the 24-hour strip (one bar per 15 min, full width, night
+shaded, snow paler than rain, faded where estimated, alert hours tinted red; a
+scale in words, light, moderate, heavy; left out when dry; a finger on it,
+or arrow keys, reads out its 15 minutes above it: rain, temperature, gusts and
+any alert, opening on the first rain), now,
 tonight (low, rain or snow, strongest gust, freezing level), and 48 hours by
 the hour, with a small sunrise or sunset icon and time under the hour it falls
-in; tap an hour for its 15-minute steps. Offline it keeps the last
+in; tap an hour for its 15-minute steps. An alert's hours have a red rail down
+the left, and a tinted red line over the hour it starts in (the first hour, if
+it already has) names it and jumps to its full text. Offline it keeps the last
 forecast, says so and how old it is, and drops "now" after 3 h. Before opting
 in it explains itself in a few lines with one button, and asks for nothing.
 
@@ -310,7 +317,8 @@ as "28° forecast".
 a day summary card (the answer: condition, temps, best window, rain
 windows), the hour-by-hour chart (`HourChart`: temperature with feels-like
 dashed, rain or snow chance as bars, faint under 30%, wind with gusts dashed,
-each panel named and on its own scale, night shaded; the chosen hour in words
+each panel named and on its own scale, night shaded, a gold line at sunrise
+and sunset with the time under the hours; the chosen hour in words
 above it, noon to start, now today), then daylight hours as cards. Today it shows
 what Near me does instead of the card and hours: elevation, a passing "Updated",
 the headline, strip, now, tonight and 48 hours. If that can't load, the day

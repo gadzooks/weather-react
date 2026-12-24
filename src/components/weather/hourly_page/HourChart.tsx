@@ -12,7 +12,9 @@
 //   rain / snow  the chance as bars, 0–100%, from 10%; faint below 30% (as the grid
 //                shows a chance only from 30%), snow paler than rain.
 //   wind         speed as a line, gusts dashed, mph.
-//   night        shaded behind every panel, before sunrise and after sunset.
+//   night        shaded behind every panel, before sunrise and after sunset;
+//                a gold line at sunrise and sunset, its icon and time
+//                ("7:55a") under the hours.
 //
 // Each panel has its own scale and a name over it; never two axes on one.
 // Tap or drag across the chart (or hover with a mouse) to choose an hour;
@@ -38,6 +40,7 @@ const PRECIP_HEIGHT = 44;
 const WIND_HEIGHT = 44;
 const PANEL_GAP = 10;
 const HOUR_LABELS = 22;
+const SUN_LABELS = 20; // sunrise and sunset times, under the hours
 
 const TEMP_TOP = CAPTION + 6;
 const TEMP_BOTTOM = TEMP_TOP + TEMP_HEIGHT;
@@ -45,7 +48,7 @@ const PRECIP_TOP = TEMP_BOTTOM + PANEL_GAP + CAPTION;
 const PRECIP_BOTTOM = PRECIP_TOP + PRECIP_HEIGHT;
 const WIND_TOP = PRECIP_BOTTOM + PANEL_GAP + CAPTION;
 const WIND_BOTTOM = WIND_TOP + WIND_HEIGHT;
-const HEIGHT = WIND_BOTTOM + HOUR_LABELS;
+const HEIGHT = WIND_BOTTOM + HOUR_LABELS + SUN_LABELS;
 
 /** The wind scale's top: a calm day still reads as calm */
 const MIN_WIND_SCALE = 20;
@@ -69,6 +72,17 @@ function hourName(hour: number): string {
   if (hour === 12) return 'Noon';
   return hour < 12 ? `${hour} AM` : `${hour - 12} PM`;
 }
+
+/** "07:55:00" → "7:55a" */
+function sunTime(time: string): string {
+  const [h, m] = time.split(':').map(Number);
+  const suffix = h < 12 ? 'a' : 'p';
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, '0')}${suffix}`;
+}
+
+// weather-icons glyphs (src/css/weather-icons.css .wi-sunrise, .wi-sunset)
+const SUNRISE_GLYPH = '\uf051';
+const SUNSET_GLYPH = '\uf052';
 
 function hourTick(hour: number): string {
   if (hour === 0) return '12a';
@@ -217,6 +231,20 @@ function HourChart({ hours, sunrise, sunset, currentHour }: HourChartProps) {
   const nights: [number, number][] = [];
   if (rise !== null) nights.push([PAD_LEFT, Math.min(xAt(rise), right)]);
   if (set !== null) nights.push([Math.max(xAt(set), PAD_LEFT), right]);
+  // Sunrise and sunset: a line through the panels, the time under the hours
+  const suns = (
+    [
+      [rise, sunrise, SUNRISE_GLYPH, 'Sunrise'],
+      [set, sunset, SUNSET_GLYPH, 'Sunset'],
+    ] as const
+  )
+    .filter(([at]) => at !== null && xAt(at) > PAD_LEFT && xAt(at) < right)
+    .map(([at, time, glyph, name]) => ({
+      x: xAt(at as number),
+      time: sunTime(time as string),
+      glyph,
+      name,
+    }));
   const isNightAt = (hour: number) =>
     rise !== null && set !== null && (hour + 0.5 < rise || hour + 0.5 > set);
 
@@ -257,7 +285,7 @@ function HourChart({ hours, sunrise, sunset, currentHour }: HourChartProps) {
         ref={ref}
         className='hour-chart__plot'
         // A focusable chart: arrow keys step through hours
-         
+
         tabIndex={0}
         role='group'
         aria-label='Hour by hour: temperature, rain chance and wind. Arrow keys choose an hour.'
@@ -463,6 +491,34 @@ function HourChart({ hours, sunrise, sunset, currentHour }: HourChartProps) {
               >
                 {hourTick(hour)}
               </text>
+            );
+          })}
+
+          {/* Sunrise, sunset */}
+          {suns.map((sun) => {
+            // Near an edge, the label runs inward instead of off the chart
+            let anchor: 'start' | 'middle' | 'end' = 'middle';
+            if (sun.x - PAD_LEFT < 30) anchor = 'start';
+            if (right - sun.x < 30) anchor = 'end';
+            return (
+              <g key={sun.name}>
+                <line
+                  className='hour-chart__sun-line'
+                  x1={sun.x}
+                  x2={sun.x}
+                  y1={TEMP_TOP}
+                  y2={WIND_BOTTOM + HOUR_LABELS + 2}
+                />
+                <text
+                  className='hour-chart__sun'
+                  x={sun.x}
+                  y={WIND_BOTTOM + HOUR_LABELS + 14}
+                  textAnchor={anchor}
+                >
+                  <tspan className='hour-chart__sun-icon'>{sun.glyph}</tspan>{' '}
+                  {sun.time}
+                </text>
+              </g>
             );
           })}
         </svg>

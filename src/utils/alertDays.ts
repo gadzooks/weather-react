@@ -123,3 +123,30 @@ export function alertUntil(alert: AlertInterface): string {
   const end = new Date(alert.endsEpoch * 1000);
   return `until ${format(end, 'ddd')} ${shortTime(end)}`;
 }
+
+/** When an alert is in effect, in ms: from its onset (or now, if the API
+ * leaves it out) to its end */
+export interface AlertSpan {
+  alert: AlertInterface;
+  from: number;
+  to: number;
+}
+
+/** The alerts still in effect, with when they are, for hour-by-hour views
+ * (Near me, today at a place) */
+export function alertSpans(
+  alerts: AlertInterface[] | undefined,
+  now: number,
+): AlertSpan[] {
+  return (alerts ?? [])
+    .filter((a) => a.endsEpoch && !isAlertExpired(a, now))
+    .map((alert) => ({
+      alert,
+      from: alert.onsetEpoch ? alert.onsetEpoch * 1000 : now,
+      to: alert.endsEpoch * 1000,
+    }));
+}
+
+/** The spans that overlap [from, to) */
+export const spansDuring = (spans: AlertSpan[], from: number, to: number) =>
+  spans.filter((s) => s.from < to && s.to > from);
