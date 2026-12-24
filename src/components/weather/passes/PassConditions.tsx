@@ -2,7 +2,8 @@
 // WSDOT pass reports, in two forms:
 //   summary  one line per pass above the cameras, in columns: name
 //            without "Pass", status in a word or two (passShortLabel: "Open",
-//            "Traction advised", "Chains except AWD/4WD") and ↓; a tap jumps
+//            "Traction advised", "Chains except AWD/4WD") and "Details ↓"
+//            (just ↓ when the word would wrap a row: useMoreWord); a tap jumps
 //            to its report further down, so the cameras stay near the top
 //   full     the report: name, temperature, status, then the road condition
 //            and report time, or for a pass closed for winter when it opens
@@ -17,7 +18,7 @@
 // forecast at the pass (model/passes PASS_FORECAST_LOCATION), marked
 // "forecast" so the two aren't confused.
 
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import type { PassCondition } from '../../../interfaces/PassConditionInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
@@ -108,6 +109,10 @@ function PassSummary({ passes }: { passes: PassCondition[] }) {
         <span className='pass__name'>{name}</span>
         <PassStatusText status={status} short />
         <span className='pass__more'>
+          {/* "Details" only when every row has room for it (useMoreWord) */}
+          <span className='pass__more-word' aria-hidden='true'>
+            Details{' '}
+          </span>
           <span aria-hidden='true'>↓</span>
           <span className='visually-hidden'>Report</span>
         </span>
@@ -191,6 +196,52 @@ function summaryGroups(passes: PassCondition[]): PassCondition[][] {
   return [...open.map((p) => [p]), seasonal];
 }
 
+/**
+ * "Details ↓" on the summary rows when it fits, else just ↓. The rows share
+ * their columns, so it's every row or none: lay the rows out without the word
+ * and with it, and keep it only if no row gets taller (a status that would
+ * wrap) or wider than the list. Sets data-more on the list ('word' or 'arrow'); measured again when
+ * the list changes width and once fonts have loaded.
+ */
+function useMoreWord(enabled: boolean) {
+  const ref = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!enabled || !list) return undefined;
+    const fit = () => {
+      const rows = [...list.querySelectorAll<HTMLElement>('.pass--summary')];
+      const heights = () => rows.map((r) => r.getBoundingClientRect().height);
+      list.dataset.more = 'arrow';
+      const without = heights();
+      list.dataset.more = 'word';
+      const taller = heights().some((h, i) => h > without[i] + 1);
+      // A status label never breaks inside ("Traction advised"): without
+      // room, a row overflows sideways instead of growing taller
+      // (the shared columns then grow wider than the list)
+      const overflows = list.scrollWidth > list.clientWidth + 1;
+      list.dataset.more = taller || overflows ? 'arrow' : 'word';
+    };
+    fit();
+    let width = list.clientWidth;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            if (list.clientWidth === width) return;
+            width = list.clientWidth;
+            fit();
+          });
+    observer?.observe(list);
+    let live = true;
+    document.fonts?.ready.then(() => live && fit());
+    return () => {
+      live = false;
+      observer?.disconnect();
+    };
+  });
+  return ref;
+}
+
 interface PassConditionsProps {
   /** WSDOT pass ids, in the order to show them */
   passIds: number[];
@@ -212,6 +263,7 @@ function PassConditions({
   const shown = passIds
     .map((id) => passes?.find((p) => p.id === id))
     .filter((p): p is PassCondition => !!p);
+  const listRef = useMoreWord(variant === 'summary' && shown.length > 0);
   if (shown.length === 0) return null;
 
   return (
@@ -220,7 +272,7 @@ function PassConditions({
       aria-label={title ? undefined : 'Pass conditions from WSDOT'}
     >
       {title && <h3 className='passes__title'>{title}</h3>}
-      <ul className='passes__list'>
+      <ul className='passes__list' ref={listRef}>
         {variant === 'summary'
           ? summaryGroups(shown).map((group) => (
               <PassSummary key={group[0].id} passes={group} />

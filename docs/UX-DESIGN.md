@@ -296,7 +296,8 @@ a table so the statuses line up: the name without "Pass" ("Stevens"), what
 it means in a word or two (green "Open"; red for any restriction: "Traction
 advised", "Chains" followed by "except AWD/4WD" in plain text when WSDOT says
 so, "Closed", "Restrictions"; muted "Closed for winter", one row for all of
-them: "Chinook, Cayuse"), and ↓ in the link colour; a tap jumps to its
+them: "Chinook, Cayuse"), and "Details ↓" in the link colour (just ↓ when the word would push any row
+wider or onto two lines); a tap jumps to its
 report. Below the cameras, "Pass reports": the full name and
 status plus temperature,
 road condition and report time, or for a pass closed for winter when it

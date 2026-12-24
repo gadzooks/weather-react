@@ -46,7 +46,18 @@
 
   .pass__more {
     padding: 0 4px;
+  }
+}
+
+// "Details" only where every row has room for it (useMoreWord in
+// PassConditions.tsx sets data-more)
+.passes__list[data-more='arrow'] {
+  .pass__more {
     font-size: 1.1rem;
+  }
+
+  .pass__more-word {
+    display: none;
   }
 }
 
