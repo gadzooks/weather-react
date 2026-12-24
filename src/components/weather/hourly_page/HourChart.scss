@@ -96,6 +96,23 @@
   fill: var(--chart-night);
 }
 
+.hour-chart__sun-line {
+  stroke: var(--chart-sun);
+  stroke-width: 1;
+  stroke-opacity: 0.7;
+}
+
+.hour-chart__sun {
+  fill: var(--chart-sun);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hour-chart__sun-icon {
+  font-family: 'weathericons';
+  font-weight: normal;
+}
+
 .hour-chart__chosen {
   fill: var(--chart-chosen);
 }

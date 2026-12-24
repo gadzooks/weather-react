@@ -1,7 +1,7 @@
 // chartColors.scss
 // Colours shared by the SVG charts (location_details/LocationDetailChart,
 // hourly_page/HourChart): temperature stops for TempGradient, rain, snow,
-// wind, grid, the chosen column, night. Include `chart-colors` on the
+// wind, grid, the chosen column, night, sunrise and sunset. Include `chart-colors` on the
 // chart's root and `chart-colors-light` on it under [data-theme='light'].
 
 @mixin chart-colors {
@@ -16,7 +16,8 @@
   --chart-wind: #e0b05c;
   --chart-chosen: rgba(255, 255, 255, 0.07);
   --chart-grid: rgba(255, 255, 255, 0.07);
-  --chart-night: rgba(0, 0, 0, 0.28);
+  --chart-night: rgba(4, 8, 28, 0.42);
+  --chart-sun: #f0c674;
   --chart-weekend: #5fd3e6;
   --chart-text: #e8eaf0;
   --chart-muted: #b4b9c9;
@@ -34,7 +35,8 @@
   --chart-wind: #92400e;
   --chart-chosen: rgba(0, 0, 0, 0.06);
   --chart-grid: rgba(0, 0, 0, 0.08);
-  --chart-night: rgba(30, 40, 80, 0.07);
+  --chart-night: rgba(30, 40, 90, 0.1);
+  --chart-sun: #a16207;
   --chart-weekend: #00838f;
   --chart-text: #1a1a1a;
   --chart-muted: #555;
