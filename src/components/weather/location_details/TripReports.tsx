@@ -7,13 +7,14 @@ import type {
 } from '../../../interfaces/TripReportInterface';
 import './TripReports.scss';
 import apiFetch from '../../../api/apiFetch';
-import type { HikeRating } from '../../../utils/avalanche';
 import { useOpenHikeRow } from '../common/HikeScore';
 import {
   HikeAvalancheLine,
   HikeAvalancheReasons,
 } from '../avalanche/HikeAvalanche';
-import useHikeRatings from '../avalanche/useHikeRatings';
+import useHikeRatings, {
+  type HikeAvalancheState,
+} from '../avalanche/useHikeRatings';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
 
@@ -82,7 +83,7 @@ type LoadingState = 'idle' | 'loading' | 'success' | 'error';
 interface TripReportCardProps {
   report: TripReport;
   /** The avalanche danger on the report's hike (none while loading) */
-  avalanche?: HikeRating;
+  avalanche?: HikeAvalancheState;
   avalancheOpen: boolean;
   onAvalancheToggle: () => void;
 }

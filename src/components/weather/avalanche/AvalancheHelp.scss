@@ -1,0 +1,91 @@
+// AvalancheHelp.scss — /avalanche-danger, a page of plain text: paragraph
+// type (1rem, line height 1.5), headings in words, nothing boxed.
+
+.avalanche-help {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(var(--safe-top, 0px) + 0.25rem) 0.75rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-primary, #e8eaf0);
+
+  h1 {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  h2 {
+    margin: 1rem 0 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  // reset.css takes list markers away; this page wants them
+  ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  a {
+    color: var(--color-accent-primary, #6b9bd1);
+    font-weight: 600;
+  }
+}
+
+.avalanche-help__lead {
+  font-size: 1.05rem;
+}
+
+.avalanche-help__steps {
+  margin: 0;
+  padding-left: 1.5rem;
+  list-style: decimal;
+
+  > li::marker {
+    font-weight: 600;
+    color: var(--color-text-secondary, #b4b9c9);
+  }
+
+  h2 {
+    margin-top: 0.75rem;
+  }
+}
+
+.avalanche-help .avalanche-help__scale {
+  list-style: none;
+  padding-left: 0;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .danger-chip {
+    flex: none;
+    min-width: 8.5rem;
+  }
+}
+
+.avalanche-help__note {
+  color: var(--color-text-secondary, #b4b9c9);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+[data-theme='light'] .avalanche-help a {
+  color: #1976d2;
+}

@@ -16,9 +16,17 @@ Built as planned, except:
 - A challenging or complex trail below every band (Big Four Ice Caves) is
   rated by the lower band: "where avalanche paths cross the trail".
 - The estimated trailhead is rounded to 50 ft in the reasons.
-- The Worker looks up 10 reports or 4 s, whichever is first, before it
-  answers, and at most 40 WTA pages per request (Workers Free: 50
-  subrequests). It parses only the few KB of each page it needs (10 ms CPU).
+- The listing never waits on WTA: it carries only the trails KV already
+  has. The app shows the reports, then asks `/api/wta/trails?ids=` (10
+  reports a request, two requests at a time) for the rest, with "Checking
+  avalanche danger…" and a spinner on those cards meanwhile. The Worker
+  reads at most 40 WTA pages a request (Workers Free: 50 subrequests) and
+  parses only the few KB of each page it needs (10 ms CPU).
+- The explanation for users is a page in the app, `/avalanche-danger`
+  (`avalanche/AvalancheHelp`), linked from the reasons. It covers slope
+  direction: NWAC's number is per band, whatever way a slope faces; its
+  problems name the slopes, which the reasons list. WTA has no slope
+  direction for a trail, so the number isn't narrowed to it.
 - The danger chips' text is black, not #111: 4.8:1 on the High red.
 
 Builds on the NWAC forecast at the

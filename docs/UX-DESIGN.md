@@ -311,7 +311,11 @@ dangerous band out of reach is named), problems on those bands with their
 slopes, terrain, the next day if it differs, then "Trailhead elevation
 estimated" and "Full forecast on NWAC ›". Unrated: "No avalanche rating today
 · Olympics" in muted text; an expired forecast says so; out of season, below
-every band, or outside every zone: nothing.
+every band, or outside every zone: nothing. The reports show first; while a
+card's hike and forecast load, it says "Checking avalanche danger…" with a
+spinner in that place (not out of season). The reasons end with "How this is
+worked out ›": `/avalanche-danger`, the same in plain words (a page of text,
+1rem at line height 1.5, numbered steps, the danger scale with its chips).
 
 **Webcams** (`/cams/:region`, and the Cams tab of the location, location-day
 and one-region pages): one card

@@ -15,6 +15,7 @@ import LocationDetailWrapper from './components/weather/location_details/Locatio
 import HourlyForecastPage from './components/weather/hourly_page/HourlyForecastPage';
 import RegionWebcamsPage from './components/weather/webcams/RegionWebcamsPage';
 import NearbyPage from './components/weather/nearby/NearbyPage';
+import AvalancheHelp from './components/weather/avalanche/AvalancheHelp';
 import { store } from './app/store';
 import { openOnNearMe } from './utils/launch';
 import { healViewportOnIos } from './utils/viewportHeal';
@@ -34,6 +35,11 @@ const router = createBrowserRouter([
       {
         path: 'near-me',
         element: <NearbyPage />,
+      },
+      {
+        // Before ':date', which would take any one-part path
+        path: 'avalanche-danger',
+        element: <AvalancheHelp />,
       },
       {
         path: ':date',

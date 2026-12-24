@@ -248,16 +248,21 @@ outside every zone (cities, the coast) and off-season zones show nothing.
 The map layer's times have no "Z" but are UTC (`parseApiTime`).
 
 Avalanche danger on each trip report ([plan](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)):
-the Worker adds `trails` to each report (WTA's "Trails Hiked": slug,
-trailhead, high point, gain; kept in Workers KV; no field yet = not looked
-up). `utils/avalanche.ts` `rateHike` is the one place that decides: the
+the reports show first; the listing carries `trails` (WTA's "Trails Hiked":
+slug, trailhead, high point, gain; kept in Workers KV) for reports the Worker
+has looked up, and `api/wtaTrails.ts` asks `/api/wta/trails?ids=` for the
+rest, 10 at a time, in the background (no field = not looked up yet). `utils/avalanche.ts` `rateHike` is the one place that decides: the
 trail's zone (trailhead in a polygon), the NWAC bands it reaches (trailhead =
 high point − gain; bands in feet from `/avalanche-center/NWAC`,
 `fetchZoneBands`), the highest danger there, the problems listed for those
 bands, the next day if it differs; `hikeLineWords` / `hikeReasons` word it.
 `avalanche/useHikeRatings` loads only what the cards need (nothing past the
-map layer out of season); `avalanche/HikeAvalanche` draws the line and ▾
-reasons under the card's header. `model/avalancheTerrain.ts`: ATES class per
+map layer out of season) and gives `{ kind: 'checking' }` until a card's
+data is in; `avalanche/HikeAvalanche` draws "Checking avalanche danger…"
+with a spinner, then the line and ▾ reasons under the card's header.
+`/avalanche-danger` (`avalanche/AvalancheHelp`, linked from the reasons and
+the forecast's credit line) explains it all in plain words; keep it in step
+with `rateHike`. `App` renders it without the main forecast, like Near me. `model/avalancheTerrain.ts`: ATES class per
 WTA slug, each with its source; challenging or complex trails below every
 band are rated by the lower band.
 

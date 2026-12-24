@@ -10,17 +10,20 @@ import {
   hikeLineWords,
   hikeReasons,
   unratedWords,
-  type HikeRating,
   type TrailRating,
 } from '../../../utils/avalanche';
+import { Link } from 'react-router-dom';
+import Spinner from '../../ui/Spinner';
+import { AVALANCHE_HELP_PATH } from './AvalancheHelp';
 import DangerChip from './DangerChip';
+import type { HikeAvalancheState } from './useHikeRatings';
 import './HikeAvalanche.scss';
 
 export const avalancheReasonsId = (reportId: string) =>
   `avy-why-${reportId.replace(/[^a-zA-Z0-9-]/g, '-')}`;
 
 interface LineProps {
-  rating: HikeRating;
+  rating: HikeAvalancheState;
   reportId: string;
   isOpen: boolean;
   onToggle: () => void;
@@ -34,6 +37,14 @@ export function HikeAvalancheLine({
   onToggle,
 }: LineProps) {
   if (rating.kind === 'none') return null;
+  if (rating.kind === 'checking') {
+    // While the hike and its zone's forecast load, after the reports show
+    return (
+      <p className='hike-avy hike-avy--checking'>
+        <Spinner /> Checking avalanche danger…
+      </p>
+    );
+  }
   if (rating.kind === 'unrated' || rating.kind === 'expired') {
     return (
       <p className='hike-avy hike-avy--quiet'>
@@ -86,7 +97,7 @@ export function HikeAvalancheReasons({
   rating,
   reportId,
 }: {
-  rating: HikeRating;
+  rating: HikeAvalancheState;
   reportId: string;
 }) {
   if (rating.kind !== 'rated') return null;
@@ -114,6 +125,7 @@ export function HikeAvalancheReasons({
               : 'Full forecast on NWAC ›'}
           </a>
         ))}
+        <Link to={AVALANCHE_HELP_PATH}>How this is worked out ›</Link>
       </p>
     </div>
   );
