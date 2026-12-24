@@ -27,6 +27,9 @@ import { fetchNearbyForecast } from '../../../api/nearbyForecast';
 import { fetchNwsAlerts } from '../../../api/nwsAlerts';
 import HourlyForecastPage from './HourlyForecastPage';
 
+/** The day view: summary card and hour-by-hour chart */
+const DAY_CHART = /^Hour by hour/;
+
 vi.mock('../../../api/nearbyForecast');
 vi.mock('../../../api/nwsAlerts');
 
@@ -208,13 +211,15 @@ it('shows the detail today, without asking for a position', async () => {
     await screen.findByRole('heading', { name: 'Snow for the next 24 hours' }),
   ).toBeInTheDocument();
   expect(screen.getByText('Elevation 194 ft')).toBeInTheDocument();
-  expect(screen.queryByText('Daylight hours')).toBeNull();
+  expect(screen.queryByRole('group', { name: DAY_CHART })).toBeNull();
   expect(getCurrentPosition).not.toHaveBeenCalled();
 });
 
 it('shows other days as before and fetches nothing for them', async () => {
   open(`/location/seattle-city/${dayAt(1)}`);
-  expect(await screen.findByText('Daylight hours')).toBeInTheDocument();
+  expect(
+    await screen.findByRole('group', { name: DAY_CHART }),
+  ).toBeInTheDocument();
   expect(screen.queryByText(/Elevation/)).toBeNull();
   expect(fetchNearbyForecast).not.toHaveBeenCalled();
 });
@@ -225,10 +230,10 @@ it('falls back to the day page when the detail fails, and tries again', async ()
   expect(
     await screen.findByText(/Couldn’t load the hour-by-hour detail/),
   ).toBeInTheDocument();
-  expect(screen.getByText('Daylight hours')).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: DAY_CHART })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('Elevation 194 ft')).toBeInTheDocument();
-  expect(screen.queryByText('Daylight hours')).toBeNull();
+  expect(screen.queryByRole('group', { name: DAY_CHART })).toBeNull();
 });
 
 it('works offline: the saved detail, or the day page', async () => {
@@ -240,7 +245,7 @@ it('works offline: the saved detail, or the day page', async () => {
   cleanup();
   open(`/location/seattle-city/${dayAt(0)}`);
   expect(await screen.findByText(/No connection, so/)).toBeInTheDocument();
-  expect(screen.getByText('Daylight hours')).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: DAY_CHART })).toBeInTheDocument();
   expect(fetchNearbyForecast).not.toHaveBeenCalled();
 });
 
@@ -316,7 +321,7 @@ describe('Cams tab', () => {
 
   it('has no tabs where the region has no cameras', async () => {
     open(`/location/paradise/${dayAt(1)}?tab=cams`);
-    expect(await screen.findByText('Daylight hours')).toBeTruthy();
+    expect(await screen.findByRole('group', { name: DAY_CHART })).toBeTruthy();
     expect(document.querySelector('.hour-chart')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cams' })).toBeNull();
   });

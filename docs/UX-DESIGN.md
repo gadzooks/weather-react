@@ -337,7 +337,7 @@ windows), the hour-by-hour chart (`HourChart`: temperature with feels-like
 dashed, rain or snow chance as bars, faint under 30%, wind with gusts dashed,
 each panel named and on its own scale, night shaded, a gold line at sunrise
 and sunset with the time under the hours; the chosen hour in words
-above it, noon to start, now today), then daylight hours as cards. Today it shows
+above it, noon to start, now today). Today it shows
 what Near me does instead of the card and hours: elevation, a passing "Updated",
 the headline, strip, now, tonight and 48 hours. If that can't load, the day
 view stays, under one line that says so with Try again. Where the region has

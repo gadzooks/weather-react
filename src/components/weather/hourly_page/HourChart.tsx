@@ -19,7 +19,7 @@
 // Each panel has its own scale and a name over it; never two axes on one.
 // Tap or drag across the chart (or hover with a mouse) to choose an hour;
 // arrow keys step through hours. A sideways drag doesn't turn the page
-// (data-no-swipe). The hour cards below have every number too.
+// (data-no-swipe). The readout above it gives that hour's numbers in words.
 
 import { useEffect, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
