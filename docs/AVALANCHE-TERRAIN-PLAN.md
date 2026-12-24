@@ -241,9 +241,11 @@ First run, 2026-12-24 on staging's 15 hikes: 11 good, 2 winter, 2
 unconfirmed, the same as the tests; 2 min 15 s. A second run had nothing to
 do.
 
-- For now it borrows the qa environment's Worker deploy token, with
-  `deployment: false` so it doesn't count as a staging deploy for the prod
-  gate. A KV-only token is on TODO.md.
+- It runs in the qa environment with `deployment: false`, so it doesn't
+  count as a staging deploy for the prod gate, and needs that
+  environment's `CLOUDFLARE_KV_TOKEN` (the deploy token has no KV access;
+  the first GitHub run failed on it). Until the secret is added (TODO.md),
+  it skips with a notice. On master since 2026-12-24.
 - It runs only once on `master` (GitHub runs schedules from the default
   branch).
 - Prod: once the Worker with the WTA binding is deployed there (its KV
