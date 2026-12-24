@@ -1,8 +1,7 @@
 # Slope direction and avalanche terrain for each hike
 
-Plan, written 2026-12-24. T1, T2 and T4 are built (weather-expressjs
-branch `wta-trails`; T4 has run on staging); T3, T5 and T6 are not
-started. The prototype and a matching check are done (below).
+Plan, written 2026-12-24. T1–T4 are built (weather-expressjs branch
+`wta-trails`; the job has run on staging); T5 and T6 are not started. The prototype and a matching check are done (below).
 
 ## Goal
 
@@ -79,13 +78,13 @@ follows the summer trail, and WTA's winter route may not.
 
 ## Data sources
 
-| What                            | Source                                                                                         | Licence                               | Notes                                                                                                                                                                                                                            |
-| ------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trail lines                     | OpenStreetMap: Overpass API (overpass-api.de) or a Washington extract (Geofabrik)              | ODbL                                  | Credit "© OpenStreetMap contributors" wherever results show. We keep the matched geometry internal (not a published database). Overpass answered 502 a few times in the check; the job retries and can fall back to the extract. |
-| Elevation                       | AWS Terrain Tiles (terrarium PNG; in the US from USGS 3DEP, public domain)                     | Open; attribution per the tiles' docs | Zoom 14 for slopes, 12 for matching. No key.                                                                                                                                                                                     |
-| Forest (T3, to verify)          | USFS / NLCD Tree Canopy Cover (30 m, public domain) or Meta/WRI canopy height (1 m, CC BY 4.0) | —                                     | Not checked yet.                                                                                                                                                                                                                 |
-| Terrain class (T6, to evaluate) | AutoATES v2 (open source research tool: avalanche terrain classes from elevation and forest)   | Check                                 | Python; would run in the job, not the Worker.                                                                                                                                                                                    |
-| Hike facts                      | WTA hike pages (already parsed by the Worker)                                                  | —                                     | Add the one-way length (T1).                                                                                                                                                                                                     |
+| What                            | Source                                                                                                                              | Licence                               | Notes                                                                                                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trail lines                     | OpenStreetMap: Overpass API (overpass-api.de) or a Washington extract (Geofabrik)                                                   | ODbL                                  | Credit "© OpenStreetMap contributors" wherever results show. We keep the matched geometry internal (not a published database). Overpass answered 502 a few times in the check; the job retries and can fall back to the extract. |
+| Elevation                       | AWS Terrain Tiles (terrarium PNG; in the US from USGS 3DEP, public domain)                                                          | Open; attribution per the tiles' docs | Zoom 14 for slopes, 12 for matching. No key.                                                                                                                                                                                     |
+| Forest                          | USDA Forest Service Tree Canopy Cover, NLCD version (30 m, 1985–2025), from the GeoPlatform image service `USFS_EDW_NLCD_TCC_CONUS` | CC BY 4.0 (data.gov)                  | Credit the USDA Forest Service. One `exportImage` per hike: 8-bit grey PNG of percent cover, 254/255 = no data. The Forest Service's own server (apps.fs.usda.gov) answered 403. No key.                                         |
+| Terrain class (T6, to evaluate) | AutoATES v2 (open source research tool: avalanche terrain classes from elevation and forest)                                        | Check                                 | Python; would run in the job, not the Worker.                                                                                                                                                                                    |
+| Hike facts                      | WTA hike pages (already parsed by the Worker)                                                                                       | —                                     | Add the one-way length (T1).                                                                                                                                                                                                     |
 
 ## How it works
 
@@ -100,12 +99,9 @@ it (Workers Free: 10 ms CPU a request; one Overpass query took ~50 s), so a
    needed.
 2. Match each hike (`matchHike`, T2). Overpass a few hikes a
    request, one request at a time.
-3. For a confirmed "good" match: slopes and aspects along the route (T3).
-4. Write `wta:terrain:<slug>` (under 1 KB):
-   `{ v, matched, osmWays: [ids, names], oneWayMi, steepByAspect: { N: ha, … },
-steepByElevationFt, onRoute: { aspect: count }, computedAt }`. An
-   unmatched hike is stored as `{ matched: false, reason }` with a 90-day
-   expiry, so OSM edits get another try.
+3. For a confirmed "good" match: the route's exposure (T3).
+4. Write `wta:terrain:<slug>` (under 1 KB; `src/terrain/entry.ts`). Any
+   verdict but good expires in 90 days, so OSM edits get another try.
 
 The first run covers the hikes already in KV (about 15 on staging today)
 in a few minutes; after that, a few new hikes a night. It needs a Cloudflare
@@ -173,14 +169,62 @@ lake or pass named "Kendall …") when no trail carries the name. Mount
 Ellinor's route uses "Mt. Ellinor winter route" for its upper 0.7 mi;
 check that before T5.
 
-### T3. Exposure that tells forest from avalanche paths
+### T3. Exposure that tells forest from avalanche paths — built
 
-Steep cells on and above the route, then forest canopy (open vs. forested)
-and run-out reach (how far below a starting zone a slide can travel). Check
-against the hand-kept classes: Snow Lake, Granite Mountain (complex) and
-Source Lake, Big Four (challenging) must come out clearly above Mount Si,
-Rattlesnake Ledge, Little Si. If they don't, ship slope direction only and
-leave exposure for T6.
+`src/terrain/` (weather-expressjs): `grid.ts` (zoom-14 elevation tiles around
+the route plus 1.5 km, ~6.5 m cells, at most 64 tiles), `canopy.ts` (tree
+cover for the same area), `exposure.ts` (`routeExposure`, pure):
+
+- **Start zones:** patches of touching cells 30–55° steep with under 30%
+  tree cover, at least 0.2 ha (a lone steep cell is a rock band or a gap in
+  the trees, not a path). Over 50° was first left out as cliff; Big Four's
+  faces shed onto the route, so up to 55°.
+- **Reach:** a slide reaches a route point downhill of it, in the way the
+  slope faces (±60°), at least 22° below the horizontal from the start
+  (alpha angle), and within 4 × √(the patch's area) (bigger start zones run
+  further; 0.2 ha → 180 m, 14 ha and up → 1.5 km). A route across a start
+  zone crosses it.
+- **Stored** (`exposure` in the entry, with `canopyYear`; `TERRAIN_VERSION`
+  2): exposed miles and share of the route, miles across start zones, start
+  zone hectares in total and by the 8 directions they face, and their
+  elevation range. A route too big for 64 tiles is stored without it.
+
+The check (`scripts/terrain/exposureCheck.ts`: the 35 good routes from the
+test fixtures, live tiles and 2025 canopy):
+
+| Hike               | Hand class  | Route exposed | Start zones (ha) | Mostly facing |
+| ------------------ | ----------- | ------------- | ---------------- | ------------- |
+| Source Lake        | challenging | 100%          | 60               | E, S, SE      |
+| Granite Mountain   | complex     | 91%           | 43               | S, SW         |
+| Franklin Falls     | challenging | 89%           | 9                | SE            |
+| Snow Lake          | complex     | 74%           | 41               | S, SW, E      |
+| Big Four Ice Caves | challenging | 51%           | 26               | NE, N         |
+| Heather Lake       | challenging | 48%           | 20               | N, NE         |
+| Iron Goat Trail    | challenging | 33%           | 4                | S, SW         |
+| Mount Si           | (low)       | 19%           | 0.5              | —             |
+| Little Si          | (low)       | 18%           | 0.6              | —             |
+| Mailbox Peak (old) | challenging | 18%           | 1.1              | SW            |
+| Lake 22            | challenging | 3%            | 0.2              | —             |
+| Rattlesnake Ledge  | (low)       | 0%            | 0                | —             |
+| Mount Dickerman    | —           | 0%            | 0                | —             |
+
+Unclassed hikes with big start zones: Colchuck Lake (153 ha), Lake Ingalls
+(221), Heliotrope Ridge (18), Chain Lakes (27), Mount Ellinor (14).
+
+- **Gate passed** for the four the plan named (Snow Lake, Granite, Source
+  Lake, Big Four: 26–60 ha of open start zones, 51–100% of the route)
+  against Mount Si, Rattlesnake Ledge, Little Si (0–0.6 ha, 0–19%).
+- **It misses some:** Lake 22 (3%), Mailbox old trail (18%), Mount
+  Dickerman (0%) come out low, though Lake 22 and Mailbox are hand-classed
+  challenging and Dickerman's upper slopes are open. The canopy data may
+  count sparse or young trees, slide alder or talus as forest, and the
+  model sees no gullies under ~6.5 m.
+- **So, for T5:** state what the model found ("open slopes above this
+  route face S–SW, 3,500–6,200 ft"), never what it didn't: no "low
+  exposure", no "no avalanche terrain". A route with no start zones says
+  nothing about terrain. Hand-kept classes still win where they exist.
+- Per hike: under 1 s of CPU and 1–3 MB of tiles (35 hikes: 391 tiles,
+  42 MB); the 15 staging hikes took 2 min, mostly Overpass.
 
 ### T4. The job and KV — built (staging)
 
@@ -228,7 +272,8 @@ hand-kept entry if it agrees with them.
   NWAC's number still applies. The words state facts; the help page says
   this outright.
 - **Steepness alone over-warns forest trails** (Mount Si = Snow Lake above).
-  T3 gates any "exposure" wording.
+  T3's open start zones separate them; but T3 also under-warns some
+  (Lake 22), so the app says only what it found, never "low".
 - **Overpass availability.** Retries, one request at a time; the Geofabrik
   extract as fallback.
 - **OSM licence.** Credit where results show; don't publish the matched
