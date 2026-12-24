@@ -6,6 +6,12 @@
 // rateHike: the danger a WTA hike meets, from the elevation bands it reaches
 // in its zone. The one place that decides it; the trip report card only
 // shows the result (hikeLineWords, hikeReasons).
+//
+// Where the Worker's terrain job has matched the hike's route (trail.terrain),
+// the reasons also say which way the open steep slopes above it face, and
+// which problems are on slopes facing those ways. Only what was found: the
+// model misses some slopes, so "none found" is never said. It changes
+// neither the danger nor whether a line shows.
 
 import type { Trail } from '../interfaces/TripReportInterface';
 import {
@@ -297,6 +303,46 @@ export interface ProblemReason {
   size: string[];
   /** On which slopes, in words ('' when NWAC doesn't say) */
   slopes: string;
+  /** The problem's slopes that the route has open above it, in words, or '' */
+  onRoute: string;
+}
+
+/** The open steep slopes the terrain job found above a hike's route */
+export interface RouteSlopes {
+  /** Trails measured along, and the route's length one way */
+  along: string[];
+  lengthMi: number;
+  /** The ways they mainly face (FACE_MIN_HA and FACE_MIN_SHARE), N first */
+  faces: Direction[];
+  /** Their elevation range, feet */
+  startFt?: [number, number];
+  /** Route length across them */
+  crossesMi: number;
+}
+
+/** A direction counts as one the route's open slopes face from this much */
+export const FACE_MIN_HA = 1;
+export const FACE_MIN_SHARE = 0.1;
+/** Crossings shorter than this aren't mentioned */
+const CROSS_MIN_MI = 0.1;
+
+/** The slopes above a trail's route; undefined unless some were found */
+export function routeSlopes(trail: Trail): RouteSlopes | undefined {
+  const t = trail.terrain;
+  const e = t?.exposure;
+  if (!t || !e || !(e.startHa > 0)) return undefined;
+  const faces = DIRECTIONS.filter((d) => {
+    const ha = e.startHaByAspect[d] ?? 0;
+    return ha >= FACE_MIN_HA && ha >= e.startHa * FACE_MIN_SHARE;
+  });
+  if (faces.length === 0) return undefined;
+  return {
+    along: t.along,
+    lengthMi: t.lengthMi,
+    faces,
+    startFt: e.startFt,
+    crossesMi: e.crossesMi,
+  };
 }
 
 export interface TrailRating {
@@ -325,6 +371,8 @@ export interface TrailRating {
   /** The next day's danger at these elevations, when it differs */
   next?: number;
   terrain?: AvalancheTerrain;
+  /** Open steep slopes above the route, where the terrain job found some */
+  slopes?: RouteSlopes;
 }
 
 export type HikeRating =
@@ -412,16 +460,21 @@ function rateTrail(
     );
   }
 
+  const slopes = routeSlopes(trail);
   const problems = detail.problems.flatMap((p): ProblemReason[] => {
     const here = p.locations.filter((l) => reached.includes(l.band));
     // Listed for other bands only: not this hike's problem
     if (p.locations.length > 0 && here.length === 0) return [];
+    const directions = here.map((l) => l.direction);
     return [
       {
         name: p.name,
         likelihood: p.likelihood,
         size: p.size,
-        slopes: slopeWords(here.map((l) => l.direction)),
+        slopes: slopeWords(directions),
+        onRoute: slopeWords(
+          (slopes?.faces ?? []).filter((d) => directions.includes(d)),
+        ),
       },
     ];
   });
@@ -444,6 +497,7 @@ function rateTrail(
     problems,
     next: nextLevel >= 1 && nextLevel !== level ? nextLevel : undefined,
     terrain,
+    slopes,
   };
 }
 
@@ -530,7 +584,27 @@ function problemWords(p: ProblemReason): string {
     p.slopes ? `on ${p.slopes}` : '',
   ]
     .filter(Boolean)
-    .join(', ');
+    .join(', ')
+    .concat(p.onRoute ? `; open ${p.onRoute} lie above this route` : '');
+}
+
+const miles = (mi: number) => `${Math.round(mi * 10) / 10} mi`;
+
+/** "Open steep E–SW slopes rise above this route, about 3,550–6,250 ft; …" */
+function slopesWords(s: RouteSlopes): string {
+  const near50 = (n: number) => Math.round(n / 50) * 50;
+  const height = s.startFt
+    ? `, about ${range({ lowFt: near50(s.startFt[0]), highFt: near50(s.startFt[1]) })}`
+    : '';
+  const crosses =
+    s.crossesMi >= CROSS_MIN_MI
+      ? `; the trail crosses them for about ${miles(s.crossesMi)}`
+      : '';
+  const along =
+    s.along.length > 0
+      ? `along ${s.along.join(', ')} (${miles(s.lengthMi)})`
+      : `along the route (${miles(s.lengthMi)})`;
+  return `Open steep ${slopeWords(s.faces)} rise above this route${height}${crosses}. Worked out from maps ${along}; it can miss some.`;
 }
 
 export interface Reason {
@@ -574,6 +648,7 @@ export function hikeReasons(r: TrailRating): Reason[] {
       { label: 'Danger there', text: `${dangerWords(r.level)}${higher}` },
     );
   }
+  if (r.slopes) reasons.push({ label: 'Slopes', text: slopesWords(r.slopes) });
   r.problems.forEach((p) =>
     reasons.push({ label: 'Problem', text: problemWords(p) }),
   );

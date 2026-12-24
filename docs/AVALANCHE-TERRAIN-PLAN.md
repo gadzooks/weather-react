@@ -1,7 +1,8 @@
 # Slope direction and avalanche terrain for each hike
 
-Plan, written 2026-12-24. T1–T4 are built (weather-expressjs branch
-`wta-trails`; the job has run on staging); T5 and T6 are not started. The prototype and a matching check are done (below).
+Plan, written 2026-12-24. T1–T5 are built (T1–T4 on weather-expressjs
+master; T5 on Worker branch `terrain-t5` and app branch
+`avalanche-terrain`); T6 is not started. The prototype and a matching check are done (below).
 
 ## Goal
 
@@ -166,8 +167,11 @@ and Mount Washington (unconfirmed).
 
 Not done: accepting a named destination near the route's end (an OSM peak,
 lake or pass named "Kendall …") when no trail carries the name. Mount
-Ellinor's route uses "Mt. Ellinor winter route" for its upper 0.7 mi;
-check that before T5.
+Ellinor's route took "Mt. Ellinor winter route" for its upper 0.7 mi:
+fixed, a way named for winter now costs as much as another branch's trail
+on a page that isn't a winter page (by name only: ski tags are on summer
+trails near ski areas, Kendall Katwalk). It now follows Mount Ellinor Trail
+#812, 3.0 mi (WTA: 3.1).
 
 ### T3. Exposure that tells forest from avalanche paths — built
 
@@ -253,10 +257,28 @@ do.
   environment has required reviewers, so the job can't use it nightly; the
   KV-only token as a repository or new environment secret avoids that.
 
-### T5. Worker and app
+### T5. Worker and app — built
 
-Terrain on trails; the reasons' comparison; help page; credit. Look at it on
-dev with real reports before the line itself changes.
+- **Worker** (`src/worker/wtaTrails.ts`): both `/api/wta/reports` and
+  `/api/wta/trails` add `terrain` to each trail as the response is built,
+  from `wta:terrain:<slug>`: one KV read per hike, a good match only, as
+  `{ lengthMi, along (named trails ≥ 0.1 mi, at most 3), exposure }`. Never
+  stored in `wta:report:*`, so a hike worked out later shows on old reports.
+- **App** (`utils/avalanche.ts`): `routeSlopes` takes the directions with
+  ≥ 1 ha and ≥ 10% of the start zone area (Snow Lake: E, SE, S, SW; Mount
+  Si: none). The reasons add "Slopes: Open steep E–SW slopes rise above
+  this route, about 3,550–6,250 ft; the trail crosses them for about 0.1
+  mi. Worked out from maps along Snow Lake Trail, Rock Creek Trail (3.6
+  mi); it can miss some.", and a problem on any of those directions ends
+  "; open E–SW slopes lie above this route". Nothing is said when none
+  were found or a problem's slopes don't match (T3 misses some terrain).
+  The credit ("map data © OpenStreetMap contributors and USDA Forest
+  Service tree cover") shows in the reasons with Slopes; links and sources
+  are on `/avalanche-danger`, whose slopes step now explains the method and
+  its limits.
+- **Unchanged:** the danger, the one line, and which hikes get one. Look at
+  it on dev with real reports before the line itself uses terrain (perhaps
+  "· open slopes face N–E" when a problem matches).
 
 ### T6. AutoATES (evaluate)
 
