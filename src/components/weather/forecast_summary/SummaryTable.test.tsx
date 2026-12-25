@@ -157,7 +157,7 @@ it('with a filter on, lists only the alerts of places it still shows', () => {
     };
   };
   const { unmount } = renderTable({}, withAlerts);
-  expect(screen.getByRole('button', { name: /Wind Advisory/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /2 weather alerts/ })).toBeTruthy();
   unmount();
   // Only Bonney Lake has a high >= 76
   renderTable({ highMin: 76 }, withAlerts);

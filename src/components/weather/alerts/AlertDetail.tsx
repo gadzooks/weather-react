@@ -19,7 +19,11 @@ import { getAlertIconFromAllAlerts } from '../../../model/alert';
 import { formatAlertExpiry } from '../../../utils/date';
 import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
 import { isPassAlertId } from '../../../features/forecast/passAlerts';
-import { alertAreas } from '../../../features/forecast/groupAlerts';
+import {
+  alertAreas,
+  alertHazard,
+  kindRank,
+} from '../../../features/forecast/groupAlerts';
 import { scrollToTop } from '../../../utils/useDayNavigation';
 import { hashIs, onAlertLink } from '../../../utils/alertLink';
 import convertToSentence from '../../../utils/string';
@@ -47,6 +51,12 @@ export interface AlertDetailProps {
   groupAbove?: number;
   /** The place whose page this is (location name): its own area first */
   place?: string;
+  /**
+   * One line per hazard (the home grid): a Coastal Flood Warning, Watch and
+   * Advisory are one line, named for the most serious, with the latest end
+   * and how many alerts; a tap lists them.
+   */
+  byHazard?: boolean;
 }
 
 /**
@@ -315,6 +325,7 @@ function AlertItem({
   showBackToTop,
   showArea,
   place,
+  brief = false,
 }: {
   alert: AlertInterface;
   icon: string | null;
@@ -323,6 +334,8 @@ function AlertItem({
   /** Another alert in the list has the same event: say where this one is */
   showArea: boolean;
   place?: string;
+  /** Just "· 2 areas" after the end, not their names (the home grid) */
+  brief?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(() => hashIs(alert.id));
@@ -344,7 +357,9 @@ function AlertItem({
   const areas = alertAreas(alert, place);
   const own = areas && place && areas[0].locations.includes(place);
   let area: string | null = null;
-  if (areas) {
+  if (areas && brief) {
+    area = null;
+  } else if (areas) {
     // A place's page: its own area (the rest are in the details)
     area = own ? alertArea(areas[0].description) : areasLine(areas);
   } else if (showArea && !isPassAlertId(alert.id)) {
@@ -352,9 +367,10 @@ function AlertItem({
   }
   const isExpired = isAlertExpired(alert, now);
   // "until Thu 4pm" says when to plan around; "expired 2 hours ago" once over
-  const expiry = isExpired
+  const until = isExpired
     ? formatAlertExpiry(alert.endsEpoch)
     : alertUntil(alert);
+  const expiry = brief && areas ? `${until} · ${areas.length} areas` : until;
 
   return (
     <div
@@ -368,9 +384,11 @@ function AlertItem({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className='alert-icon' aria-hidden='true'>
-          {icon}
-        </span>
+        {icon && (
+          <span className='alert-icon' aria-hidden='true'>
+            {icon}
+          </span>
+        )}
         <span className='alert-text'>
           <span className='alert-event'>{alert.event}</span>
           {expiry && <span className='till'>{expiry}</span>}
@@ -388,6 +406,76 @@ function AlertItem({
   );
 }
 
+/** Several alerts about one hazard: one line, a tap lists them */
+function HazardRow({
+  alerts,
+  now,
+  showBackToTop,
+}: {
+  alerts: AlertInterface[];
+  now: number;
+  showBackToTop: boolean;
+}) {
+  const idsKey = alerts.map((a) => a.id).join('\n');
+  const [open, setOpen] = useState(() => alerts.some((a) => hashIs(a.id)));
+
+  // A letter linking to one of them opens the list (the alert then scrolls
+  // itself into view)
+  useEffect(() => {
+    const ids = new Set(idsKey.split('\n'));
+    return onAlertLink((id) => {
+      if (ids.has(id)) setOpen(true);
+    });
+  }, [idsKey]);
+
+  // Named for the most serious kind (a warning over a watch)
+  const top = alerts.reduce((a, b) =>
+    kindRank(b.event) < kindRank(a.event) ? b : a,
+  );
+  const active = alerts.filter((a) => !isAlertExpired(a, now));
+  const last = (active.length ? active : alerts).reduce((a, b) =>
+    b.endsEpoch > a.endsEpoch ? b : a,
+  );
+  const expired = active.length === 0;
+  const until = expired ? formatAlertExpiry(last.endsEpoch) : alertUntil(last);
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  alerts.forEach(({ event }) => (seen.has(event) ? repeated : seen).add(event));
+
+  return (
+    <div className={`alert alert-group${expired ? ' expired' : ''}`}>
+      <button
+        type='button'
+        className='alert-summary'
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className='alert-text'>
+          <span className='alert-event'>{top.event}</span>
+          <span className='till'>
+            {until} · {alerts.length} alerts
+          </span>
+        </span>
+        <span className='alert-chevron' aria-hidden='true' />
+      </button>
+      {open && (
+        <div className='alert-group__list'>
+          {alerts.map((alert) => (
+            <AlertItem
+              key={alert.id}
+              alert={alert}
+              icon={null}
+              now={now}
+              showBackToTop={showBackToTop}
+              showArea={repeated.has(alert.event)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AlertDetail({
   alertsById,
   allAlertIds,
@@ -396,6 +484,7 @@ function AlertDetail({
   backToTop: showBackToTop = false,
   groupAbove = Infinity,
   place,
+  byHazard = false,
 }: AlertDetailProps) {
   const alerts = (allAlertIds || [])
     .map((id) => alertsById?.[id])
@@ -414,6 +503,73 @@ function AlertDetail({
   }, [idsKey]);
 
   if (!allAlertIds || alerts.length === 0) return null;
+
+  if (byHazard) {
+    const hazards = new Map<string, AlertInterface[]>();
+    alerts.forEach((alert) => {
+      const key = alertHazard(alert);
+      hazards.set(key, [...(hazards.get(key) ?? []), alert]);
+    });
+    // No letters: the grid marks a place with one bolt, not letters
+    const rows = [...hazards.values()].map((group) =>
+      group.length === 1 ? (
+        <AlertItem
+          key={group[0].id}
+          alert={group[0]}
+          icon={null}
+          now={now}
+          showBackToTop={showBackToTop}
+          showArea={false}
+          brief
+        />
+      ) : (
+        <HazardRow
+          key={group[0].id}
+          alerts={group}
+          now={now}
+          showBackToTop={showBackToTop}
+        />
+      ),
+    );
+    if (alerts.length <= groupAbove) {
+      return (
+        <div className='alert-details alert-warning'>
+          {rows}
+          {showBackToTop && <BackToTop />}
+        </div>
+      );
+    }
+    // Only that there are alerts and until when; the rest one tap away
+    const active = alerts.filter((a) => !isAlertExpired(a, now));
+    const last = (active.length ? active : alerts).reduce((a, b) =>
+      b.endsEpoch > a.endsEpoch ? b : a,
+    );
+    return (
+      <div className='alert-details alert-warning'>
+        <div className='alert alert-group'>
+          <button
+            type='button'
+            className='alert-summary'
+            aria-expanded={groupOpen}
+            onClick={() => setGroupOpen((v) => !v)}
+          >
+            <i className='wi wi-lightning alert-icon' aria-hidden='true' />
+            <span className='alert-text'>
+              <span className='alert-event'>
+                {alerts.length} weather alerts
+              </span>
+              <span className='till'>
+                {active.length ? alertUntil(last) : 'all ended'}
+              </span>
+            </span>
+            <span className='alert-chevron' aria-hidden='true' />
+          </button>
+          {groupOpen && <div className='alert-group__list'>{rows}</div>}
+        </div>
+        {showBackToTop && <BackToTop />}
+      </div>
+    );
+  }
 
   const seen = new Set<string>();
   const repeated = new Set<string>();

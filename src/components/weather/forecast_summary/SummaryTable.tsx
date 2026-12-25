@@ -202,6 +202,8 @@ function SummaryTable({
         alertsById={forecastResponse?.alertsById}
         now={now}
         backToTop
+        byHazard
+        groupAbove={1}
       />
     </div>
   );

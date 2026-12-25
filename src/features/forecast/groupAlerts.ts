@@ -34,6 +34,32 @@ export function alertRank(event: string): number {
   return /\b(advisory|statement|outlook)\b/i.test(event) ? 1 : 0;
 }
 
+const KIND_RE = /\s+(Emergency|Warning|Watch|Advisory|Statement|Outlook)$/i;
+const KIND_RANK: Record<string, number> = {
+  emergency: 0,
+  warning: 1,
+  watch: 2,
+  advisory: 3,
+  statement: 4,
+  outlook: 5,
+};
+
+/**
+ * What the alert is about, without its kind: "Coastal Flood" for a Coastal
+ * Flood Warning, Watch or Advisory. The home grid lists one line per
+ * hazard. A pass report is its own.
+ */
+export function alertHazard(alert: Pick<AlertInterface, 'id' | 'event'>) {
+  if (isPassAlertId(alert.id)) return alert.id;
+  return alert.event.replace(KIND_RE, '');
+}
+
+/** How serious its kind is: 0 for an emergency, 1 a warning, 2 a watch… */
+export function kindRank(event: string): number {
+  const kind = event.match(KIND_RE)?.[1].toLowerCase();
+  return kind ? KIND_RANK[kind] : 1;
+}
+
 type LocationEntry = { name: string; alertIds?: string[] };
 
 /** The forecast with every location entry's alertIds passed through `map` */

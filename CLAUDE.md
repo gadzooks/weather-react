@@ -205,7 +205,7 @@ App (loads forecast, banners, settings)
 │   ├── PageTabs               (/?region=…: Forecast, Cams, Trip Reports)
 │   └── SummaryTable           (FilterBar + FilterSheet, weather grid)
 │       ├── Region             (one per region)
-│       │   └── Location       (row: alert badges + name, one DayCell per day)
+│       │   └── Location       (row: alert bolt + name, one DayCell per day)
 │       └── AlertDetail        (inside the grid's scroll box, after the rows)
 ├── /near-me                   NearbyPage (next 48 h where the user is)
 ├── /:date                     DateDetail (all locations for one day)
@@ -402,7 +402,10 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   link and locations) when their texts differ; every location points at it,
   so it has one letter. Advisories and statements go after watches and
   warnings in `allAlertIds` and in each location's `alertIds`.
-  `AlertDetail` shows the areas (`place`: a place's own area first). Ended alerts lose the tint (`alertDayFlags(..., now)`,
+  `AlertDetail` shows the areas (`place`: a place's own area first). The
+  home grid only says that there are alerts: one bolt per place
+  (`AlertMark`), tinted days, and one "N weather alerts · until …" line
+  that opens a line per hazard (`byHazard`, `groupAbove={1}`). Ended alerts lose the tint (`alertDayFlags(..., now)`,
   `useAlertClock` re-renders when the next one ends); their letters show
   muted and struck through.
 

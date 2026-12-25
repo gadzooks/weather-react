@@ -11,7 +11,8 @@ import { useAppSelector } from '../../../app/hooks';
 import { nearPlaceShort } from '../../../api/nwsPlace';
 import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import DayCell from './DayCell';
-import AlertLetter from '../alerts/AlertLetter';
+import { AlertMark } from '../alerts/AlertLetter';
+import type { AlertInterface } from '../../../interfaces/AlertInterface';
 
 /** "My location" names the nearest town once it is known ("Near North Bend") */
 function PointName({ fallback }: { fallback: string }) {
@@ -55,17 +56,12 @@ function Location({
     <tr className='weather-cell'>
       {alertProps.foundAlerts && (
         <td className='alerts-cell'>
-          {alertIds?.map((id) => {
-            const alert = alertProps.alertsById?.[id];
-            return alert ? (
-              <AlertLetter
-                key={id}
-                alert={alert}
-                allAlertIds={alertProps.allAlerts || []}
-                now={now}
-              />
-            ) : null;
-          })}
+          <AlertMark
+            alerts={(alertIds || [])
+              .map((id) => alertProps.alertsById?.[id])
+              .filter((a): a is AlertInterface => !!a)}
+            now={now}
+          />
         </td>
       )}
       <td className='location-name'>
