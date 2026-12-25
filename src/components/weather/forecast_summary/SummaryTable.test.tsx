@@ -33,12 +33,15 @@ function props(criteria: WeatherCriteria = {}): SummaryTableProps {
   };
 }
 
-function renderTable(criteria: WeatherCriteria = {}) {
+function renderTable(
+  criteria: WeatherCriteria = {},
+  edit: (p: SummaryTableProps) => SummaryTableProps = (p) => p,
+) {
   const store = configureStore({ reducer: { forecast: forecastReducer } });
   return render(
     <Provider store={store}>
       <MemoryRouter>
-        <SummaryTable {...props(criteria)} />
+        <SummaryTable {...edit(props(criteria))} />
       </MemoryRouter>
     </Provider>,
   );
@@ -107,4 +110,57 @@ it('still lists the alerts when the filter matches nothing', () => {
   const { container } = renderTable({ highMin: 200 });
   expect(container.querySelector('.filter-empty')).toBeTruthy();
   expect(container.querySelectorAll('.all-alerts')).toHaveLength(1);
+});
+
+it('with a filter on, lists only the alerts of places it still shows', () => {
+  // An alert each for Seattle and Bonney Lake
+  const withAlerts = (p: SummaryTableProps): SummaryTableProps => {
+    const forecast = p.forecastResponse as ForecastResponse;
+    const alert = (id: string, event: string) => ({
+      id,
+      event,
+      headline: event,
+      description: event,
+      ends: '',
+      link: '',
+      endsEpoch: new Date('2021-04-19T12:00:00').getTime() / 1000,
+    });
+    const ids: Record<string, string[]> = {
+      'Seattle city': ['sea'],
+      'Bonney Lake': ['bonney'],
+    };
+    const regions = Object.fromEntries(
+      Object.entries(forecast.regions.byId).map(([key, region]) => [
+        key,
+        {
+          ...region,
+          locations: region.locations?.map((l) => ({
+            ...l,
+            alertIds: ids[l.description] ?? [],
+          })),
+        },
+      ]),
+    );
+    const next = {
+      ...forecast,
+      regions: { ...forecast.regions, byId: regions },
+      alertsById: {
+        sea: alert('sea', 'Wind Advisory'),
+        bonney: alert('bonney', 'Flood Watch'),
+      },
+      allAlertIds: ['sea', 'bonney'],
+    } as ForecastResponse;
+    return {
+      ...p,
+      forecastResponse: next,
+      matchedAreas: findMatchedAreas(null, next.regions),
+    };
+  };
+  const { unmount } = renderTable({}, withAlerts);
+  expect(screen.getByRole('button', { name: /2 weather alerts/ })).toBeTruthy();
+  unmount();
+  // Only Bonney Lake has a high >= 76
+  renderTable({ highMin: 76 }, withAlerts);
+  expect(screen.getByRole('button', { name: /Flood Watch/ })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Wind Advisory/ })).toBeNull();
 });

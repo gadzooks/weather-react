@@ -160,19 +160,6 @@ function SummaryTable({
       .flat()
       .flatMap((loc) => loc.alertIds || []),
   );
-  const listedAlertIds = isOneRegion
-    ? allAlertIds?.filter((id) => regionAlertIds.has(id))
-    : allAlertIds;
-  const foundAlerts = isOneRegion
-    ? !!listedAlertIds?.length
-    : alertsFound(forecastResponse?.alertsById);
-  const alertProps: AlertProps = {
-    alertsById: forecastResponse?.alertsById || null,
-    allAlerts: allAlertIds || null,
-    foundAlerts,
-    now,
-  };
-
   // With a filter active, hide locations (and then regions) with no match
   const visibleRegions = regions
     .map((region) => {
@@ -186,6 +173,27 @@ function SummaryTable({
     })
     .filter((r) => r.locations.length > 0);
 
+  // A filter hides places: their alerts go too, unless a shown place has
+  // them. With no place left, the list stays whole (nothing to go by)
+  const shownAlertIds = new Set(
+    visibleRegions.flatMap((r) => r.locations.flatMap((l) => l.alertIds || [])),
+  );
+  const byFilter = filterActive && visibleRegions.length > 0;
+  const listedAlertIds = allAlertIds?.filter(
+    (id) =>
+      (!isOneRegion || regionAlertIds.has(id)) &&
+      (!byFilter || shownAlertIds.has(id)),
+  );
+  const foundAlerts = isOneRegion
+    ? !!listedAlertIds?.length
+    : alertsFound(forecastResponse?.alertsById);
+  const alertProps: AlertProps = {
+    alertsById: forecastResponse?.alertsById || null,
+    allAlerts: allAlertIds || null,
+    foundAlerts,
+    now,
+  };
+
   const alerts = (
     <div className='all-alerts'>
       <AlertDetail
@@ -194,6 +202,8 @@ function SummaryTable({
         alertsById={forecastResponse?.alertsById}
         now={now}
         backToTop
+        byHazard
+        groupAbove={1}
       />
     </div>
   );

@@ -9,6 +9,24 @@ export interface AlertInterface {
   /** When the alert takes effect; older API responses leave it out */
   onset?: string;
   onsetEpoch?: number;
+  /**
+   * Set when NWS issued this alert for several groups of zones, each with
+   * its own text (features/forecast/groupAlerts): one entry per area. The
+   * alert itself carries the first area's id, text and link.
+   */
+  areas?: AlertAreaPart[];
+}
+
+/** One area's copy of a grouped alert */
+export interface AlertAreaPart {
+  id: string;
+  description: string;
+  link: string;
+  headline?: string;
+  onset?: string;
+  onsetEpoch?: number;
+  /** Names of the locations this area's copy was attached to */
+  locations: string[];
 }
 
 // "alerts": [

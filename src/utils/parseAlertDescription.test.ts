@@ -1,4 +1,5 @@
 import {
+  alertArea,
   parseAlertDescription,
   toTitleCase,
 } from './parseAlertDescription';
@@ -52,14 +53,13 @@ describe('parseAlertDescription', () => {
       expect(labels).toEqual(['WHAT', 'WHERE', 'WHEN', 'IMPACTS']);
     });
 
-    it('cleans content to sentence case', () => {
+    it('keeps normal-case text as written', () => {
       const result = parseAlertDescription(SMALL_CRAFT);
-      expect(result!.sections[0].content).toBe(
-        'Southwest winds 15 to 25 kt.',
-      );
+      expect(result!.sections[0].content).toBe('Southwest winds 15 to 25 kt.');
       expect(result!.sections[1].content).toBe(
-        'Northern inland waters including the san juan islands.',
+        'Northern Inland Waters Including The San Juan Islands.',
       );
+      expect(result!.sections[2].content).toBe('Until 10 PM PST this evening.');
     });
 
     it('joins multi-line content into a single string', () => {
@@ -122,5 +122,47 @@ describe('toTitleCase', () => {
     expect(toTitleCase('PRECAUTIONARY/PREPAREDNESS ACTIONS')).toBe(
       'Precautionary/Preparedness Actions',
     );
+  });
+});
+
+describe('alertArea', () => {
+  it('reads the WHERE section with its own capitals', () => {
+    expect(
+      alertArea(
+        '* WHAT...East winds 20 to 35 mph.\n\n* WHERE...Foothills and Valleys of\nCentral King County.\n\n* WHEN...From late tonight.',
+      ),
+    ).toBe('Foothills and Valleys of Central King County');
+  });
+
+  it('puts all-caps text in sentence case', () => {
+    expect(alertArea('* WHAT...SNOW.\n* WHERE...THE OLYMPICS.')).toBe(
+      'The olympics',
+    );
+  });
+
+  it('drops "zone" and cuts a long list short', () => {
+    expect(
+      alertArea('* WHAT...Tides.\n* WHERE...Port Townsend Area zone.'),
+    ).toBe('Port Townsend Area');
+    expect(
+      alertArea(
+        '* WHAT...Tides.\n* WHERE...Lowlands of Western Skagit and Northwestern Snohomish Counties, Downtown Everett / Marysville Area, City of Seattle, Eastern Kitsap County and Island County zones.',
+      ),
+    ).toBe(
+      'Lowlands of Western Skagit and Northwestern Snohomish Counties, and more',
+    );
+  });
+
+  it('names the areas without the states when an alert crosses a state line', () => {
+    expect(
+      alertArea(
+        '* WHAT...Snow.\n\n* WHERE...In Oregon, Northern Blue Mountains of\nOregon. In Washington, Northwest Blue Mountains.',
+      ),
+    ).toBe('Northern Blue Mountains of Oregon; Northwest Blue Mountains');
+  });
+
+  it('is null without a WHERE', () => {
+    expect(alertArea('Strong winds today.')).toBeNull();
+    expect(alertArea(undefined)).toBeNull();
   });
 });

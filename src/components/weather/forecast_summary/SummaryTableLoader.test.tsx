@@ -130,9 +130,13 @@ describe('alerts', () => {
       el.querySelector('.alert-event')?.textContent,
     ]);
 
-  it('lists only the alerts of the region, with the letters of the full grid', () => {
+  it('lists only the alerts of the region, and marks its places with one bolt', () => {
     const { container } = renderPage('/?region=south', forecast);
-    expect(listed(container)).toEqual([['B', 'High Wind']]);
+    // No letters on the grid's list: its places have one mark each
+    expect(listed(container)).toEqual([[undefined, 'High Wind']]);
+    const marks = container.querySelectorAll('td.alerts-cell .alert-mark');
+    expect(marks).toHaveLength(1);
+    expect(marks[0].getAttribute('aria-label')).toBe('1 alert: High Wind');
   });
 
   it('has no alerts or alerts column where the region has none', () => {
@@ -141,8 +145,16 @@ describe('alerts', () => {
     expect(container.querySelector('.alerts-header')).toBeNull();
   });
 
-  it('lists every alert on the full grid', () => {
+  it('says only how many alerts and until when on the full grid, the rest a tap away', () => {
     const { container } = renderPage('/', forecast);
-    expect(listed(container)).toHaveLength(2);
+    const line = screen.getByRole('button', { name: /2 weather alerts/ });
+    expect(line.textContent).toMatch(/until/);
+    expect(listed(container)).toHaveLength(1);
+    fireEvent.click(line);
+    expect(listed(container).map(([, event]) => event)).toEqual([
+      '2 weather alerts',
+      'Flood Watch',
+      'High Wind',
+    ]);
   });
 });

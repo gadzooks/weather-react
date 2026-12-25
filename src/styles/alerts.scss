@@ -21,7 +21,12 @@
 
 // An inset shadow tints over the cell's own background (weekend, current
 // day) and under its text, and works on table cells and rounded chips alike
-.alert-for-this-day {
+// The weekend cells' own shadows (SummaryTable.scss: a glow in dark,
+// `none` in light) are more specific: name them, or weekend alert days lose
+// the tint
+.alert-for-this-day,
+td.weekend.alert-for-this-day,
+[data-theme='light'] td.weekend.alert-for-this-day {
   box-shadow:
     inset 0 2px 0 var(--alert-edge),
     inset 0 0 0 999px var(--alert-tint);
@@ -49,4 +54,21 @@ a.alert-icon.alert-icon--expired {
   text-decoration: line-through;
   text-shadow: none;
   font-weight: 600;
+}
+
+// The home grid's one mark per place with alerts (alerts/AlertLetter
+// AlertMark): the whole cell height is the tap target
+.alert-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--alert-bolt-color);
+  font-size: 1rem;
+  text-decoration: none;
+  touch-action: manipulation;
+
+  &--expired {
+    opacity: 0.45;
+  }
 }

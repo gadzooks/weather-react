@@ -163,7 +163,7 @@ them in the way that fits it:
 
 | View                      | Alert days / rows                                            | Alert text                                           |
 | ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
-| Home grid                 | Whole cell tinted red; letter in the alerts column           | Alert list after the grid's last row                 |
+| Home grid                 | Whole cell tinted red; one red bolt per place                | One line after the grid's last row, tap for the list |
 | Date page                 | Red alert letters in the first column of the row             | One-line summaries at the top, tap to open           |
 | Location page             | Covered days tinted; letters in the first column             | One-line summaries at the top, tap to open           |
 | Location-day page         | Day-strip chips tinted                                       | That day's alerts at the top                         |
@@ -176,22 +176,54 @@ them in the way that fits it:
   for winter" is muted.
 - The tint is a soft red over the cell's own background with a thin red
   top edge (inset shadows), so weekends and the current day still read
-  through it.
-- Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
-  so an alert has the same letter on every page. Two alerts on one day
-  stack in the letter column rather than widening it.
+  through it. The weekend cells' own shadows are more specific, so
+  `styles/alerts.scss` names `td.weekend.alert-for-this-day` too.
+- The home grid only says that there are alerts, and when: a place has
+  one red bolt (`AlertMark` in `alerts/AlertLetter`; muted once all have
+  ended; a tap opens its first alert in the list) instead of a letter per
+  alert, its alert days are tinted, and the list under the grid is one
+  line, "16 weather alerts · until Sat 6pm" (one alert: just that alert).
+  A tap lists one line per hazard (`alertHazard`: a Coastal Flood
+  Warning, Watch and Advisory are one line, named for the most serious
+  kind, `kindRank`), with the latest end and "· 7 alerts" ("· 2 areas"
+  for one alert over two); a tap on that lists its alerts. No letters on
+  that list. The date and place pages have the details.
+- One entry per event and end: NWS issues one alert per group of zones,
+  each with its own id and details, and "My location" adds copies. The
+  store makes them one alert with one entry per area
+  (`features/forecast/groupAlerts.ts`), so it has one letter on the date
+  and place pages. The same event with another
+  end stays separate (the end is what people plan around).
+- The list goes watches and warnings first, then advisories and
+  statements (so the letters do too).
+- With a filter on, the full grid lists only alerts of the places it
+  still shows.
+- Letters (`alerts/AlertLetter`, date and location pages) come from the
+  forecast's full alert list, so an alert has the same letter on every
+  page. Two alerts on one day stack in the letter column rather than
+  widening it.
 - A one-region grid (`/?region=…`) lists only the alerts of its own
   locations, and has no alerts column when they have none.
-- A letter jumps to its alert in place (`utils/alertLink.ts`): no router
+- A letter (or the grid's bolt) jumps to its alert in place (`utils/alertLink.ts`): no router
   navigation, so the page doesn't re-render.
 - An alert that has ended loses its tint at that moment (`useAlertClock`).
   Its letter stays, muted and struck through, and its summary reads
   "expired …" in a faded box.
 - A filter fades a non-matching cell's contents, not the cell, so an alert
   day keeps its full red tint.
-- One-line summary: event name and "until Tue 1pm". Full text opens in
-  place; an alert letter links to it (`#alert-id`), opening a collapsed
-  group if needed. The grid's list is inside its scroll box (the grid fills
+- One-line summary: event name and "until Tue 1pm", then where: "2
+  areas: Foothills and Valleys of Pierce and Southern King Counties;
+  Central King County" (a shared "… of" said once; too long, "3 areas,
+  including …"), or on a place's page just that place's own area. An
+  alert with one area names it only when the list has the same event
+  twice; a long list of zones ends ", and more". Opened, it shows what,
+  where and when (`alertArea`, `parseAlertDescription`; NWS's own
+  capitals are kept). Several areas: what they all say alike once, then
+  a short section per area with only what differs and its own weather.gov
+  link, the place's own area first. Impacts and precautions (mostly stock
+  wording) sit behind "More: impacts, what to do" (`aria-expanded`),
+  shown once when every area says the same. An alert letter links to it
+  (`#alert-id`), opening a collapsed group if needed. The grid's list is inside its scroll box (the grid fills
   the screen, so nothing below it could be reached); there, an open alert and the list end with
   "Back to top".
 

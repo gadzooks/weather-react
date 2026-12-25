@@ -167,6 +167,7 @@ function LocationDetail(props: LocationDetailProps) {
           allAlertIds={alertIds}
           letterIds={allAlertIds}
           now={now}
+          place={location.name}
         />
 
         {ownPass !== undefined && <PassConditions passIds={[ownPass]} />}
