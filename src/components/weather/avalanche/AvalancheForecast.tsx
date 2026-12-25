@@ -3,7 +3,9 @@
 // of the Trip Reports tab. One row per zone: the danger rating and NWAC's
 // travel advice; a tap opens the bottom line, danger by elevation (today and
 // tomorrow) and the avalanche problems. Nothing shows for places outside
-// every zone, off season, or while it loads.
+// every zone, off season, or while it loads. Until the user agrees it is for
+// information only (utils/avalancheConsent.ts), AvalancheConsentPrompt
+// stands in for it, and no zone's forecast is fetched.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -20,6 +22,8 @@ import {
   type AvalancheZone,
   type Point,
 } from '../../../utils/avalanche';
+import { useAvalancheConsent } from '../../../utils/avalancheConsent';
+import { AvalancheConsentPrompt } from './AvalancheConsent';
 import { AVALANCHE_HELP_PATH } from './AvalancheHelp';
 import DangerChip from './DangerChip';
 import './AvalancheForecast.scss';
@@ -167,10 +171,13 @@ interface AvalancheForecastProps {
 
 function AvalancheForecast({ points }: AvalancheForecastProps) {
   const [load, retry] = useLoad(fetchAvalancheZones, 'zones');
+  const consent = useAvalancheConsent();
 
   // Quiet while it loads: most of the time there's nothing for a city
   if (load.state === 'loading') return null;
   if (load.state === 'error') {
+    // Not agreed yet: nothing to retry for
+    if (!consent.shown) return null;
     return (
       <p className='avy-status avy-status--page'>
         Avalanche forecast didn&apos;t load.{' '}
@@ -183,6 +190,7 @@ function AvalancheForecast({ points }: AvalancheForecastProps) {
 
   const zones = zonesForPoints(load.value, points);
   if (zones.length === 0) return null;
+  if (!consent.shown) return <AvalancheConsentPrompt />;
 
   // NWAC issues every zone together, so one day for all of them
   const now = new Date();
@@ -211,6 +219,10 @@ function AvalancheForecast({ points }: AvalancheForecastProps) {
         </a>
         {' · '}
         <Link to={AVALANCHE_HELP_PATH}>Danger on a hike, explained</Link>
+      </p>
+      <p className='avy__disclaimer'>
+        For information only, not a safety tool. Read NWAC&apos;s full forecast
+        and decide for yourself; we accept no liability for any harm.
       </p>
     </section>
   );

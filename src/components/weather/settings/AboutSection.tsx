@@ -1,7 +1,7 @@
 // AboutSection.tsx
 // Settings → About: how long ago the app and the forecast service were
-// deployed, the app's version and latest changes, and how fresh the forecast
-// data is.
+// deployed, the app's version and latest changes, how fresh the forecast
+// data is, and that it is all for information only (DISCLAIMER).
 // The app's version comes from the build (scripts/buildInfo.ts); the
 // service's from GET /health, asked when Settings first opens; the data's
 // age from the forecast itself (`fetchedAt`, when the service got it from
@@ -82,6 +82,13 @@ function DataAge() {
   );
 }
 
+/**
+ * The app-wide "use at your own risk" words. The avalanche forecast and the
+ * avalanche help page say it again where it matters most.
+ */
+export const DISCLAIMER =
+  'For information and fun only. Forecasts can be wrong and conditions change fast, so check official sources and use your own judgement. We accept no liability for any loss, damage or injury from using this app.';
+
 type ServiceState =
   | { status: 'loading' }
   | { status: 'ok'; build: BuildInfo | undefined }
@@ -124,6 +131,7 @@ export function AboutSection({ isOpen }: { isOpen: boolean }) {
         )}
         <DataAge />
       </div>
+      <p className='about__disclaimer'>{DISCLAIMER}</p>
     </div>
   );
 }

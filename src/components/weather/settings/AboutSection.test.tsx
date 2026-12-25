@@ -56,6 +56,14 @@ it('leaves the data age out when the service does not report it', async () => {
   expect(document.querySelector('.about-build__data-age')).toBeNull();
 });
 
+it('says the app is for information only, without liability', async () => {
+  renderAbout(undefined);
+  await screen.findByText('Last deployed 3 days ago');
+  expect(
+    screen.getByText(/^For information and fun only\..*no liability/),
+  ).toBeInTheDocument();
+});
+
 it('counts hours, then days, then months', () => {
   const ago = (days: number) =>
     deployedAgo(new Date(Date.now() - days * 86400_000).toISOString());
