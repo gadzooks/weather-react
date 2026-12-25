@@ -177,9 +177,16 @@ them in the way that fits it:
 - The tint is a soft red over the cell's own background with a thin red
   top edge (inset shadows), so weekends and the current day still read
   through it.
-- Each alert shows once: copies of the same alert under other ids (one
-  per NWS zone, or from "My location") are merged into the first
-  (`features/forecast/dedupeAlerts.ts`).
+- One entry per event and end: NWS issues one alert per group of zones,
+  each with its own id and details, and "My location" adds copies. The
+  store makes them one alert with one entry per area
+  (`features/forecast/groupAlerts.ts`), so it has one letter, and every
+  place any of them covers shows that letter. The same event with another
+  end stays separate (the end is what people plan around).
+- The list goes watches and warnings first, then advisories and
+  statements (so the letters do too).
+- With a filter on, the full grid lists only alerts of the places it
+  still shows.
 - Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
   so an alert has the same letter on every page. Two alerts on one day
   stack in the letter column rather than widening it.
@@ -192,12 +199,19 @@ them in the way that fits it:
   "expired …" in a faded box.
 - A filter fades a non-matching cell's contents, not the cell, so an alert
   day keeps its full red tint.
-- One-line summary: event name and "until Tue 1pm", and the area under it
-  when the list has the same event more than once (NWS issues one alert
-  per group of zones, each with its own details: "Foothills and Valleys of
-  Central King County"; a long list of areas ends ", and more"). Full text opens in
-  place; an alert letter links to it (`#alert-id`), opening a collapsed
-  group if needed. The grid's list is inside its scroll box (the grid fills
+- One-line summary: event name and "until Tue 1pm", then where: "2
+  areas: Foothills and Valleys of Pierce and Southern King Counties;
+  Central King County" (a shared "… of" said once; too long, "3 areas,
+  including …"), or on a place's page just that place's own area. An
+  alert with one area names it only when the list has the same event
+  twice; a long list of zones ends ", and more". Opened, it shows what,
+  where and when (`alertArea`, `parseAlertDescription`; NWS's own
+  capitals are kept). Several areas: what they all say alike once, then
+  a short section per area with only what differs and its own weather.gov
+  link, the place's own area first. Impacts and precautions (mostly stock
+  wording) sit behind "More: impacts, what to do" (`aria-expanded`),
+  shown once when every area says the same. An alert letter links to it
+  (`#alert-id`), opening a collapsed group if needed. The grid's list is inside its scroll box (the grid fills
   the screen, so nothing below it could be reached); there, an open alert and the list end with
   "Back to top".
 

@@ -70,16 +70,16 @@ it('opens a closed group when a letter points inside it', () => {
   window.history.replaceState(null, '', '/');
 });
 
-it('names the area when the list has the same event twice (one NWS alert per zone group)', () => {
+it('names the area when the list has the same event twice, ending at different times', () => {
   const ends = Date.now() / 1000 + 24 * 3600;
-  const wind = (id: string, where: string) => ({
+  const wind = (id: string, where: string, hours = 0) => ({
     id,
     event: 'High Wind Watch',
     headline: 'High Wind Watch issued',
     description: `* WHAT...East winds 20 to 35 mph.\n\n* WHERE...${where}.\n\n* WHEN...Tonight.`,
     ends: '',
     link: '',
-    endsEpoch: ends,
+    endsEpoch: ends + hours * 3600,
   });
   render(
     <AlertDetail
@@ -89,7 +89,7 @@ it('names the area when the list has the same event twice (one NWS alert per zon
           'w1',
           'Foothills and Valleys of Pierce and Southern King Counties',
         ),
-        w2: wind('w2', 'Foothills and Valleys of Central King County'),
+        w2: wind('w2', 'Foothills and Valleys of Central King County', 5),
       }}
       allAlertIds={['a1', 'w1', 'w2']}
     />,
@@ -103,4 +103,116 @@ it('names the area when the list has the same event twice (one NWS alert per zon
   expect(
     screen.getByRole('button', { name: /Winter Weather Advisory/ }).textContent,
   ).not.toMatch(/Cascades/);
+});
+
+const STOCK =
+  '\n\n* IMPACTS...Fallen trees and power outages.\n\n* PRECAUTIONARY/PREPAREDNESS ACTIONS...Secure outdoor objects.';
+const wind = (where: string, what: string) =>
+  `* WHAT...${what}\n\n* WHERE...${where}.\n\n* WHEN...From Friday evening through Saturday morning.${STOCK}`;
+const PIERCE = wind(
+  'Foothills and Valleys of Pierce and Southern King Counties',
+  'Strongest near Enumclaw.',
+);
+const KING = wind(
+  'Foothills and Valleys of Central King County',
+  'Strongest near North Bend.',
+);
+const grouped: AlertsById = {
+  w1: {
+    id: 'w1',
+    event: 'High Wind Watch',
+    headline: 'High Wind Watch issued',
+    description: PIERCE,
+    ends: '',
+    link: 'https://example.gov/w1',
+    endsEpoch: Date.now() / 1000 + 24 * 3600,
+    areas: [
+      {
+        id: 'w1',
+        description: PIERCE,
+        link: 'https://example.gov/w1',
+        locations: ['enumclaw'],
+      },
+      {
+        id: 'w2',
+        description: KING,
+        link: 'https://example.gov/w2',
+        locations: ['north_bend'],
+      },
+    ],
+  },
+};
+
+it('shows one alert for several areas: their names, then a section for each', () => {
+  const { container } = render(
+    <AlertDetail alertsById={grouped} allAlertIds={['w1']} />,
+  );
+  const toggle = screen.getByRole('button', { name: /High Wind Watch/ });
+  expect(toggle.textContent).toMatch(
+    /2 areas: Foothills and Valleys of Pierce and Southern King Counties; Central King County$/,
+  );
+  fireEvent.click(toggle);
+  const names = [...container.querySelectorAll('h3')].map((h) => h.textContent);
+  expect(names).toEqual([
+    'Foothills and Valleys of Pierce and Southern King Counties',
+    'Foothills and Valleys of Central King County',
+  ]);
+  const body = container.querySelector('.alert-body')!.textContent;
+  expect(body).toMatch(/Strongest near enumclaw.*Strongest near north bend/i);
+  // When is the same for both: said once, before the areas
+  expect(body?.match(/Friday evening/g)).toHaveLength(1);
+  expect(body?.indexOf('Friday evening')).toBeLessThan(
+    body!.indexOf('Foothills'),
+  );
+  // The heading says where; the stock text waits behind one tap, once
+  expect(body).not.toMatch(/Where/);
+  expect(body).not.toMatch(/Fallen trees/);
+  expect(
+    screen.getAllByRole('link', { name: /Full alert for .* at weather.gov/ }),
+  ).toHaveLength(2);
+  const more = screen.getByRole('button', {
+    name: 'More: impacts, what to do',
+  });
+  expect(more.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(more);
+  expect(more.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getAllByText('Fallen trees and power outages.')).toHaveLength(
+    1,
+  );
+});
+
+it("on a place's page, names the place's own area and opens with it", () => {
+  const { container } = render(
+    <AlertDetail
+      alertsById={grouped}
+      allAlertIds={['w1']}
+      place='north_bend'
+    />,
+  );
+  const toggle = screen.getByRole('button', { name: /High Wind Watch/ });
+  expect(toggle.textContent).toMatch(/Watch.*until .*Central King County$/);
+  expect(toggle.textContent).not.toMatch(/Pierce/);
+  fireEvent.click(toggle);
+  expect(container.querySelector('h3')?.textContent).toBe(
+    'Foothills and Valleys of Central King County',
+  );
+});
+
+it('puts impacts and precautions behind "More" on a single alert', () => {
+  const { container } = render(
+    <AlertDetail
+      alertsById={{
+        k: { ...grouped.w1, id: 'k', description: KING, areas: undefined },
+      }}
+      allAlertIds={['k']}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: /High Wind Watch/ }));
+  const labels = () =>
+    [...container.querySelectorAll('th')].map((th) => th.textContent);
+  expect(labels()).toEqual(['What', 'Where', 'When']);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'More: impacts, what to do' }),
+  );
+  expect(labels()).toEqual(['What', 'Where', 'When', 'Impacts', 'What to do']);
 });

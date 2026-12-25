@@ -53,12 +53,13 @@ describe('parseAlertDescription', () => {
       expect(labels).toEqual(['WHAT', 'WHERE', 'WHEN', 'IMPACTS']);
     });
 
-    it('cleans content to sentence case', () => {
+    it('keeps normal-case text as written', () => {
       const result = parseAlertDescription(SMALL_CRAFT);
       expect(result!.sections[0].content).toBe('Southwest winds 15 to 25 kt.');
       expect(result!.sections[1].content).toBe(
-        'Northern inland waters including the san juan islands.',
+        'Northern Inland Waters Including The San Juan Islands.',
       );
+      expect(result!.sections[2].content).toBe('Until 10 PM PST this evening.');
     });
 
     it('joins multi-line content into a single string', () => {
@@ -150,6 +151,14 @@ describe('alertArea', () => {
     ).toBe(
       'Lowlands of Western Skagit and Northwestern Snohomish Counties, and more',
     );
+  });
+
+  it('names the areas without the states when an alert crosses a state line', () => {
+    expect(
+      alertArea(
+        '* WHAT...Snow.\n\n* WHERE...In Oregon, Northern Blue Mountains of\nOregon. In Washington, Northwest Blue Mountains.',
+      ),
+    ).toBe('Northern Blue Mountains of Oregon; Northwest Blue Mountains');
   });
 
   it('is null without a WHERE', () => {

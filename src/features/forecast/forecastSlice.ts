@@ -10,17 +10,21 @@ import type { DailyForecastInterface } from '../../interfaces/DailyForecastInter
 import type { PointStatus } from '../../interfaces/ForecastResponseInterface';
 import { injectPointForecast, type PointForecast } from './pointForecast';
 import { injectPassAlerts } from './passAlerts';
-import { dedupeAlerts } from './dedupeAlerts';
+import { groupAlerts, ungroupAlerts } from './groupAlerts';
 import type { PassCondition } from '../../interfaces/PassConditionInterface';
 
 /** The API forecast plus "My location" and pass alerts, which are fetched
- * separately and merged in whenever any of them changes; each alert once */
+ * separately and merged in whenever any of them changes; each alert once,
+ * with its areas (groupAlerts). `forecast` may be grouped already. */
 function withExtras(
   forecast: ForecastResponse,
   state: Pick<ForecastResponseStatus, 'point' | 'passes'>,
 ): ForecastResponse {
-  return dedupeAlerts(
-    injectPassAlerts(injectPointForecast(forecast, state.point), state.passes),
+  return groupAlerts(
+    injectPassAlerts(
+      injectPointForecast(ungroupAlerts(forecast), state.point),
+      state.passes,
+    ),
   );
 }
 

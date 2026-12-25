@@ -342,6 +342,7 @@ function HourlyForecastPage() {
               allAlertIds={dayAlerts.map((a) => a.id)}
               letterIds={letterIds}
               now={now}
+              place={location?.name}
             />
           )}
 

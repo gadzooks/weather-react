@@ -394,10 +394,15 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   steady soft red tint (`src/styles/alerts.scss`; nothing flashes) on grid
   cells, location-table cells and day-strip chips; the date page marks
   alert rows with their letters (`alerts/AlertLetter`, `.alert-letter`)
-  instead. The store keeps each alert once (`features/forecast/dedupeAlerts.ts`,
-  run by the slice's `withExtras`: same event, end and text under another
-  id, from another NWS zone or "My location", is merged into the first and
-  locations point at it). Ended alerts lose the tint (`alertDayFlags(..., now)`,
+  instead. The store keeps one alert per event and end
+  (`features/forecast/groupAlerts.ts`, run by the slice's `withExtras`,
+  which first undoes it with `ungroupAlerts`, as it reruns on an already
+  grouped forecast): the copies NWS issues per group of zones, and "My
+  location"'s, become the first one, with `areas` (each area's own text,
+  link and locations) when their texts differ; every location points at it,
+  so it has one letter. Advisories and statements go after watches and
+  warnings in `allAlertIds` and in each location's `alertIds`.
+  `AlertDetail` shows the areas (`place`: a place's own area first). Ended alerts lose the tint (`alertDayFlags(..., now)`,
   `useAlertClock` re-renders when the next one ends); their letters show
   muted and struck through.
 
