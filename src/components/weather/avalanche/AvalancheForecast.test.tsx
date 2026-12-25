@@ -10,6 +10,11 @@ import {
   fetchAvalancheZones,
 } from '../../../api/avalanche';
 import type { AvalancheZone } from '../../../utils/avalanche';
+import {
+  CONSENT_DAYS,
+  CONSENT_KEY,
+  agreeToAvalanche,
+} from '../../../utils/avalancheConsent';
 import AvalancheForecast from './AvalancheForecast';
 
 // The credit line links to /avalanche-danger
@@ -44,6 +49,7 @@ const pass = { latitude: 47.42, longitude: -121.41 };
 const seattle = { latitude: 47.6, longitude: -122.33 };
 
 beforeEach(() => {
+  agreeToAvalanche();
   vi.mocked(fetchAvalancheZones).mockResolvedValue([zone]);
   vi.mocked(fetchAvalancheDetail).mockResolvedValue({
     bottomLine: 'Heavy snow and wind will produce dangerous conditions.',
@@ -98,4 +104,42 @@ it('says when it failed, with Try again', async () => {
   render(<AvalancheForecast points={[pass]} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('Snoqualmie Pass')).toBeInTheDocument();
+});
+
+describe('before the user agrees it is for information only', () => {
+  beforeEach(() => {
+    localStorage.removeItem(CONSENT_KEY);
+    vi.mocked(fetchAvalancheDetail).mockClear();
+  });
+
+  it('hides the danger behind the agreement, and shows it once agreed', async () => {
+    render(<AvalancheForecast points={[pass]} />);
+    const ask = await screen.findByRole('button', {
+      name: /Shows once you agree it is for information only/,
+    });
+    expect(screen.queryByText('4 High')).toBeNull();
+    expect(screen.queryByText('Snoqualmie Pass')).toBeNull();
+    fireEvent.click(ask);
+    expect(screen.getByText(/We accept no liability/)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'I agree, show avalanche danger' }),
+    );
+    expect(await screen.findByText('4 High')).toBeInTheDocument();
+    expect(fetchAvalancheDetail).not.toHaveBeenCalled();
+  });
+
+  it('asks again once the agreement is a week old', async () => {
+    agreeToAvalanche(Date.now() - CONSENT_DAYS * DAY - 1000);
+    render(<AvalancheForecast points={[pass]} />);
+    expect(
+      await screen.findByRole('button', { name: /A week has passed/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('4 High')).toBeNull();
+  });
+
+  it('asks nothing where there is no zone', async () => {
+    const { container } = render(<AvalancheForecast points={[seattle]} />);
+    await vi.waitFor(() => expect(fetchAvalancheZones).toHaveBeenCalled());
+    expect(container.textContent).toBe('');
+  });
 });

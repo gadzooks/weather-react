@@ -15,6 +15,7 @@ import {
 import useHikeRatings, {
   type HikeAvalancheState,
 } from '../avalanche/useHikeRatings';
+import { useAvalancheConsent } from '../../../utils/avalancheConsent';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
 
@@ -28,6 +29,9 @@ interface CachedReports {
   fetchedAt: number;
 }
 const reportsCache = new Map<string, CachedReports>();
+// Until the user agrees avalanche danger is for information only, no hike is
+// rated (nothing fetched, no "Checking…"); the forecast above asks
+const NO_REPORTS: TripReport[] = [];
 
 const cacheKey = (region: string, subRegion?: string) =>
   `${region}|${subRegion && subRegion !== 'all' ? subRegion : ''}`;
@@ -188,7 +192,8 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
     cached ? 'success' : 'idle',
   );
   const [error, setError] = useState<string | null>(null);
-  const avalanche = useHikeRatings(reports);
+  const avalancheShown = useAvalancheConsent().shown;
+  const avalanche = useHikeRatings(avalancheShown ? reports : NO_REPORTS);
   // One card's avalanche reasons open at a time
   const openAvalanche = useOpenHikeRow();
   // Retry bumps this, which runs the fetch again

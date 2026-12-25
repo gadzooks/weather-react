@@ -15,6 +15,7 @@ import {
 } from '../../../api/avalanche';
 import type { AvalancheZone } from '../../../utils/avalanche';
 import { clearTrailsCache } from '../../../api/wtaTrails';
+import { CONSENT_KEY, agreeToAvalanche } from '../../../utils/avalancheConsent';
 
 // The avalanche reasons link to /avalanche-danger
 const render = (ui: ReactElement) =>
@@ -153,6 +154,7 @@ describe('TripReports: avalanche danger on each hike', () => {
     );
 
   beforeEach(() => {
+    agreeToAvalanche();
     mockFetch.mockReset();
     clearTripReportsCache();
     clearTrailsCache();
@@ -187,6 +189,22 @@ describe('TripReports: avalanche danger on each hike', () => {
         ],
         expires: '2099-12-25T02:00:00Z',
       });
+  });
+
+  afterEach(() => localStorage.removeItem(CONSENT_KEY));
+
+  it('rates no hike until the user agrees it is for information only', async () => {
+    localStorage.removeItem(CONSENT_KEY);
+    mockFetch.mockResolvedValueOnce(listing());
+    render(<TripReports wtaRegion='r' isActive />);
+    await screen.findByText('Mount Si');
+    expect(screen.queryByText('Checking avalanche danger…')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Avalanche/ })).toBeNull();
+    expect(fetchAvalancheZones).not.toHaveBeenCalled();
+    agreeToAvalanche();
+    expect(
+      await screen.findByRole('button', { name: /Avalanche 3 Considerable/ }),
+    ).toBeInTheDocument();
   });
 
   it('shows the line only on a hike that reaches a band', async () => {

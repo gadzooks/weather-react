@@ -374,6 +374,15 @@ We accept no liability for any loss, damage or injury from using this app."
 Avalanche views repeat it briefly where they are (forecast, reasons, help
 page), in muted text, never as a box or a pop-up.
 
+**Avalanche agreement**: no avalanche danger shows until the user agrees it
+is for information only, and again every 7 days. Where the forecast would
+be, one line: "Avalanche forecast · hidden" over "Shows once you agree it is
+for information only ▾" ("A week has passed: agree again to see it" once it
+runs out); the tap opens the terms in plain text and one solid button, "I
+agree, show avalanche danger". Settings has the same as an "Avalanche
+danger" group; once agreed it says until when, with Hide. Places outside
+every zone ask nothing. No pop-up: it asks only where the danger would be.
+
 ## Light theme
 
 Every rule holds in the light theme. Amber and light blue fail on white, so

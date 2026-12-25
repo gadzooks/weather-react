@@ -246,6 +246,15 @@ opened, its forecast (bottom line, danger by elevation today and tomorrow,
 problems, ~9 KB). `utils/avalanche.ts` finds a place's zone by its
 coordinates inside the zone's polygon, so there is no table to keep; places
 outside every zone (cities, the coast) and off-season zones show nothing.
+Avalanche danger is hidden until the user agrees it is for information only
+(`utils/avalancheConsent.ts`: the time of agreeing in localStorage
+`avalancheConsent`, good for `CONSENT_DAYS` (7), then it hides and asks
+again). `avalanche/AvalancheConsent`: `AvalancheConsentPrompt` stands in for
+the forecast where a zone would show, `AvalancheConsentSetting` is the
+Settings group (agree, or until when and Hide). Every view that shows
+avalanche danger goes by `useAvalancheConsent`; before agreeing,
+`TripReports` gives `useHikeRatings` no reports, so no hike is looked up or
+rated.
 The map layer's times have no "Z" but are UTC (`parseApiTime`).
 
 Avalanche danger on each trip report ([plan](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)):
