@@ -276,3 +276,39 @@ it('on the home grid, says only how many alerts and until when, above one', () =
   expect(screen.getByText('Wind Advisory')).toBeTruthy();
   window.history.replaceState(null, '', '/');
 });
+
+it("on a place's page, puts its alerts in one box that says what and until when", () => {
+  const end = Date.now() / 1000 + 3600;
+  const a = (id: string, event: string, hours: number) => ({
+    ...alertsById.a1,
+    id,
+    event,
+    endsEpoch: end + hours * 3600,
+  });
+  const { container } = render(
+    <AlertDetail
+      alertsById={{
+        s: a('s', 'Winter Storm Warning', 1),
+        f: a('f', 'Coastal Flood Watch', 4),
+        g: a('g', 'Coastal Flood Warning', 2),
+      }}
+      allAlertIds={['s', 'f', 'g']}
+      letterIds={['s', 'f', 'g']}
+      groupAbove={1}
+      place='north_bend'
+    />,
+  );
+  const box = screen.getByRole('button', { name: /3 weather alerts/ });
+  expect(box.getAttribute('aria-expanded')).toBe('false');
+  // The latest end, and each hazard once by its most serious kind
+  expect(box.textContent).toBe(
+    `3 weather alerts${alertUntil(a('f', 'Coastal Flood Watch', 4))}Winter Storm Warning, Coastal Flood Warning`,
+  );
+  expect(container.querySelectorAll('.alert-summary')).toHaveLength(1);
+  fireEvent.click(box);
+  // Each alert with its letter, a tap away from its full text
+  const letters = [
+    ...container.querySelectorAll('.alert-group__list .alert-icon'),
+  ];
+  expect(letters.map((l) => l.textContent)).toEqual(['A', 'B', 'C']);
+});

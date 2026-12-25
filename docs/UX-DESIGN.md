@@ -165,8 +165,8 @@ them in the way that fits it:
 | ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
 | Home grid                 | Whole cell tinted red; one red bolt per place                | One line after the grid's last row, tap for the list |
 | Date page                 | Red alert letters in the first column of the row             | One-line summaries at the top, tap to open           |
-| Location page             | Covered days tinted; letters in the first column             | One-line summaries at the top, tap to open           |
-| Location-day page         | Day-strip chips tinted                                       | That day's alerts at the top                         |
+| Location page             | Covered days tinted; letters in the first column             | One box at the top (what, until when), tap to open   |
+| Location-day page         | Day-strip chips tinted                                       | That day's alerts in one box at the top              |
 | Near me, today at a place | Strip tinted; red rail on the hours, named where each starts | One line under the headline, full text at the bottom |
 
 - WSDOT pass reports become alerts only for chains required (for cars) or a
@@ -188,6 +188,12 @@ them in the way that fits it:
   kind, `kindRank`), with the latest end and "· 7 alerts" ("· 2 areas"
   for one alert over two); a tap on that lists its alerts. No letters on
   that list. The date and place pages have the details.
+- The date, location and location-day pages put two or more alerts in
+  one box too (`groupAbove={1}`): "3 weather alerts · until Sat 6pm" over
+  what they are, each hazard once by its most serious kind still in
+  effect ("Winter Storm Warning, High Wind Watch"). A tap lists them
+  with their letters; a letter in the table opens it. One alert shows as
+  itself.
 - One entry per event and end: NWS issues one alert per group of zones,
   each with its own id and details, and "My location" adds copies. The
   store makes them one alert with one entry per area

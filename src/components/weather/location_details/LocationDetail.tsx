@@ -161,13 +161,15 @@ function LocationDetail(props: LocationDetailProps) {
         className={`day-content${nav.dir ? ` day-content--from-${nav.dir}` : ''}`}
         style={dragStyle}
       >
-        {/* Alerts first, one line each; tap for the full text */}
+        {/* Alerts first, in one line; tap for each, and for its full text */}
         <AlertDetail
           alertsById={alertsById}
           allAlertIds={alertIds}
           letterIds={allAlertIds}
           now={now}
           place={location.name}
+          // All in one box: what and until when, a tap for the rest
+          groupAbove={1}
         />
 
         {ownPass !== undefined && <PassConditions passIds={[ownPass]} />}

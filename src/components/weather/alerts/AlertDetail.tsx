@@ -476,6 +476,79 @@ function HazardRow({
   );
 }
 
+/** Alerts by hazard, in list order: a Coastal Flood Warning, Watch and
+ * Advisory are one */
+function byHazardOf(alerts: AlertInterface[]): AlertInterface[][] {
+  const hazards = new Map<string, AlertInterface[]>();
+  alerts.forEach((alert) => {
+    const key = alertHazard(alert);
+    hazards.set(key, [...(hazards.get(key) ?? []), alert]);
+  });
+  return [...hazards.values()];
+}
+
+/**
+ * All the alerts as one line, "3 weather alerts · until Sat 6pm" (and, with
+ * `named`, what they are: "Winter Storm Warning, High Wind Watch"); a tap
+ * shows them
+ */
+function AlertsBox({
+  alerts,
+  now,
+  open,
+  onToggle,
+  named,
+  showBackToTop,
+  children,
+}: {
+  alerts: AlertInterface[];
+  now: number;
+  open: boolean;
+  onToggle: () => void;
+  named: boolean;
+  showBackToTop: boolean;
+  children: ReactNode;
+}) {
+  const active = alerts.filter((a) => !isAlertExpired(a, now));
+  const last = (active.length ? active : alerts).reduce((a, b) =>
+    b.endsEpoch > a.endsEpoch ? b : a,
+  );
+  // Each hazard by its most serious kind still in effect
+  const names = byHazardOf(active.length ? active : alerts)
+    .map(
+      (group) =>
+        group.reduce((a, b) => (kindRank(b.event) < kindRank(a.event) ? b : a))
+          .event,
+    )
+    .join(', ');
+  return (
+    <div className='alert-details alert-warning'>
+      <div className={`alert alert-group${active.length ? '' : ' expired'}`}>
+        <button
+          type='button'
+          className='alert-summary'
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          <i className='wi wi-lightning alert-icon' aria-hidden='true' />
+          <span className='alert-text'>
+            <span className='alert-event'>{alerts.length} weather alerts</span>
+            <span className='till'>
+              {active.length
+                ? alertUntil(last)
+                : formatAlertExpiry(last.endsEpoch)}
+            </span>
+            {named && <span className='alert-area'>{names}</span>}
+          </span>
+          <span className='alert-chevron' aria-hidden='true' />
+        </button>
+        {open && <div className='alert-group__list'>{children}</div>}
+      </div>
+      {showBackToTop && <BackToTop />}
+    </div>
+  );
+}
+
 function AlertDetail({
   alertsById,
   allAlertIds,
@@ -505,13 +578,8 @@ function AlertDetail({
   if (!allAlertIds || alerts.length === 0) return null;
 
   if (byHazard) {
-    const hazards = new Map<string, AlertInterface[]>();
-    alerts.forEach((alert) => {
-      const key = alertHazard(alert);
-      hazards.set(key, [...(hazards.get(key) ?? []), alert]);
-    });
     // No letters: the grid marks a place with one bolt, not letters
-    const rows = [...hazards.values()].map((group) =>
+    const rows = byHazardOf(alerts).map((group) =>
       group.length === 1 ? (
         <AlertItem
           key={group[0].id}
@@ -540,34 +608,17 @@ function AlertDetail({
       );
     }
     // Only that there are alerts and until when; the rest one tap away
-    const active = alerts.filter((a) => !isAlertExpired(a, now));
-    const last = (active.length ? active : alerts).reduce((a, b) =>
-      b.endsEpoch > a.endsEpoch ? b : a,
-    );
     return (
-      <div className='alert-details alert-warning'>
-        <div className='alert alert-group'>
-          <button
-            type='button'
-            className='alert-summary'
-            aria-expanded={groupOpen}
-            onClick={() => setGroupOpen((v) => !v)}
-          >
-            <i className='wi wi-lightning alert-icon' aria-hidden='true' />
-            <span className='alert-text'>
-              <span className='alert-event'>
-                {alerts.length} weather alerts
-              </span>
-              <span className='till'>
-                {active.length ? alertUntil(last) : 'all ended'}
-              </span>
-            </span>
-            <span className='alert-chevron' aria-hidden='true' />
-          </button>
-          {groupOpen && <div className='alert-group__list'>{rows}</div>}
-        </div>
-        {showBackToTop && <BackToTop />}
-      </div>
+      <AlertsBox
+        alerts={alerts}
+        now={now}
+        open={groupOpen}
+        onToggle={() => setGroupOpen((v) => !v)}
+        named={false}
+        showBackToTop={showBackToTop}
+      >
+        {rows}
+      </AlertsBox>
     );
   }
 
@@ -594,28 +645,18 @@ function AlertDetail({
     );
   }
 
-  // Many alerts (often the same advisory for several zones): one line first
-  const events = [...new Set(alerts.map((a) => a.event))].join(', ');
+  // Many alerts: one line that says what they are and until when
   return (
-    <div className='alert-details alert-warning'>
-      <div className='alert alert-group'>
-        <button
-          type='button'
-          className='alert-summary'
-          aria-expanded={groupOpen}
-          onClick={() => setGroupOpen((v) => !v)}
-        >
-          <i className='wi wi-lightning alert-icon' aria-hidden='true' />
-          <span className='alert-text'>
-            <span className='alert-event'>{alerts.length} weather alerts</span>
-            <span className='till'>{events}</span>
-          </span>
-          <span className='alert-chevron' aria-hidden='true' />
-        </button>
-        {groupOpen && <div className='alert-group__list'>{list}</div>}
-      </div>
-      {showBackToTop && <BackToTop />}
-    </div>
+    <AlertsBox
+      alerts={alerts}
+      now={now}
+      open={groupOpen}
+      onToggle={() => setGroupOpen((v) => !v)}
+      named
+      showBackToTop={showBackToTop}
+    >
+      {list}
+    </AlertsBox>
   );
 }
 

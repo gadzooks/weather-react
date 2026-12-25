@@ -343,6 +343,7 @@ function HourlyForecastPage() {
               letterIds={letterIds}
               now={now}
               place={location?.name}
+              groupAbove={1}
             />
           )}
 
