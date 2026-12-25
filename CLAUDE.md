@@ -394,7 +394,10 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   steady soft red tint (`src/styles/alerts.scss`; nothing flashes) on grid
   cells, location-table cells and day-strip chips; the date page marks
   alert rows with their letters (`alerts/AlertLetter`, `.alert-letter`)
-  instead. Ended alerts lose the tint (`alertDayFlags(..., now)`,
+  instead. The store keeps each alert once (`features/forecast/dedupeAlerts.ts`,
+  run by the slice's `withExtras`: same event, end and text under another
+  id, from another NWS zone or "My location", is merged into the first and
+  locations point at it). Ended alerts lose the tint (`alertDayFlags(..., now)`,
   `useAlertClock` re-renders when the next one ends); their letters show
   muted and struck through.
 

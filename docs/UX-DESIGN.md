@@ -177,6 +177,9 @@ them in the way that fits it:
 - The tint is a soft red over the cell's own background with a thin red
   top edge (inset shadows), so weekends and the current day still read
   through it.
+- Each alert shows once: copies of the same alert under other ids (one
+  per NWS zone, or from "My location") are merged into the first
+  (`features/forecast/dedupeAlerts.ts`).
 - Letters (`alerts/AlertLetter`) come from the forecast's full alert list,
   so an alert has the same letter on every page. Two alerts on one day
   stack in the letter column rather than widening it.
