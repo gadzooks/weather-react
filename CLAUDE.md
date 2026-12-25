@@ -246,6 +246,15 @@ opened, its forecast (bottom line, danger by elevation today and tomorrow,
 problems, ~9 KB). `utils/avalanche.ts` finds a place's zone by its
 coordinates inside the zone's polygon, so there is no table to keep; places
 outside every zone (cities, the coast) and off-season zones show nothing.
+Avalanche danger is hidden until the user agrees it is for information only
+(`utils/avalancheConsent.ts`: the time of agreeing in localStorage
+`avalancheConsent`, good for `CONSENT_DAYS` (7), then it hides and asks
+again). `avalanche/AvalancheConsent`: `AvalancheConsentPrompt` stands in for
+the forecast where a zone would show, `AvalancheConsentSetting` is the
+Settings group (agree, or until when and Hide). Every view that shows
+avalanche danger goes by `useAvalancheConsent`; before agreeing,
+`TripReports` gives `useHikeRatings` no reports, so no hike is looked up or
+rated.
 The map layer's times have no "Z" but are UTC (`parseApiTime`).
 
 Avalanche danger on each trip report ([plan](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)):
@@ -313,7 +322,10 @@ the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.c
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
 shows how fresh the data is: `forecast.fetchedAt`, set by the Worker's full
 build to when the oldest location was fetched from Visual Crossing (kept in
-the cached body, so it doesn't reset on a cache hit).
+the cached body, so it doesn't reset on a cache hit). It ends with the
+app's disclaimer (`DISCLAIMER` in `AboutSection.tsx`: for information and fun
+only, no liability); the avalanche forecast, the avalanche reasons and
+`/avalanche-danger` each say it again in their own words.
 
 ### Key Directories
 

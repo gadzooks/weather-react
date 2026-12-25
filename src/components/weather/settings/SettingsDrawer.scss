@@ -434,6 +434,13 @@
 }
 
 // About: app and forecast service versions with their latest changes
+.about__disclaimer {
+  margin: var(--spacing-sm, 8px) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
 .about-build {
   padding: var(--spacing-sm, 8px) var(--spacing-md, 12px);
   margin-bottom: var(--spacing-sm, 8px);
