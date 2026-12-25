@@ -50,7 +50,8 @@ button.alert-summary {
   font-weight: 600;
 }
 
-.till {
+.till,
+.alert-area {
   font-size: 0.9rem;
   color: var(--color-text-secondary, #b4b9c9);
 }
@@ -178,7 +179,8 @@ table.alert-sections {
     color: #0d47a1;
   }
 
-  .till {
+  .till,
+  .alert-area {
     color: #5a5a5a;
   }
 

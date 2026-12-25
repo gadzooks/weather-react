@@ -1,4 +1,5 @@
 import {
+  alertArea,
   parseAlertDescription,
   toTitleCase,
 } from './parseAlertDescription';
@@ -54,9 +55,7 @@ describe('parseAlertDescription', () => {
 
     it('cleans content to sentence case', () => {
       const result = parseAlertDescription(SMALL_CRAFT);
-      expect(result!.sections[0].content).toBe(
-        'Southwest winds 15 to 25 kt.',
-      );
+      expect(result!.sections[0].content).toBe('Southwest winds 15 to 25 kt.');
       expect(result!.sections[1].content).toBe(
         'Northern inland waters including the san juan islands.',
       );
@@ -122,5 +121,39 @@ describe('toTitleCase', () => {
     expect(toTitleCase('PRECAUTIONARY/PREPAREDNESS ACTIONS')).toBe(
       'Precautionary/Preparedness Actions',
     );
+  });
+});
+
+describe('alertArea', () => {
+  it('reads the WHERE section with its own capitals', () => {
+    expect(
+      alertArea(
+        '* WHAT...East winds 20 to 35 mph.\n\n* WHERE...Foothills and Valleys of\nCentral King County.\n\n* WHEN...From late tonight.',
+      ),
+    ).toBe('Foothills and Valleys of Central King County');
+  });
+
+  it('puts all-caps text in sentence case', () => {
+    expect(alertArea('* WHAT...SNOW.\n* WHERE...THE OLYMPICS.')).toBe(
+      'The olympics',
+    );
+  });
+
+  it('drops "zone" and cuts a long list short', () => {
+    expect(
+      alertArea('* WHAT...Tides.\n* WHERE...Port Townsend Area zone.'),
+    ).toBe('Port Townsend Area');
+    expect(
+      alertArea(
+        '* WHAT...Tides.\n* WHERE...Lowlands of Western Skagit and Northwestern Snohomish Counties, Downtown Everett / Marysville Area, City of Seattle, Eastern Kitsap County and Island County zones.',
+      ),
+    ).toBe(
+      'Lowlands of Western Skagit and Northwestern Snohomish Counties, and more',
+    );
+  });
+
+  it('is null without a WHERE', () => {
+    expect(alertArea('Strong winds today.')).toBeNull();
+    expect(alertArea(undefined)).toBeNull();
   });
 });

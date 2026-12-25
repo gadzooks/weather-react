@@ -192,7 +192,10 @@ them in the way that fits it:
   "expired …" in a faded box.
 - A filter fades a non-matching cell's contents, not the cell, so an alert
   day keeps its full red tint.
-- One-line summary: event name and "until Tue 1pm". Full text opens in
+- One-line summary: event name and "until Tue 1pm", and the area under it
+  when the list has the same event more than once (NWS issues one alert
+  per group of zones, each with its own details: "Foothills and Valleys of
+  Central King County"; a long list of areas ends ", and more"). Full text opens in
   place; an alert letter links to it (`#alert-id`), opening a collapsed
   group if needed. The grid's list is inside its scroll box (the grid fills
   the screen, so nothing below it could be reached); there, an open alert and the list end with

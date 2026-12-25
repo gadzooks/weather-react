@@ -59,3 +59,34 @@ export function parseAlertDescription(
 
   return { sections };
 }
+
+const AREA_MAX = 80;
+
+/**
+ * The alert's "* WHERE..." text, with its own capitals ("Foothills and
+ * Valleys of Central King County"; no "zone", long lists cut short), or
+ * null. NWS issues one alert per group of zones, so the same event can be
+ * listed twice; this tells them apart. All-caps text (older alerts) comes
+ * back in sentence case.
+ */
+export function alertArea(description: string | undefined): string | null {
+  if (!description) return null;
+  const where = [...description.matchAll(SECTION_RE)].find(
+    (match) => match[1].trim() === 'WHERE',
+  );
+  let text = where?.[2]
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\.+$/, '')
+    .replace(/ zones?$/i, '');
+  if (!text) return null;
+  // A summary line, not the list: "Lowlands of …, and more" (the full list
+  // is in the alert's details)
+  const parts = text.split(', ');
+  if (text.length > AREA_MAX && parts.length > 1) {
+    text = `${parts[0]}, and more`;
+  }
+  if (text !== text.toUpperCase()) return text;
+  const lower = text.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}

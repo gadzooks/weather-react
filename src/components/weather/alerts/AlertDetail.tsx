@@ -1,6 +1,7 @@
 // AlertDetail.tsx
 // Weather alerts as a list of one-line summaries (letter, event, when it
-// ends). Tap one to read the full text; it also opens when an alert letter
+// ends, and its area when the list has the same event more than once: NWS
+// issues one alert per group of zones, with its own details). Tap one to read the full text; it also opens when an alert letter
 // (#id) points at it. Used on every page that lists alerts.
 
 import { useEffect, useRef, useState } from 'react';
@@ -14,6 +15,7 @@ import { scrollToTop } from '../../../utils/useDayNavigation';
 import { hashIs, onAlertLink } from '../../../utils/alertLink';
 import convertToSentence from '../../../utils/string';
 import {
+  alertArea,
   parseAlertDescription,
   toTitleCase,
 } from '../../../utils/parseAlertDescription';
@@ -120,11 +122,14 @@ function AlertItem({
   icon,
   now,
   showBackToTop,
+  showArea,
 }: {
   alert: AlertInterface;
   icon: string | null;
   now: number;
   showBackToTop: boolean;
+  /** Another alert in the list has the same event: say where this one is */
+  showArea: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(() => hashIs(alert.id));
@@ -143,6 +148,8 @@ function AlertItem({
     if (hashIs(alert.id)) ref.current?.scrollIntoView?.({ block: 'start' });
   }, [alert.id]);
 
+  const area =
+    showArea && !isPassAlertId(alert.id) ? alertArea(alert.description) : null;
   const isExpired = isAlertExpired(alert, now);
   // "until Thu 4pm" says when to plan around; "expired 2 hours ago" once over
   const expiry = isExpired
@@ -167,6 +174,7 @@ function AlertItem({
         <span className='alert-text'>
           <span className='alert-event'>{alert.event}</span>
           {expiry && <span className='till'>{expiry}</span>}
+          {area && <span className='alert-area'>{area}</span>}
         </span>
         <span className='alert-chevron' aria-hidden='true' />
       </button>
@@ -201,6 +209,9 @@ function AlertDetail({
 
   if (!allAlertIds || alerts.length === 0) return null;
 
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  alerts.forEach(({ event }) => (seen.has(event) ? repeated : seen).add(event));
   const list = alerts.map((alert) => (
     <AlertItem
       key={alert.id}
@@ -208,6 +219,7 @@ function AlertDetail({
       icon={getAlertIconFromAllAlerts(letterIds || allAlertIds, alert.id)}
       now={now}
       showBackToTop={showBackToTop}
+      showArea={repeated.has(alert.event)}
     />
   ));
   if (alerts.length <= groupAbove) {
