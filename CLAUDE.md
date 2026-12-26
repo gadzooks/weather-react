@@ -444,7 +444,11 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   `AlertDetail` shows the areas (`place`: a place's own area first). The
   home grid only says that there are alerts: one bolt per place
   (`AlertMark`), tinted days, and one "N weather alerts · until …" line
-  that opens a line per hazard (`byHazard`, `groupAbove={1}`). Ended alerts lose the tint (`alertDayFlags(..., now)`,
+  that opens a row per region in grid order (`alerts/GridAlerts`: what,
+  until when, which places; a tap opens the region's grid). A one-region
+  grid lists a line per hazard instead (`byHazard`, `groupAbove={1}`).
+  The location, location-day and date pages put two or more alerts in
+  one box too ("3 weather alerts · until …" over what they are). Ended alerts lose the tint (`alertDayFlags(..., now)`,
   `useAlertClock` re-renders when the next one ends); their letters show
   muted and struck through.
 
