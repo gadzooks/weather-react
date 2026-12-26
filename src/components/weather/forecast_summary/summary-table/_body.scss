@@ -122,22 +122,11 @@
 }
 
 // ============================================
-// Weekend Highlighting - Orange Glow
+// Weekend: a faint warm wash; the orange day names in the header say it
 // ============================================
 
-// Apply weekend background to all cells in the row
 td.weekend {
   background: var(--color-weekend) !important;
-
-  // Add left border only to the first cell (location name column or alerts column if present)
-  &:first-child {
-    border-left: 3px solid var(--color-weekend-accent, #ff9800);
-    box-shadow: inset 3px 0 6px
-      var(--color-weekend-glow, rgba(255, 152, 0, 0.6));
-  }
-
-  // Enhanced box-shadow on all weekend cells for extra differentiation
-  box-shadow: inset 0 0 50px rgba(255, 152, 0, 0.45);
 }
 
 // Weekend header styling - orange text and underline for visual distinction

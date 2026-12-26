@@ -126,20 +126,6 @@
   }
 }
 
-// Weekend highlighting for detail view
-td.weekend {
-  background: rgba(107, 155, 209, 0.05) !important;
-
-  // Add left border only to the first cell
-  &:first-child {
-    border-left: 3px solid #6b9bd1;
-    box-shadow: inset 3px 0 6px rgba(107, 155, 209, 0.18);
-  }
-
-  // Subtle box-shadow on all weekend cells
-  box-shadow: inset 0 0 20px rgba(107, 155, 209, 0.03);
-}
-
 // ============================================
 // Pull-to-Refresh & Refresh Button
 // ============================================

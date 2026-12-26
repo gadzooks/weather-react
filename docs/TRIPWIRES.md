@@ -68,6 +68,12 @@ hidden`**, which is what a `visibility` transition gives on its first
   helpers that eager code needs in `model/` or `utils/`
   (`model/webcams.ts` `webcamsPath`, `webcams/reloadWebcams.ts`), and after
   a change check `yarn build` still lists the page as its own chunk.
+- **A lazy page's CSS loads last, so its global selectors win.** With one
+  CSS file, `LocationDetail.scss`'s stray `td.weekend` (5% blue) came after
+  the grid's 55% orange and quietly overrode it; split out, the orange
+  showed. Scope rules to the component's own class. To list selectors that
+  a chunk shares with the main CSS, compare `build/assets/*.css` with
+  `index-*.css` after `yarn build`.
 
 ## Formatting and checks
 
