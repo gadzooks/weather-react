@@ -40,9 +40,10 @@ export function ageText(ms: number): string {
 }
 
 export function MyLocationStatus() {
-  const { pointEnabled, pointStatus, pointError, point } = useAppSelector(
-    (s) => s.forecast,
-  );
+  const pointEnabled = useAppSelector((s) => s.forecast.pointEnabled);
+  const pointStatus = useAppSelector((s) => s.forecast.pointStatus);
+  const pointError = useAppSelector((s) => s.forecast.pointError);
+  const point = useAppSelector((s) => s.forecast.point);
   const { update, disable } = usePointActions();
   if (!pointEnabled || !pointStatus || pointStatus === 'idle') return null;
 

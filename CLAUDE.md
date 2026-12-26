@@ -80,15 +80,15 @@ API (VITE_WEATHER_API)
   ↓ apiFetch → fetchWithRetries (6 retries, 10s timeout)
 App → useForecastLoader (src/app/useForecastLoader.ts)
   ↓ mergeForecast action
-Redux Store (forecastSlice)
-  ↓ useAppSelector
+Redux Store (forecastSlice: raw inputs)
+  ↓ useAppSelector(selectForecast)  (merged, memoized)
 Routes (SummaryTableLoader, NearbyPage, DateDetail, LocationDetailWrapper, HourlyForecastPage)
 ```
 
 `App` loads the forecast once for every route: Redux → localStorage cache →
 API. It renders the loading state (`ui/LoadingSkeleton`, the grid's shape in
 placeholder blocks under "Loading forecast…") and the error state itself, so routes can assume
-`state.forecast.forecast` is set. Routes get `{ showAqi, refreshForecast }`
+`selectForecast` is set. Routes get `{ showAqi, refreshForecast }`
 from `useOutletContext<OutletContextType>()` (exported from `App.tsx`); use
 `refreshForecast` for any refresh/retry/pull-to-refresh. The refresh-error
 banner also lives in `App`, so it shows on every page. A forecast older than
@@ -172,7 +172,11 @@ days. `utils/mergeAlerts.ts` updates the place's alerts with current NWS ones.
 
 **Redux Store** (`src/app/store.ts`):
 
-- `forecast`: ForecastResponseStatus (isLoaded, error, forecast data)
+- `forecast`: ForecastResponseStatus: what came in, as it came
+  (`apiForecast`, `point`, `passes`, load flags). Views read
+  `selectForecast` (`features/forecast/selectors.ts`), the memoized merge
+  of those (My location first, pass alerts, alerts grouped). Reducers only
+  store; never merge inside them. Select single fields, not the whole slice.
 - `nearby`: the "Near me" forecast (`features/nearby/nearbySlice.ts`)
 - `placeDetail`: today's detail per place (`features/placeDetail/placeDetailSlice.ts`)
 
@@ -437,9 +441,8 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   one red bolt (`alerts/AlertMark`, `.alert-mark`): a place on the grid
   and the date page, a day in the location table. Letters (A, B, …) are
   only on Near me's strip and hours. The store keeps one alert per event and end
-  (`features/forecast/groupAlerts.ts`, run by the slice's `withExtras`,
-  which first undoes it with `ungroupAlerts`, as it reruns on an already
-  grouped forecast): the copies NWS issues per group of zones, and "My
+  (`features/forecast/groupAlerts.ts`, run by `selectForecast` on the
+  API forecast with My location and passes merged in): the copies NWS issues per group of zones, and "My
   location"'s, become the first one, with `areas` (each area's own text,
   link and locations) when their texts differ; every location points at it,
   so it is one alert everywhere. Advisories and statements go after watches and

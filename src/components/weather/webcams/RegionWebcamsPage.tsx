@@ -7,6 +7,7 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { selectForecast } from '../../../features/forecast/selectors';
 import { updatePassConditions } from '../../../app/passConditions';
 import { PullToRefresh } from '../../ui/PullToRefresh';
 import { toSlug } from '../../../utils/slug';
@@ -30,7 +31,7 @@ export const webcamsPath = (regionDescription: string) =>
 function RegionWebcamsPage() {
   const dispatch = useAppDispatch();
   const { regionSlug } = useParams<{ regionSlug: string }>();
-  const regions = useAppSelector((state) => state.forecast.forecast?.regions);
+  const regions = useAppSelector(selectForecast)?.regions;
 
   // Regions with cameras, in home-grid order: slug → { name, description }
   const camRegions = useMemo(() => {

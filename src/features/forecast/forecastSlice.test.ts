@@ -1,11 +1,11 @@
 import forecastReducer, {
   mergeForecast,
-  loadCachedForecast,
+  setPasses,
+  setRefreshing,
+  type ForecastLoaded,
 } from './forecastSlice';
-import type {
-  ForecastResponseStatus,
-  ForecastResponse,
-} from '../../interfaces/ForecastResponseInterface';
+import { mergedForecast } from './selectors';
+import type { ForecastResponse } from '../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../interfaces/DailyForecastInterface';
 
 const LOC1 = {
@@ -80,14 +80,14 @@ describe('forecastSlice', () => {
       const state = forecastReducer(undefined, { type: 'unknown' });
       expect(state.isLoaded).toBe(false);
       expect(state.error).toBeNull();
-      expect(state.forecast).toBeNull();
+      expect(state.apiForecast).toBeNull();
     });
   });
 
   describe('mergeForecast', () => {
     it('should update all forecast state properties', () => {
       const mockForecast = createMockForecast();
-      const payload: ForecastResponseStatus = {
+      const payload: ForecastLoaded = {
         forecast: mockForecast,
         error: null,
         isLoaded: true,
@@ -98,7 +98,7 @@ describe('forecastSlice', () => {
 
       const state = forecastReducer(undefined, mergeForecast(payload));
 
-      expect(state.forecast).toEqual(mockForecast);
+      expect(mergedForecast(state)).toEqual(mockForecast);
       expect(state.error).toBeNull();
       expect(state.isLoaded).toBe(true);
       expect(state.isFromCache).toBe(false);
@@ -108,7 +108,7 @@ describe('forecastSlice', () => {
 
     it('should handle isFromCache flag', () => {
       const mockForecast = createMockForecast();
-      const payload: ForecastResponseStatus = {
+      const payload: ForecastLoaded = {
         forecast: mockForecast,
         error: null,
         isLoaded: true,
@@ -124,7 +124,7 @@ describe('forecastSlice', () => {
 
     it('should handle error state', () => {
       const error = new Error('Network error');
-      const payload: ForecastResponseStatus = {
+      const payload: ForecastLoaded = {
         forecast: null,
         error,
         isLoaded: true,
@@ -133,95 +133,29 @@ describe('forecastSlice', () => {
 
       const state = forecastReducer(undefined, mergeForecast(payload));
 
-      expect(state.forecast).toBeNull();
+      expect(state.apiForecast).toBeNull();
       expect(state.error).toBe(error);
       expect(state.isLoaded).toBe(true);
     });
   });
 
-  describe('loadCachedForecast', () => {
-    it('should set forecast from cached data', () => {
+  describe('selectForecast', () => {
+    it('keeps the API forecast as it came and memoizes the merged one', () => {
       const mockForecast = createMockForecast();
-      const payload = {
-        forecast: mockForecast,
-        cacheTimestamp: 1705363200000,
-        dataSource: 'real',
-      };
+      let state = forecastReducer(
+        undefined,
+        mergeForecast({ forecast: mockForecast, error: null, isLoaded: true }),
+      );
+      const merged = mergedForecast(state);
+      expect(merged).toEqual(mockForecast);
 
-      const state = forecastReducer(undefined, loadCachedForecast(payload));
+      // Unrelated updates hand views the same object, so they don't re-render
+      state = forecastReducer(state, setRefreshing(true));
+      expect(mergedForecast(state)).toBe(merged);
 
-      expect(state.forecast).toEqual(mockForecast);
-    });
-
-    it('should set isLoaded to true', () => {
-      const mockForecast = createMockForecast();
-      const payload = {
-        forecast: mockForecast,
-        cacheTimestamp: 1705363200000,
-        dataSource: 'mock',
-      };
-
-      const state = forecastReducer(undefined, loadCachedForecast(payload));
-
-      expect(state.isLoaded).toBe(true);
-    });
-
-    it('should set isFromCache to true', () => {
-      const mockForecast = createMockForecast();
-      const payload = {
-        forecast: mockForecast,
-        cacheTimestamp: 1705363200000,
-        dataSource: 'mock',
-      };
-
-      const state = forecastReducer(undefined, loadCachedForecast(payload));
-
-      expect(state.isFromCache).toBe(true);
-    });
-
-    it('should set error to null', () => {
-      const initialState: ForecastResponseStatus = {
-        isLoaded: false,
-        error: new Error('Previous error'),
-        forecast: null,
-      };
-      const mockForecast = createMockForecast();
-      const payload = {
-        forecast: mockForecast,
-        cacheTimestamp: 1705363200000,
-        dataSource: 'mock',
-      };
-
-      const state = forecastReducer(initialState, loadCachedForecast(payload));
-
-      expect(state.error).toBeNull();
-    });
-
-    it('should set cacheTimestamp correctly', () => {
-      const mockForecast = createMockForecast();
-      const timestamp = 1705400000000;
-      const payload = {
-        forecast: mockForecast,
-        cacheTimestamp: timestamp,
-        dataSource: 'mock',
-      };
-
-      const state = forecastReducer(undefined, loadCachedForecast(payload));
-
-      expect(state.cacheTimestamp).toBe(timestamp);
-    });
-
-    it('should set dataSource correctly', () => {
-      const mockForecast = createMockForecast();
-      const payload = {
-        forecast: mockForecast,
-        cacheTimestamp: 1705363200000,
-        dataSource: 'real',
-      };
-
-      const state = forecastReducer(undefined, loadCachedForecast(payload));
-
-      expect(state.dataSource).toBe('real');
+      // Pass reports change the merged forecast, never the API's
+      state = forecastReducer(state, setPasses([]));
+      expect(state.apiForecast).toBe(mockForecast);
     });
   });
 });

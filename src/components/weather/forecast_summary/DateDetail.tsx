@@ -12,6 +12,7 @@ import {
 import { format, parse } from 'fecha';
 import { usePageTitle } from '../../../utils/usePageTitle';
 import { useAppSelector } from '../../../app/hooks';
+import { selectForecast } from '../../../features/forecast/selectors';
 import type { OutletContextType } from '../../../App';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
@@ -88,7 +89,7 @@ function DateDetail() {
     isFilterOpen,
     setFilterOpen,
   } = useOutletContext<OutletContextType>();
-  const forecastResponse = useAppSelector((state) => state.forecast.forecast);
+  const forecastResponse = useAppSelector(selectForecast);
   const now = useAlertClock(forecastResponse?.alertsById);
 
   // Only today and later; past days are hidden everywhere

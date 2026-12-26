@@ -65,7 +65,7 @@ it('shows a fresh cache without fetching', () => {
 
 it('refreshes a cache older than an hour on open, keeping it on screen', async () => {
   const store = setup(AUTO_REFRESH_MS + 60 * 1000);
-  expect(store.getState().forecast.forecast).toBeTruthy();
+  expect(store.getState().forecast.apiForecast).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledTimes(1);
   await waitFor(() =>
     expect(
@@ -135,7 +135,7 @@ describe('"Forecast updated" message', () => {
     await waitFor(() =>
       expect(store.getState().forecast.refreshError).toBeTruthy(),
     );
-    expect(store.getState().forecast.forecast).toBeTruthy();
+    expect(store.getState().forecast.apiForecast).toBeTruthy();
     expect(updated).not.toHaveBeenCalled();
   });
 });

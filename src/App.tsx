@@ -57,8 +57,12 @@ export function App() {
   // Global online/offline status
   const isOnline = useOfflineStatus();
 
-  // Access Redux forecast state for cache status
-  const appState = useAppSelector((state) => state.forecast);
+  // Only the fields shown here, so a new forecast doesn't re-render the app
+  const hasForecast = useAppSelector((s) => !!s.forecast.apiForecast);
+  const error = useAppSelector((s) => s.forecast.error);
+  const isRefreshing = useAppSelector((s) => !!s.forecast.isRefreshing);
+  const isFromCache = useAppSelector((s) => !!s.forecast.isFromCache);
+  const cacheTimestamp = useAppSelector((s) => s.forecast.cacheTimestamp);
 
   // One loader for every route, so deep links have data too
   const { refresh } = useForecastLoader();
@@ -78,8 +82,8 @@ export function App() {
   // only says when that failed. A new refresh brings it back if it fails again
   const [isRefreshErrorDismissed, setIsRefreshErrorDismissed] = useState(false);
   useEffect(() => {
-    if (appState.isRefreshing) setIsRefreshErrorDismissed(false);
-  }, [appState.isRefreshing]);
+    if (isRefreshing) setIsRefreshErrorDismissed(false);
+  }, [isRefreshing]);
 
   const outletContext: OutletContextType = {
     showAqi,
@@ -93,7 +97,7 @@ export function App() {
   let page;
   if (standsAlone) {
     page = <Outlet context={outletContext} />;
-  } else if (appState.forecast) {
+  } else if (hasForecast) {
     page = (
       <>
         {!isRefreshErrorDismissed && (
@@ -105,11 +109,11 @@ export function App() {
         <Outlet context={outletContext} />
       </>
     );
-  } else if (appState.error) {
+  } else if (error) {
     page = (
       <ErrorState
         title='Could not load the forecast'
-        message={appState.error.message}
+        message={error.message}
         onRetry={refresh}
       />
     );
@@ -122,19 +126,17 @@ export function App() {
       {/* New pages open at the top; history back returns to where you were */}
       <ScrollRestoration />
       {/* The loading screen says so itself before the first forecast */}
-      {!standsAlone && appState.forecast && <RefreshSpinner />}
+      {!standsAlone && hasForecast && <RefreshSpinner />}
       <UpdateToast />
       <div className='container'>
         {/* Global offline/cached data banner - shows on all pages but Near me */}
-        {!standsAlone &&
-          (!isOnline || appState.isFromCache) &&
-          appState.forecast && (
-            <OfflineStatusBanner
-              isFromCache={appState.isFromCache || false}
-              cacheTimestamp={appState.cacheTimestamp}
-              isOnline={isOnline}
-            />
-          )}
+        {!standsAlone && (!isOnline || isFromCache) && hasForecast && (
+          <OfflineStatusBanner
+            isFromCache={isFromCache}
+            cacheTimestamp={cacheTimestamp}
+            isOnline={isOnline}
+          />
+        )}
 
         {page}
       </div>
@@ -160,9 +162,9 @@ export function App() {
         onFontSizeChange={setFontSize}
         showAqi={showAqi}
         onShowAqiChange={setShowAqi}
-        cacheTimestamp={appState.cacheTimestamp}
+        cacheTimestamp={cacheTimestamp}
         onRefresh={refresh}
-        isRefreshing={appState.isRefreshing || false}
+        isRefreshing={isRefreshing}
       />
     </div>
   );

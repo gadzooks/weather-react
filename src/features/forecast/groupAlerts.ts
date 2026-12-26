@@ -16,8 +16,8 @@
 //
 // Advisories and statements are listed after watches and warnings.
 //
-// The slice runs this again whenever "My location" or the passes change, on
-// a forecast it has already grouped: ungroupAlerts undoes it first.
+// selectForecast (selectors.ts) runs this on the API forecast with "My
+// location" and the passes merged in, again whenever one of them changes.
 
 import type {
   AlertAreaPart,
@@ -186,50 +186,6 @@ export function groupAlerts(forecast: ForecastResponse): ForecastResponse {
     ),
     alertsById,
     allAlertIds: sorted,
-  };
-}
-
-/**
- * Undo groupAlerts: every area its own alert again, and each location
- * pointing at its own area's copy. Exact copies merged before stay merged.
- */
-export function ungroupAlerts(forecast: ForecastResponse): ForecastResponse {
-  const byId = forecast.alertsById || {};
-  const grouped = (forecast.allAlertIds || []).filter((id) => byId[id]?.areas);
-  if (grouped.length === 0) return forecast;
-
-  const alertsById = { ...byId };
-  const partIds = new Map<string, string[]>();
-  // Group id → location name → its area's id
-  const areaOf = new Map<string, Map<string, string>>();
-  grouped.forEach((id) => {
-    const { areas = [], ...group } = byId[id];
-    delete alertsById[id];
-    const byLocation = new Map<string, string>();
-    areas.forEach(({ locations, ...part }) => {
-      alertsById[part.id] = {
-        ...group,
-        ...part,
-        headline: part.headline ?? group.headline,
-      };
-      locations.forEach((name) => {
-        if (!byLocation.has(name)) byLocation.set(name, part.id);
-      });
-    });
-    partIds.set(
-      id,
-      areas.map((a) => a.id),
-    );
-    areaOf.set(id, byLocation);
-  });
-  return {
-    ...mapLocationAlerts(forecast, (loc, alertIds) => [
-      ...new Set(alertIds.map((id) => areaOf.get(id)?.get(loc.name) ?? id)),
-    ]),
-    alertsById,
-    allAlertIds: (forecast.allAlertIds || []).flatMap(
-      (id) => partIds.get(id) ?? [id],
-    ),
   };
 }
 
