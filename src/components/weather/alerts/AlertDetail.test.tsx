@@ -322,3 +322,22 @@ it('renders nothing when every alert has ended', () => {
   );
   expect(container.innerHTML).toBe('');
 });
+
+it('shows text without NWS sections as sentences, keeping its capitals', () => {
+  const { container } = render(
+    <Alerts
+      alertsById={{
+        p: {
+          ...alertsById.a1,
+          id: 'p',
+          description: 'Rivers may rise near Enumclaw\nStay off flooded roads.',
+        },
+      }}
+      allAlertIds={['p']}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: /Winter Weather/ }));
+  expect(container.querySelector('.details')?.textContent).toBe(
+    'Rivers may rise near Enumclaw. Stay off flooded roads.',
+  );
+});

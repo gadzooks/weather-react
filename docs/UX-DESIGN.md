@@ -174,6 +174,15 @@ them in the way that fits it:
   report 7:09pm" instead of "until …". Traction tires and other
   restrictions turn the pass's status words red, but are no alert; "closed
   for winter" is muted.
+- Alert lists sit in one box per list, in the alert red: a thin red
+  edge and a soft red wash (`alerts/AlertDetail.scss`). Alerts inside a
+  box are rows under thin dividers, never boxes in boxes. Red marks only
+  the box, letters, bolts and chevrons; the text keeps the text colours.
+  An opened alert labels its parts "What", "Where", "When" (0.85rem
+  semibold, not capitals) beside muted text. Older NWS alerts in ALL CAPS
+  are lowered (`sentenceCase`, `utils/parseAlertDescription.ts`), keeping
+  days, months, time zones and roads ("Until 6 pm PST Saturday", "I-90");
+  an all-caps area becomes a title ("Cascades of Pierce County").
 - The tint is a soft red over the cell's own background with a thin red
   top edge (inset shadows), so weekends and the current day still read
   through it. The weekend cells' own shadows are more specific, so

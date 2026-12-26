@@ -1,11 +1,25 @@
 /* AlertDetail.scss */
 // Alert lists: AlertDetail, GridAlerts and their pieces (AlertsBox,
 // AlertItem, AlertBody). Imported once, by AlertsBox.
+//
+// One box per list, in the alert red (styles/alerts.scss); alerts inside a
+// box are rows with thin dividers, not boxes of their own. The red marks
+// the box, its letters and chevrons; text stays in the text colours.
+
+:root {
+  --alert-box-bg: rgba(255, 69, 58, 0.1);
+  --alert-divider: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme='light'] {
+  --alert-box-bg: rgba(229, 57, 53, 0.06);
+  --alert-divider: rgba(0, 0, 0, 0.1);
+}
 
 div.alert {
   max-width: 1000px;
-  background-color: rgba(217, 120, 105, 0.15);
-  border: 1px solid var(--color-alert-warning, #d97869);
+  background-color: var(--alert-box-bg);
+  border: 1px solid var(--alert-edge);
   border-radius: 12px;
   color: var(--color-text-primary, #d6d9e3);
   margin-bottom: 10px;
@@ -34,21 +48,8 @@ button.alert-summary {
 .alert-summary .alert-icon {
   display: inline-block;
   margin-right: 4px;
-  color: var(--color-alert-warning, #d97869);
+  color: var(--alert-bolt-color);
   font-weight: 700;
-  text-decoration: none;
-  text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
-  transition: transform 150ms;
-
-  &:hover {
-    transform: scale(1.15);
-    color: #ffd54f;
-    text-shadow: 0 0 12px rgba(255, 193, 7, 0.7);
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
 }
 
 .alert-text {
@@ -72,7 +73,7 @@ button.alert-summary {
 .alert-chevron::before {
   content: '▸';
   display: inline-block;
-  color: var(--color-alert-warning, #d97869);
+  color: var(--alert-bolt-color);
   transition: transform 150ms ease-out;
 }
 
@@ -80,12 +81,13 @@ button.alert-summary {
   transform: rotate(90deg);
 }
 
-.alert-group__list {
-  padding: 0 10px 2px;
-
-  div.alert {
-    background: transparent;
-  }
+// The alerts inside a box: rows, each under a divider
+.alert-group__list div.alert {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--alert-divider);
+  border-radius: 0;
+  background: transparent;
 }
 
 .alert-body {
@@ -97,7 +99,7 @@ button.alert-summary {
 // One alert for several areas: a short section per area
 .alert-area-part + .alert-area-part {
   margin-top: 6px;
-  border-top: 1px solid rgba(217, 120, 105, 0.25);
+  border-top: 1px solid var(--alert-divider);
 }
 
 h3.alert-area-part__name {
@@ -190,16 +192,15 @@ table.alert-sections {
     line-height: 1.5;
   }
 
+  // "What", "Where", "When": a quiet label, the text beside it
   th.section-label {
     white-space: nowrap;
     text-align: left;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-alert-warning, #d97869);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-primary, #e8eaf0);
     width: 1%;
-    padding-top: 5px; // nudge to align with content baseline
+    padding-top: 6px; // nudge to align with content baseline
   }
 
   td.section-content {
@@ -209,7 +210,7 @@ table.alert-sections {
 
   tr + tr th,
   tr + tr td {
-    border-top: 1px solid rgba(217, 120, 105, 0.12);
+    border-top: 1px solid var(--alert-divider);
   }
 }
 
@@ -219,32 +220,13 @@ table.alert-sections {
 
 [data-theme='light'] {
   div.alert {
-    background-color: rgba(230, 81, 0, 0.08);
-    border: 2px solid #e65100;
     color: #1a1a1a;
-  }
-
-  .alert-summary .alert-icon,
-  .alert-summary .alert-chevron::before {
-    color: #e65100;
-  }
-
-  .alert-summary .alert-icon {
-    text-shadow: none;
-
-    &:hover {
-      color: #ff6d00;
-    }
   }
 
   .alert-link,
   button.alert-back-to-top,
   button.alert-more__toggle {
     color: #0d47a1;
-  }
-
-  .alert-area-part + .alert-area-part {
-    border-top-color: rgba(230, 81, 0, 0.3);
   }
 
   .till,
@@ -258,16 +240,11 @@ table.alert-sections {
 
   table.alert-sections {
     th.section-label {
-      color: #e65100;
+      color: #1a1a1a;
     }
 
     td.section-content {
       color: #333333;
-    }
-
-    tr + tr th,
-    tr + tr td {
-      border-top-color: rgba(230, 81, 0, 0.15);
     }
   }
 }
