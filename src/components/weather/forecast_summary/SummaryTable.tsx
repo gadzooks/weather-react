@@ -20,7 +20,7 @@ import {
 } from '../../../utils/weatherFilter';
 import FilterBar from './FilterBar';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
-import { isAlertExpired, useAlertClock } from '../../../utils/alertDays';
+import { activeAlerts, useAlertClock } from '../../../utils/alertDays';
 import { useAppSelector } from '../../../app/hooks';
 import FilterSheet from './FilterSheet';
 import { MyLocationButton, MyLocationStatus } from '../my_location/MyLocation';
@@ -151,8 +151,6 @@ function SummaryTable({
     [forecastsByLocation, criteria, parsedDates.length],
   );
 
-  // Letters still count over the whole forecast (alertProps.allAlerts), so an
-  // alert keeps its letter from page to page
   const allAlertIds = forecastResponse?.allAlertIds;
   const regionAlertIds = new Set(
     Object.values(locationsByRegion)
@@ -179,22 +177,21 @@ function SummaryTable({
   );
   const byFilter = filterActive && visibleRegions.length > 0;
   // Ended alerts go: no bolt, no list line, no alerts column
-  const activeIds = allAlertIds?.filter(
-    (id) =>
-      !!forecastResponse?.alertsById?.[id] &&
-      !isAlertExpired(forecastResponse.alertsById[id], now),
-  );
-  const listedAlertIds = activeIds?.filter(
+  const activeIds = activeAlerts(
+    allAlertIds,
+    forecastResponse?.alertsById,
+    now,
+  ).map((a) => a.id);
+  const listedAlertIds = activeIds.filter(
     (id) =>
       (!isOneRegion || regionAlertIds.has(id)) &&
       (!byFilter || shownAlertIds.has(id)),
   );
   const foundAlerts = isOneRegion
-    ? !!listedAlertIds?.length
-    : !!activeIds?.length;
+    ? listedAlertIds.length > 0
+    : activeIds.length > 0;
   const alertProps: AlertProps = {
     alertsById: forecastResponse?.alertsById || null,
-    allAlerts: allAlertIds || null,
     foundAlerts,
     now,
   };
@@ -205,7 +202,7 @@ function SummaryTable({
       <GridAlerts
         regions={visibleRegions}
         alertsById={forecastResponse?.alertsById}
-        alertIds={listedAlertIds || []}
+        alertIds={listedAlertIds}
         now={now}
       />
     </div>

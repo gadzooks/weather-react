@@ -8,8 +8,7 @@
 import type { MouseEvent } from 'react';
 import { format } from 'fecha';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
-import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
-import { getAlertIconFromAllAlerts } from '../../../model/alert';
+import { alertLetter } from '../../../model/alert';
 import {
   type AlertSpan,
   alertUntil,
@@ -40,7 +39,7 @@ interface AlertsSummaryProps {
 export function AlertsSummary({ spans, letterIds }: AlertsSummaryProps) {
   if (spans.length === 0) return null;
   const letters = spans
-    .map((s) => getAlertIconFromAllAlerts(letterIds, s.alert.id))
+    .map((s) => alertLetter(letterIds, s.alert.id))
     .filter(Boolean)
     .join(' ');
   return (
@@ -74,9 +73,6 @@ interface AlertsListProps {
 /** The full alerts, at the bottom */
 export function AlertsList({ alerts, letterIds, now }: AlertsListProps) {
   if (alerts.length === 0) return null;
-  const alertsById = Object.fromEntries(
-    alerts.map((a) => [a.id, a]),
-  ) as AlertsById;
   return (
     <section
       id={FORECAST_ALERTS_ID}
@@ -84,12 +80,7 @@ export function AlertsList({ alerts, letterIds, now }: AlertsListProps) {
       aria-labelledby={`${FORECAST_ALERTS_ID}-title`}
     >
       <h2 id={`${FORECAST_ALERTS_ID}-title`}>Alerts</h2>
-      <AlertDetail
-        alertsById={alertsById}
-        allAlertIds={alerts.map((a) => a.id)}
-        letterIds={letterIds}
-        now={now}
-      />
+      <AlertDetail alerts={alerts} letterIds={letterIds} now={now} />
     </section>
   );
 }

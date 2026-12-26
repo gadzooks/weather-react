@@ -5,7 +5,7 @@
 
 import type { MouseEvent } from 'react';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
-import { getAlertIconFromAllAlerts } from '../../../model/alert';
+import { alertLetter } from '../../../model/alert';
 import { isAlertExpired } from '../../../utils/alertDays';
 import { jumpToAlert } from '../../../utils/alertLink';
 
@@ -14,21 +14,15 @@ interface AlertLetterProps {
   /** Every alert id in the forecast, in order: decides the letter */
   allAlertIds: string[];
   now: number;
-  className?: string;
 }
 
-function AlertLetter({
-  alert,
-  allAlertIds,
-  now,
-  className = 'alert-icon',
-}: AlertLetterProps) {
-  const letter = getAlertIconFromAllAlerts(allAlertIds, alert.id);
+function AlertLetter({ alert, allAlertIds, now }: AlertLetterProps) {
+  const letter = alertLetter(allAlertIds, alert.id);
   if (!letter || isAlertExpired(alert, now)) return null;
   return (
     <a
       href={`#${alert.id}`}
-      className={className}
+      className='alert-letter'
       aria-label={`Alert ${letter}: ${alert.event}`}
       title={alert.event}
       // Rows open a page on tap; the letter only jumps to its alert, without
@@ -47,9 +41,8 @@ function AlertLetter({
 export default AlertLetter;
 
 interface AlertMarkProps {
-  /** The place's alerts, most serious first (the forecast's order) */
+  /** The place's alerts still in effect (activeAlerts), most serious first */
   alerts: AlertInterface[];
-  now: number;
   /** Where it links: the id of the place's alerts in the list */
   target: string;
 }
@@ -60,11 +53,10 @@ interface AlertMarkProps {
  * when; a tap shows its alerts under the grid. Gone once they have all
  * ended.
  */
-export function AlertMark({ alerts, now, target }: AlertMarkProps) {
-  const active = alerts.filter((a) => !isAlertExpired(a, now));
-  if (active.length === 0) return null;
-  const names = [...new Set(active.map((a) => a.event))].join(', ');
-  const count = active.length === 1 ? '1 alert' : `${active.length} alerts`;
+export function AlertMark({ alerts, target }: AlertMarkProps) {
+  if (alerts.length === 0) return null;
+  const names = [...new Set(alerts.map((a) => a.event))].join(', ');
+  const count = alerts.length === 1 ? '1 alert' : `${alerts.length} alerts`;
   return (
     <a
       href={`#${target}`}

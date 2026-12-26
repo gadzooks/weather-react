@@ -9,27 +9,6 @@
 
 // Note: Weekend highlighting styles are defined in SummaryTable.scss for consistency
 
-// Alert icon styling - larger and more visible
-.alert-icon {
-  margin-right: 4px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform var(--transition-fast, 150ms);
-  display: inline-block;
-  color: red;
-  text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
-
-  &:hover {
-    transform: scale(1.15);
-    color: #ffd54f;
-    text-shadow: 0 0 12px rgba(255, 193, 7, 0.7);
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-}
-
 // ============================================
 // DETAILED ROW STYLES
 // ============================================
@@ -60,16 +39,6 @@ tr.detailed-row {
 // ============================================
 
 [data-theme='light'] {
-  .alert-icon {
-    color: #e65100; // Deep orange for light mode - readable on white background
-    text-shadow: none;
-
-    &:hover {
-      color: #ff6d00;
-      text-shadow: none;
-    }
-  }
-
   // Light mode detailed row
   tr.detailed-row {
     &:hover {

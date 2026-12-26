@@ -15,7 +15,7 @@ import {
   useState,
 } from 'react';
 import type { NearbyForecast } from '../../../features/nearby/nearbyForecast';
-import { getAlertIconFromAllAlerts } from '../../../model/alert';
+import { alertLetter } from '../../../model/alert';
 import {
   type AlertSpan,
   shortTime,
@@ -88,7 +88,7 @@ function Readout({
           {alerts.map(({ alert }) => (
             <span key={alert.id}>
               <span aria-hidden='true'>
-                {getAlertIconFromAllAlerts(letterIds, alert.id)}{' '}
+                {alertLetter(letterIds, alert.id)}{' '}
               </span>
               {alert.event}
             </span>

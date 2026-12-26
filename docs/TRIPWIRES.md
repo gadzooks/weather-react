@@ -54,6 +54,10 @@ links here.
   `npx prettier --write <files>`. (`yarn lint` doesn't touch unrelated files.)
 - **Tests and the build don't type-check.** Run `yarn typecheck` too (the
   pre-commit hook does).
+- **React is 19 but its types are 18.** `resolutions` in package.json pins
+  `@types/react` to ^18, so React 19 APIs such as `useEffectEvent` run but
+  fail `yarn typecheck`. Use a ref instead (`useAlertLink` in
+  `utils/alertLink.ts`) or lift the pin first.
 
 ## Deploying
 

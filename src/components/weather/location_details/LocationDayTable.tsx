@@ -123,7 +123,6 @@ function LocationDayTable({
                             alert={alert}
                             allAlertIds={letterIds || alertIds || []}
                             now={now}
-                            className='alert-letter'
                           />
                         ))}
                       </span>
