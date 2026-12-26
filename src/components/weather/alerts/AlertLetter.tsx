@@ -52,6 +52,8 @@ interface AlertMarkProps {
   /** The place's alerts, most serious first (the forecast's order) */
   alerts: AlertInterface[];
   now: number;
+  /** Where it links: the id of the place's alerts in the list */
+  target: string;
 }
 
 /**
@@ -60,22 +62,21 @@ interface AlertMarkProps {
  * when; a tap opens its first alert in the list under the grid. Muted once
  * every one of them has ended.
  */
-export function AlertMark({ alerts, now }: AlertMarkProps) {
+export function AlertMark({ alerts, now, target }: AlertMarkProps) {
   if (alerts.length === 0) return null;
   const active = alerts.filter((a) => !isAlertExpired(a, now));
-  const first = active[0] ?? alerts[0];
   const names = [...new Set(alerts.map((a) => a.event))].join(', ');
   const count = alerts.length === 1 ? '1 alert' : `${alerts.length} alerts`;
   return (
     <a
-      href={`#${first.id}`}
+      href={`#${target}`}
       className={`alert-mark${active.length ? '' : ' alert-mark--expired'}`}
       aria-label={`${count}${active.length ? '' : ' (ended)'}: ${names}`}
       title={names}
       onClick={(e: MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        jumpToAlert(first.id);
+        jumpToAlert(target);
       }}
     >
       <i className='wi wi-lightning' aria-hidden='true' />

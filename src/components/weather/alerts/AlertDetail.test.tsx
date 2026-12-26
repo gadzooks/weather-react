@@ -218,65 +218,6 @@ it('puts impacts and precautions behind "More" on a single alert', () => {
   expect(labels()).toEqual(['What', 'Where', 'When', 'Impacts', 'What to do']);
 });
 
-it('on the home grid, lists one line per hazard, named for its most serious kind', () => {
-  const end = Date.now() / 1000 + 3600;
-  const a = (id: string, event: string, hours: number) => ({
-    ...alertsById.a1,
-    id,
-    event,
-    endsEpoch: end + hours * 3600,
-  });
-  const { container } = render(
-    <AlertDetail
-      alertsById={{
-        w: a('w', 'Coastal Flood Watch', 5),
-        x: a('x', 'Coastal Flood Warning', 1),
-        y: a('y', 'Coastal Flood Advisory', 2),
-        z: { ...a('z', 'High Wind Watch', 3), areas: grouped.w1.areas },
-      }}
-      allAlertIds={['w', 'x', 'y', 'z']}
-      byHazard
-    />,
-  );
-  const lines = () =>
-    [...container.querySelectorAll('.alert-summary')].map((b) => b.textContent);
-  expect(lines()).toHaveLength(2);
-  expect(lines()[0]).toMatch(/^Coastal Flood Warninguntil .* · 3 alerts$/);
-  // The latest end of the three: the watch's
-  expect(lines()[0]).toContain(alertUntil(a('w', 'Coastal Flood Watch', 5)));
-  // One alert for two areas: how many, not their names
-  expect(lines()[1]).toMatch(/^High Wind Watchuntil .* · 2 areas$/);
-  expect(container.querySelector('.alert-icon')).toBeNull();
-  fireEvent.click(
-    screen.getByRole('button', { name: /Coastal Flood Warning/ }),
-  );
-  expect(lines().slice(1, 4)).toEqual([
-    expect.stringMatching(/^Coastal Flood Watch/),
-    expect.stringMatching(/^Coastal Flood Warning/),
-    expect.stringMatching(/^Coastal Flood Advisory/),
-  ]);
-});
-
-it('on the home grid, says only how many alerts and until when, above one', () => {
-  render(
-    <AlertDetail
-      alertsById={{
-        ...alertsById,
-        b: { ...alertsById.a1, id: 'b', event: 'Wind Advisory' },
-      }}
-      allAlertIds={['a1', 'b']}
-      byHazard
-      groupAbove={1}
-    />,
-  );
-  const line = screen.getByRole('button', { name: /2 weather alerts/ });
-  expect(line.textContent).toMatch(/2 weather alertsuntil \S+ \S+$/);
-  expect(screen.queryByText('Wind Advisory')).toBeNull();
-  act(() => jumpToAlert('b'));
-  expect(screen.getByText('Wind Advisory')).toBeTruthy();
-  window.history.replaceState(null, '', '/');
-});
-
 it("on a place's page, puts its alerts in one box that says what and until when", () => {
   const end = Date.now() / 1000 + 3600;
   const a = (id: string, event: string, hours: number) => ({

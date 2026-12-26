@@ -206,7 +206,7 @@ App (loads forecast, banners, settings)
 │   └── SummaryTable           (FilterBar + FilterSheet, weather grid)
 │       ├── Region             (one per region)
 │       │   └── Location       (row: alert bolt + name, one DayCell per day)
-│       └── AlertDetail        (inside the grid's scroll box, after the rows)
+│       └── GridAlerts         (inside the grid's scroll box, after the rows)
 ├── /near-me                   NearbyPage (next 48 h where the user is)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
@@ -405,9 +405,9 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   `AlertDetail` shows the areas (`place`: a place's own area first). The
   home grid only says that there are alerts: one bolt per place
   (`AlertMark`), tinted days, and one "N weather alerts · until …" line
-  that opens a row per region in grid order (`alerts/GridAlerts`: what,
-  until when, which places; a tap opens the region's grid). A one-region
-  grid lists a line per hazard instead (`byHazard`, `groupAbove={1}`).
+  that opens a row per place in grid order (`alerts/GridAlerts`: what,
+  until when; a tap opens that place's alerts, one place at a time; its
+  bolt opens just its own).
   The location, location-day and date pages put two or more alerts in
   one box too ("3 weather alerts · until …" over what they are). Ended alerts lose the tint (`alertDayFlags(..., now)`,
   `useAlertClock` re-renders when the next one ends); their letters show

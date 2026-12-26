@@ -1,13 +1,11 @@
 // GridAlerts.tsx
-// The full home grid's alerts, in the grid's own order so they are easy to
-// match to its rows: one line, "19 weather alerts · until Sun 4am", and a
-// tap lists one row per region with alerts: its name, what they are (each
-// hazard once, by its most serious kind) and its places. A row opens the
-// region's own grid, whose places' pages have the details. A place's bolt
-// in the grid opens this list at its region.
+// The home grid's alerts, by place in the grid's order so each is easy to
+// match to its row: one line, "19 weather alerts · until Sun 4am", and a
+// tap lists one row per place with alerts (its name, what they are, until
+// when). A row opens that place's alerts, one place at a time; a place's
+// bolt in the grid opens just its own.
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
@@ -16,10 +14,8 @@ import { kindRank } from '../../../features/forecast/groupAlerts';
 import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
 import { formatAlertExpiry } from '../../../utils/date';
 import { onAlertLink } from '../../../utils/alertLink';
-import { regionPath, regionSlug } from '../../../utils/region';
-import AlertDetail, { AlertsBox, byHazardOf } from './AlertDetail';
-
-const PLACES_SHOWN = 3;
+import { toSlug } from '../../../utils/slug';
+import { AlertItem, AlertsBox, byHazardOf } from './AlertDetail';
 
 export interface GridAlertsProps {
   /** The regions and places the grid shows, in its order */
@@ -30,10 +26,35 @@ export interface GridAlertsProps {
   now: number;
 }
 
-const rowId = (regionName: string) => `alerts-${regionSlug(regionName)}`;
+/** The id of a place's row in the list; its bolt in the grid links there */
+export const placeAlertsId = (locationName: string) =>
+  `alerts-for-${toSlug(locationName)}`;
+
+/** "Winter Storm Warning, High Wind Watch": each hazard once, by its most
+ * serious kind still in effect */
+function hazardNames(alerts: AlertInterface[], now: number): string {
+  const active = alerts.filter((a) => !isAlertExpired(a, now));
+  return byHazardOf(active.length ? active : alerts)
+    .map(
+      (group) =>
+        group.reduce((a, b) => (kindRank(b.event) < kindRank(a.event) ? b : a))
+          .event,
+    )
+    .join(', ');
+}
+
+/** "until Sat 6pm" for the latest end still to come, else when it ended */
+function untilLine(alerts: AlertInterface[], now: number): string {
+  const active = alerts.filter((a) => !isAlertExpired(a, now));
+  const last = (active.length ? active : alerts).reduce((a, b) =>
+    b.endsEpoch > a.endsEpoch ? b : a,
+  );
+  return active.length
+    ? alertUntil(last)
+    : (formatAlertExpiry(last.endsEpoch) ?? '');
+}
 
 function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
-  const navigate = useNavigate();
   const listed = new Set(alertIds);
   const get = (ids: string[] | undefined) =>
     [...new Set(ids || [])]
@@ -41,59 +62,41 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
       .map((id) => alertsById?.[id])
       .filter((a): a is AlertInterface => !!a);
   const alerts = get(alertIds);
-  const rows = regions
-    .map(({ region, locations }) => {
-      const places = locations.filter((l) => get(l.alertIds).length > 0);
-      const ids = alertIds.filter((id) =>
-        places.some((l) => l.alertIds?.includes(id)),
-      );
-      return { region, places, alerts: get(ids) };
-    })
-    .filter((r) => r.alerts.length > 0);
+  // Each place once, in the grid's order, with its alerts in list order
+  const seen = new Set<string>();
+  const places = regions
+    .flatMap((r) => r.locations)
+    .filter((l) => !seen.has(l.name) && seen.add(l.name))
+    .map((location) => ({
+      location,
+      alerts: get(alertIds.filter((id) => location.alertIds?.includes(id))),
+    }))
+    .filter((p) => p.alerts.length > 0);
 
   const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState<string | null>(null);
-  const rowsKey = rows
-    .map((r) => `${r.region.name}:${r.alerts.map((a) => a.id).join(',')}`)
-    .join('\n');
+  const [openPlace, setOpenPlace] = useState<string | null>(null);
+  const [scrollTo, setScrollTo] = useState<string | null>(null);
+  const placesKey = places.map((p) => p.location.name).join('\n');
 
-  // A place's bolt links to its first alert: open at its region's row
+  // A place's bolt: open the list at just that place's alerts
   useEffect(
     () =>
       onAlertLink((id) => {
-        const row = rowsKey.split('\n').find((r) =>
-          r
-            .slice(r.indexOf(':') + 1)
-            .split(',')
-            .includes(id),
-        );
-        if (!row) return;
+        const name = placesKey.split('\n').find((n) => placeAlertsId(n) === id);
+        if (!name) return;
         setOpen(true);
-        setTarget(row.slice(0, row.indexOf(':')));
+        setOpenPlace(name);
+        setScrollTo(id);
       }),
-    [rowsKey],
+    [placesKey],
   );
   useEffect(() => {
-    if (!target) return;
-    document
-      .getElementById(rowId(target))
-      ?.scrollIntoView?.({ block: 'center' });
-    setTarget(null);
-  }, [target]);
+    if (!scrollTo) return;
+    document.getElementById(scrollTo)?.scrollIntoView?.({ block: 'start' });
+    setScrollTo(null);
+  }, [scrollTo]);
 
   if (alerts.length === 0) return null;
-  // One alert: just that alert
-  if (alerts.length === 1) {
-    return (
-      <AlertDetail
-        alertsById={alertsById}
-        allAlertIds={[alerts[0].id]}
-        now={now}
-        backToTop
-        byHazard
-      />
-    );
-  }
 
   return (
     <AlertsBox
@@ -104,48 +107,48 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
       named={false}
       showBackToTop
     >
-      {rows.map(({ region, places, alerts: own }) => {
-        const active = own.filter((a) => !isAlertExpired(a, now));
-        const last = (active.length ? active : own).reduce((a, b) =>
-          b.endsEpoch > a.endsEpoch ? b : a,
-        );
-        const names = byHazardOf(active.length ? active : own)
-          .map(
-            (group) =>
-              group.reduce((a, b) =>
-                kindRank(b.event) < kindRank(a.event) ? b : a,
-              ).event,
-          )
-          .join(', ');
-        const shown = places.slice(0, PLACES_SHOWN).map((l) => l.description);
-        const more = places.length - shown.length;
+      {places.map(({ location, alerts: own }) => {
+        const isOpen = openPlace === location.name;
+        const ended = own.every((a) => isAlertExpired(a, now));
         return (
           <div
-            key={region.name}
-            id={rowId(region.name)}
-            className={`alert grid-alerts__region${active.length ? '' : ' expired'}`}
+            key={location.name}
+            id={placeAlertsId(location.name)}
+            className={`alert grid-alerts__place${ended ? ' expired' : ''}`}
           >
             <button
               type='button'
               className='alert-summary'
-              onClick={() => navigate(regionPath(region.name))}
+              aria-expanded={isOpen}
+              onClick={() => setOpenPlace(isOpen ? null : location.name)}
             >
               <span className='alert-text'>
-                <span className='alert-event'>{region.description}</span>
-                <span className='grid-alerts__names'>{names}</span>
+                <span className='alert-event'>{location.description}</span>
+                <span className='grid-alerts__names'>
+                  {hazardNames(own, now)}
+                </span>
                 <span className='till'>
-                  {active.length
-                    ? alertUntil(last)
-                    : formatAlertExpiry(last.endsEpoch)}
-                  {' · '}
-                  {shown.join(', ')}
-                  {more > 0 && ` and ${more} more`}
+                  {untilLine(own, now)}
+                  {own.length > 1 && ` · ${own.length} alerts`}
                 </span>
               </span>
-              <span className='grid-alerts__go' aria-hidden='true'>
-                ›
-              </span>
+              <span className='alert-chevron' aria-hidden='true' />
             </button>
+            {isOpen && (
+              <div className='alert-group__list'>
+                {own.map((alert) => (
+                  <AlertItem
+                    key={alert.id}
+                    alert={alert}
+                    icon={null}
+                    now={now}
+                    showBackToTop
+                    showArea={false}
+                    place={location.name}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         );
       })}
