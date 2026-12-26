@@ -21,9 +21,7 @@ tr.detailed-row {
     }
   }
 
-  // Detailed cells inherit font from table
   .detail-cell {
-    font-family: var(--font-mono, 'JetBrains Mono', monospace);
     transition: background-color var(--transition-fast, 150ms);
   }
 }

@@ -1,27 +1,38 @@
 <!-- index.html -->
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <!-- The page colour (body, --color-bg-primary), so the browser's bar and
          the status bar match it; useTheme keeps both in step with the theme
          chosen in Settings -->
-    <meta name="theme-color" content="#1a1d26" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta
+      name="theme-color"
+      content="#1a1d26"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
     <meta
       name="description"
       content="Weather forecast visualization app with offline support"
     />
     <!-- PWA iOS support -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="apple-mobile-web-app-title" content="Weather" />
 
     <link rel="apple-touch-icon" href="/favicon.png" />
@@ -42,7 +53,7 @@
     <title>Weather</title>
     <!-- FOUC Prevention: Set theme before React loads -->
     <script>
-      (function() {
+      (function () {
         const getSystemTheme = () => {
           return window.matchMedia('(prefers-color-scheme: dark)').matches
             ? 'dark'

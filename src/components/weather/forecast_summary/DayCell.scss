@@ -124,23 +124,9 @@
   .styled-table.summary-grid {
     white-space: normal;
 
-    // Day headers: weekday over a date button
+    // Day headers (summary-table/_header.scss)
     thead td.date-head {
       scroll-snap-align: start;
-      padding: 6px 2px;
-
-      .day-of-week {
-        font-size: 0.85rem;
-        font-weight: 600;
-      }
-
-      .button-2 {
-        min-width: 40px;
-        min-height: 36px;
-        padding: 4px 2px;
-        font-size: 0.95rem;
-        font-variant-numeric: tabular-nums;
-      }
     }
 
     // Day cells

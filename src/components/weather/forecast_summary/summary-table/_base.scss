@@ -7,8 +7,9 @@
   border-left: none;
 }
 
+// #b84300: 4.8:1 on the grey header (#e65100 was 2.7:1 on the old peach)
 [data-theme='light'] thead td.weekend-header {
-  color: #e65100;
+  color: #b84300;
   border-bottom: 2px solid #ff6f00;
 }
 // Light theme header styling

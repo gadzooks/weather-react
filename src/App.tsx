@@ -122,7 +122,7 @@ export function App() {
   }
 
   return (
-    <div className='theme font-loader'>
+    <div className='theme'>
       {/* New pages open at the top; history back returns to where you were */}
       <ScrollRestoration />
       {/* The loading screen says so itself before the first forecast */}

@@ -30,9 +30,14 @@
   [data-theme='light'] & thead tr {
     backdrop-filter: saturate(180%) blur(10px);
     -webkit-backdrop-filter: saturate(180%) blur(10px);
-    background: rgba(249, 214, 167, 0.9) !important;
+    background: rgba(
+      240,
+      241,
+      244,
+      0.92
+    ) !important; // neutral: orange is the weekend's
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
-    color: #5a5040;
+    color: #555;
   }
 
   th,
@@ -146,205 +151,82 @@
       box-shadow: 4px 0 12px rgba(0, 0, 0, 0.06);
     }
 
-    // Header cells - semi-transparent tan with blur
+    // Header cells - semi-transparent grey with blur
     thead tr td.alerts-header,
     thead tr td.location-header {
       backdrop-filter: saturate(180%) blur(10px);
       -webkit-backdrop-filter: saturate(180%) blur(10px);
-      background: rgba(249, 214, 167, 0.9) !important;
+      background: rgba(
+        240,
+        241,
+        244,
+        0.92
+      ) !important; // neutral: orange is the weekend's
       box-shadow: 4px 0 12px rgba(0, 0, 0, 0.06);
-      color: #5a5040;
+      color: #555;
     }
   }
 }
 
 // ============================================
-// Date Navigation Buttons - Touch Optimized
+// Date header: weekday over date, plain text. The whole cell is the button
+// (44px and up); weekends take the header's orange, today the accent.
 // ============================================
 
-.button-2 {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-subtle);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  display: inline-block;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-    sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-  margin: 1px;
+thead td.date-head {
+  padding: 0;
+}
+
+.date-head__button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--touch-target-min, 44px);
   padding: 6px 2px;
-  text-align: center;
-  // Fast transition for iOS-native tactile feedback
-  transition:
-    transform 0.1s ease-out,
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-  vertical-align: middle;
-  white-space: nowrap;
-  user-select: none;
-  -webkit-user-select: none;
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 
-  // Minimum touch target for iOS
-  min-height: var(--touch-target-min);
-  min-width: var(--touch-target-min);
-
-  &:hover,
-  &:focus {
-    background: rgba(107, 155, 209, 0.12);
-    border-color: var(--color-accent-primary);
-    color: var(--color-accent-primary);
-    transform: translateY(-1px);
-  }
-
-  // iOS-native scale transform for tactile press feedback
   &:active {
-    transform: scale(0.97);
-    transition: transform 0.1s ease-out;
+    opacity: 0.7;
   }
 
-  &:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  // Weekend buttons - orange theme for visual distinction
-  &.weekend {
-    color: var(--color-weekend-accent, #ff9800);
-    border-color: rgba(255, 152, 0, 0.4);
-
-    &:hover,
-    &:focus {
-      background: rgba(255, 152, 0, 0.12);
-      border-color: var(--color-weekend-accent, #ff9800);
-      color: var(--color-weekend-accent, #ff9800);
-    }
-  }
-
-  // Date buttons - compact style
-  &.forecast-date {
-    background: rgba(107, 155, 209, 0.06);
-    color: var(--color-text-primary);
-    font-weight: 600;
-    border: 1px solid var(--color-accent-primary);
-    box-shadow: 0 0 8px var(--color-accent-glow);
-
-    &:hover {
-      box-shadow: 0 0 12px var(--color-accent-glow);
-    }
-
-    // Weekend selected dates - orange border and glow for visual distinction
-    &.weekend {
-      background: rgba(255, 152, 0, 0.06);
-      border: 1px solid var(--color-weekend-accent, #ff9800);
-      box-shadow: 0 0 8px var(--color-weekend-glow, rgba(255, 152, 0, 0.6));
-      color: var(--color-weekend-accent, #ff9800);
-
-      &:hover {
-        box-shadow: 0 0 12px var(--color-weekend-glow, rgba(255, 152, 0, 0.7));
-      }
-    }
-  }
-
-  // Arrow buttons - More compact
-  &.left-arrow,
-  &.right-arrow {
-    padding: 6px;
-    min-width: var(--touch-target-min);
-    font-size: 16px;
-    background: rgba(255, 255, 255, 0.03);
-
-    &:hover {
-      background: rgba(107, 155, 209, 0.15);
-    }
-
-    // Weekend arrow buttons - orange theme for visual distinction
-    &.weekend {
-      color: var(--color-weekend-accent, #ff9800);
-      border-color: rgba(255, 152, 0, 0.4);
-
-      &:hover {
-        background: rgba(255, 152, 0, 0.15);
-        border-color: var(--color-weekend-accent, #ff9800);
-        color: var(--color-weekend-accent, #ff9800);
-      }
-    }
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
   }
 }
 
-// Override button styling for light mode
-[data-theme='light'] .button-2 {
-  background: rgba(51, 51, 51, 0.08);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  color: #333333;
+.date-head__dow {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
 
-  &:hover,
-  &:focus {
-    background: rgba(51, 51, 51, 0.12);
-    border-color: #1976d2;
-    color: #1976d2;
-  }
+.date-head__day {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
 
-  // Weekend buttons - orange theme for light mode
-  &.weekend {
-    color: #e65100;
-    border-color: rgba(255, 111, 0, 0.3);
+// The weekend header's own colour (orange; darker in light)
+td.weekend-header .date-head__button,
+td.weekend-header .date-head__dow,
+td.weekend-header .date-head__day {
+  color: inherit;
+}
 
-    &:hover,
-    &:focus {
-      background: rgba(255, 152, 0, 0.12);
-      border-color: #ff6f00;
-      color: #e65100;
-    }
-  }
+td.date-head--today .date-head__day {
+  color: var(--color-accent-primary);
+}
 
-  &.forecast-date {
-    background: rgba(25, 118, 210, 0.08);
-    border: 1px solid #1976d2;
-    box-shadow: none;
-    color: #333333;
-
-    &:hover {
-      background: rgba(25, 118, 210, 0.12);
-    }
-
-    // Weekend selected dates - orange theme for light mode
-    &.weekend {
-      background: rgba(255, 152, 0, 0.12);
-      border: 1px solid #ff6f00;
-      box-shadow: none;
-      color: #e65100;
-
-      &:hover {
-        background: rgba(255, 152, 0, 0.18);
-      }
-    }
-  }
-
-  &.left-arrow,
-  &.right-arrow {
-    background: rgba(51, 51, 51, 0.06);
-
-    &:hover {
-      background: rgba(25, 118, 210, 0.12);
-    }
-
-    // Weekend arrow buttons - orange theme for light mode
-    &.weekend {
-      color: #e65100;
-      border-color: rgba(255, 111, 0, 0.3);
-
-      &:hover {
-        background: rgba(255, 152, 0, 0.12);
-        border-color: #ff6f00;
-        color: #e65100;
-      }
-    }
-  }
+[data-theme='light'] td.date-head--today .date-head__day {
+  color: #1565c0;
 }
