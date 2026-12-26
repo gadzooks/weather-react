@@ -97,6 +97,12 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
 - Table body 1rem; main values 1.05rem semibold; second values 0.9rem;
   column headers 0.85rem semibold in words ("Rain", "Wind", "Hike").
 - Line height 1.15–1.25 in tables, 1.5 in paragraphs (alert text).
+- Labels, headers and weekday names in sentence case ("Font size", "Sat"):
+  no `text-transform: uppercase`, no letter-spacing. Small capitals are
+  harder to read, and they hid labels below the size floor.
+- Names in tables and the grid are not underlined: the row is the target,
+  and a column of underlines is noise. Underline only links inside running
+  text, and a title that is also a link (the location-day page's place).
 
 ## Layout and spacing
 

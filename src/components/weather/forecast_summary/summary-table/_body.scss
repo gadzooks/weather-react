@@ -47,9 +47,7 @@
       background: transparent;
       font-weight: 600;
       color: var(--color-accent-primary);
-      text-transform: uppercase;
       font-size: var(--font-size-region, 0.75rem);
-      letter-spacing: 0.5px;
 
       td {
         padding: 4px 0; // Zero horizontal padding
@@ -135,10 +133,7 @@ thead td.weekend-header {
   border-bottom: 2px solid var(--color-weekend-accent, #ff9800);
 
   .day-of-week {
-    font-size: 0.75em;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 4px;
     color: inherit;
   }
@@ -153,10 +148,9 @@ thead td.weekend-header {
   border: none;
   padding: 0 !important;
   color: var(--color-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent-primary);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  // No underline: a grid of underlined names was noise; the name opens the
+  // place, the cells its days
+  text-decoration: none;
   cursor: pointer;
   font-weight: 400;
   font-size: inherit;
@@ -168,9 +162,8 @@ thead td.weekend-header {
   display: inline-block; // Required for transform to work
 
   &:hover,
-  &:focus {
+  &:focus-visible {
     color: var(--color-accent-primary);
-    text-decoration-thickness: 2px;
   }
 
   // iOS-native scale transform for tactile press feedback

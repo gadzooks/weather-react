@@ -111,11 +111,10 @@ table.day-table.date-table {
   font-weight: 500;
   line-height: 1.25;
 
+  // No underline, as on the grid: the whole row is the target
   a {
     color: var(--color-text-primary, #e8eaf0);
-    text-decoration: underline;
-    text-decoration-color: rgba(107, 155, 209, 0.6);
-    text-underline-offset: 3px;
+    text-decoration: none;
   }
 }
 

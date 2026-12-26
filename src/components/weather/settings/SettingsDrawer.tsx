@@ -85,7 +85,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         <div className='settings-content'>
           {/* Forecast update info */}
           <div className='setting-group'>
-            <span className='setting-label'>Forecast Data</span>
+            <span className='setting-label'>Forecast data</span>
             <div className='forecast-info'>
               <div className='forecast-timestamp'>
                 <span className='timestamp-label'>Last updated:</span>
@@ -106,7 +106,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
           <div className='setting-group'>
             <label className='setting-label' htmlFor='font-size-slider'>
-              Font Size
+              Font size
             </label>
             <div className='slider-container'>
               <input
@@ -173,7 +173,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           {/* AQI Legend */}
           {showAqi && (
             <div className='setting-group aqi-legend'>
-              <span className='setting-label'>AQI Color Scale</span>
+              <span className='setting-label'>AQI color scale</span>
               <div className='aqi-legend-grid'>
                 <div className='aqi-legend-item'>
                   <div className='aqi-legend-dot aqi-legend-dot--good' />
