@@ -25,22 +25,8 @@ export function saveForecastToCache(
       dataSource,
       version: CACHE_VERSION,
     };
-    const jsonString = JSON.stringify(cached);
-    console.log(
-      '[ForecastCache] Attempting to save forecast data',
-      `(${(jsonString.length / 1024).toFixed(1)} KB)`,
-    );
-
-    setItemBeforePlaces(LS_FORECAST_CACHE_KEY, jsonString);
-
-    // Verify the save was successful by reading it back
-    const verification = localStorage.getItem(LS_FORECAST_CACHE_KEY);
-    if (!verification) {
-      console.error('[ForecastCache] Save verification failed - data not found after save');
-      return false;
-    }
-
-    console.log('[ForecastCache] Successfully cached forecast data and verified');
+    // Throws when storage is full, so no need to read 5 MB back to check
+    setItemBeforePlaces(LS_FORECAST_CACHE_KEY, JSON.stringify(cached));
     return true;
   } catch (error) {
     if (error instanceof DOMException && error.name === 'QuotaExceededError') {
@@ -58,23 +44,8 @@ export function saveForecastToCache(
  */
 export function loadForecastFromCache(): CachedForecast | null {
   try {
-    console.log('[ForecastCache] Attempting to load from localStorage...');
-    console.log('[ForecastCache] localStorage available:', typeof localStorage !== 'undefined');
-    console.log('[ForecastCache] localStorage length:', localStorage.length);
-
     const cached = localStorage.getItem(LS_FORECAST_CACHE_KEY);
-    if (!cached) {
-      console.log('[ForecastCache] No cached data found for key:', LS_FORECAST_CACHE_KEY);
-      // Log all keys in localStorage for debugging
-      const keys: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key) keys.push(key);
-      }
-      console.log('[ForecastCache] All localStorage keys:', keys);
-      return null;
-    }
-    console.log('[ForecastCache] Found cached data, size:', (cached.length / 1024).toFixed(1), 'KB');
+    if (!cached) return null;
 
     const parsed: CachedForecast = JSON.parse(cached);
 
@@ -95,10 +66,6 @@ export function loadForecastFromCache(): CachedForecast | null {
       return null;
     }
 
-    console.log(
-      '[ForecastCache] Loaded cached data from',
-      new Date(parsed.timestamp),
-    );
     return parsed;
   } catch (error) {
     console.error('[ForecastCache] Failed to parse cached data:', error);
@@ -113,7 +80,6 @@ export function loadForecastFromCache(): CachedForecast | null {
 export function clearForecastCache(): void {
   try {
     localStorage.removeItem(LS_FORECAST_CACHE_KEY);
-    console.log('[ForecastCache] Cache cleared');
   } catch (error) {
     console.error('[ForecastCache] Failed to clear cache:', error);
   }

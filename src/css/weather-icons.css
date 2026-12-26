@@ -21,15 +21,9 @@
  */
 @font-face {
   font-family: 'weathericons';
-  src: url('../font/weathericons-regular-webfont.eot');
-  src:
-    url('../font/weathericons-regular-webfont.eot?#iefix')
-      format('embedded-opentype'),
-    url('../font/weathericons-regular-webfont.woff2') format('woff2'),
-    url('../font/weathericons-regular-webfont.woff') format('woff'),
-    url('../font/weathericons-regular-webfont.ttf') format('truetype'),
-    url('../font/weathericons-regular-webfont.svg#weather_iconsregular')
-      format('svg');
+  /* woff2 only: every browser the app supports reads it, and the service
+     worker precaches every font file it finds */
+  src: url('../font/weathericons-regular-webfont.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
 }

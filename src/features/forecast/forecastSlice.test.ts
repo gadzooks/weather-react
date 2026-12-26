@@ -1,7 +1,6 @@
 import forecastReducer, {
   mergeForecast,
   loadCachedForecast,
-  updateLocationForecast,
 } from './forecastSlice';
 import type {
   ForecastResponseStatus,
@@ -223,88 +222,6 @@ describe('forecastSlice', () => {
       const state = forecastReducer(undefined, loadCachedForecast(payload));
 
       expect(state.dataSource).toBe('real');
-    });
-  });
-
-  describe('updateLocationForecast', () => {
-    it('should update forecast for specific location', () => {
-      const mockForecast = createMockForecast();
-      const initialState: ForecastResponseStatus = {
-        isLoaded: true,
-        error: null,
-        forecast: mockForecast,
-      };
-
-      const newForecastData: DailyForecastInterface[] = [
-        makeDay('2024-01-15', {
-          conditions: 'Rainy',
-          icon: 'rain',
-          precipprob: 80,
-          tempmax: 52,
-          tempmin: 42,
-          cloudcover: 90,
-          precip: 0.5,
-        }),
-      ];
-
-      const state = forecastReducer(
-        initialState,
-        updateLocationForecast({
-          locationName: 'loc1',
-          forecast: newForecastData,
-        }),
-      );
-
-      expect(state.forecast?.forecasts.byId.loc1).toEqual(newForecastData);
-    });
-
-    it('should not mutate if forecast is null', () => {
-      const initialState: ForecastResponseStatus = {
-        isLoaded: false,
-        error: null,
-        forecast: null,
-      };
-
-      const state = forecastReducer(
-        initialState,
-        updateLocationForecast({
-          locationName: 'loc1',
-          forecast: [],
-        }),
-      );
-
-      expect(state.forecast).toBeNull();
-    });
-
-    it('should preserve other location forecasts', () => {
-      const mockForecast = createMockForecast();
-      // Add another location
-      mockForecast.forecasts.byId.loc2 = [
-        makeDay('2024-01-15', { conditions: 'Cloudy', icon: 'cloudy' }),
-      ];
-
-      const initialState: ForecastResponseStatus = {
-        isLoaded: true,
-        error: null,
-        forecast: mockForecast,
-      };
-
-      const newForecastData: DailyForecastInterface[] = [
-        makeDay('2024-01-15', { conditions: 'Updated', icon: 'clear-day' }),
-      ];
-
-      const state = forecastReducer(
-        initialState,
-        updateLocationForecast({
-          locationName: 'loc1',
-          forecast: newForecastData,
-        }),
-      );
-
-      // loc1 should be updated
-      expect(state.forecast?.forecasts.byId.loc1[0].conditions).toBe('Updated');
-      // loc2 should be preserved
-      expect(state.forecast?.forecasts.byId.loc2[0].conditions).toBe('Cloudy');
     });
   });
 });

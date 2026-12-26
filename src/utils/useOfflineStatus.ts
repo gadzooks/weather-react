@@ -10,24 +10,11 @@ export function useOfflineStatus(): boolean {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   useEffect(() => {
-    const handleOnline = () => {
-      console.log('[useOfflineStatus] Network status: ONLINE');
-      setIsOnline(true);
-    };
-
-    const handleOffline = () => {
-      console.log('[useOfflineStatus] Network status: OFFLINE');
-      setIsOnline(false);
-    };
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
-
-    // Log initial status
-    console.log(
-      '[useOfflineStatus] Initial network status:',
-      navigator.onLine ? 'ONLINE' : 'OFFLINE',
-    );
 
     return () => {
       window.removeEventListener('online', handleOnline);

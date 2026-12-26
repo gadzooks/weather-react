@@ -3,7 +3,7 @@
 Things that have cost time in this repo, and what to do instead. CLAUDE.md
 links here.
 
-**Last reviewed: 2026-12-22**
+**Last reviewed: 2026-12-25**
 
 - **Add one** when something surprises you and the fix is not obvious from
   the code: what happened, then what to do. Keep it to a few lines.
@@ -54,10 +54,11 @@ links here.
   `npx prettier --write <files>`. (`yarn lint` doesn't touch unrelated files.)
 - **Tests and the build don't type-check.** Run `yarn typecheck` too (the
   pre-commit hook does).
-- **React is 19 but its types are 18.** `resolutions` in package.json pins
-  `@types/react` to ^18, so React 19 APIs such as `useEffectEvent` run but
-  fail `yarn typecheck`. Use a ref instead (`useAlertLink` in
-  `utils/alertLink.ts`) or lift the pin first.
+- **A `:root` token outside `styles/design-system.scss` wins over it** if its
+  file loads later, without any warning: `SummaryTable.scss` once made muted
+  text `#9fa5b8`, under the contrast rule. Define tokens only there, and
+  check the built CSS (`grep -o -- '--color-text-secondary:[^;}]*'
+build/assets/index-*.css`) when touching them.
 
 ## Deploying
 

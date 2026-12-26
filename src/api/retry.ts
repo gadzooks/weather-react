@@ -15,9 +15,6 @@ export const fetchWithTimeout = (
   options: any = {},
 ): Promise<Response> => {
   const { timeout = 50000, ...remainingOptions } = options;
-  console.log(
-    `[fetchWithTimeout] URL: ${loggable(url)}, timeout: ${timeout}ms`,
-  );
   // if the timeout option is specified, race the
   // fetch call
   if (timeout) {
@@ -38,14 +35,7 @@ const fetchWithRetries = async (
   // options (with a default of 3 retries)
   const { maxRetries = 3, ...remainingOptions } = options;
   try {
-    console.log(
-      `[fetchWithRetries] Attempt ${retryCount + 1}/${maxRetries + 1} for ${loggable(url)}`,
-    );
-    const response = await fetchWithTimeout(url, remainingOptions);
-    console.log(
-      `[fetchWithRetries] Success on attempt ${retryCount + 1}: status ${response.status}`,
-    );
-    return response;
+    return await fetchWithTimeout(url, remainingOptions);
   } catch (error) {
     console.error(
       `[fetchWithRetries] Attempt ${retryCount + 1} failed:`,

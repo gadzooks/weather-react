@@ -67,8 +67,6 @@ export function App() {
   // or failing: it shows without the big one, and without its banners
   const isNearMe = useLocation().pathname === NEAR_ME_PATH;
 
-  // Alert days flash in step on every page
-
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);
 
@@ -165,7 +163,3 @@ export function App() {
     </div>
   );
 }
-
-export default {
-  title: 'Controls/Nav/Sidebar',
-};
