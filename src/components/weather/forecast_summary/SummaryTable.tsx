@@ -10,7 +10,6 @@ import type { DailyForecastInterface } from '../../../interfaces/DailyForecastIn
 import Region from './Region';
 import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
 import alertsFound from '../../../utils/count';
-import AlertDetail from '../alerts/AlertDetail';
 import GridAlerts from '../alerts/GridAlerts';
 import type { AlertProps } from '../../../interfaces/AlertProps';
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
@@ -197,25 +196,13 @@ function SummaryTable({
 
   const alerts = (
     <div className='all-alerts'>
-      {isOneRegion ? (
-        <AlertDetail
-          allAlertIds={listedAlertIds}
-          letterIds={allAlertIds}
-          alertsById={forecastResponse?.alertsById}
-          now={now}
-          backToTop
-          byHazard
-          groupAbove={1}
-        />
-      ) : (
-        // The full grid: by region, in the grid's order
-        <GridAlerts
-          regions={visibleRegions}
-          alertsById={forecastResponse?.alertsById}
-          alertIds={listedAlertIds || []}
-          now={now}
-        />
-      )}
+      {/* By place, in the grid's order; a place's bolt opens its own */}
+      <GridAlerts
+        regions={visibleRegions}
+        alertsById={forecastResponse?.alertsById}
+        alertIds={listedAlertIds || []}
+        now={now}
+      />
     </div>
   );
 

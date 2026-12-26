@@ -163,7 +163,7 @@ them in the way that fits it:
 
 | View                      | Alert days / rows                                            | Alert text                                           |
 | ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
-| Home grid                 | Whole cell tinted red; one red bolt per place                | One line after the grid's last row, tap for regions  |
+| Home grid                 | Whole cell tinted red; one red bolt per place                | One line after the grid's last row, tap for places   |
 | Date page                 | Red alert letters in the first column of the row             | One-line summaries at the top, tap to open           |
 | Location page             | Covered days tinted; letters in the first column             | One box at the top (what, until when), tap to open   |
 | Location-day page         | Day-strip chips tinted                                       | That day's alerts in one box at the top              |
@@ -182,15 +182,14 @@ them in the way that fits it:
   one red bolt (`AlertMark` in `alerts/AlertLetter`; muted once all have
   ended) instead of a letter per alert, its alert days are tinted, and
   the list under the grid is one line, "16 weather alerts · until Sat
-  6pm" (one alert: just that alert). A tap lists one row per region with
-  alerts, in the grid's order and named like its headings, so a row is
-  easy to match to the grid (`alerts/GridAlerts`): what the alerts are,
-  each hazard once by its most serious kind still in effect
-  (`alertHazard`, `kindRank`), then the latest end and its places
-  ("until Sat 11am · Everett, Seattle, North Bend", "and 2 more" after
-  three). A row opens the region's own grid; a place's bolt opens the
-  list at its region. No letters and no alert text on that list: the
-  date and place pages have the details.
+  6pm" (one alert: its name). A tap lists one row per place with alerts,
+  in the grid's order and by its name, so a row is easy to match to the
+  grid (`alerts/GridAlerts`): what its alerts are, each hazard once by
+  its most serious kind still in effect (`alertHazard`, `kindRank`), and
+  "until Sat 11am · 3 alerts". A row opens that place's alerts (its own
+  area, a tap for the full text), one place at a time; a place's bolt
+  opens the list at just that place. No letters on that list. A
+  one-region grid lists the same way.
 - The date, location and location-day pages put two or more alerts in
   one box too (`groupAbove={1}`): "3 weather alerts · until Sat 6pm" over
   what they are, each hazard once by its most serious kind still in
@@ -213,7 +212,7 @@ them in the way that fits it:
   widening it.
 - A one-region grid (`/?region=…`) lists only the alerts of its own
   locations, and has no alerts column when they have none.
-- A letter (or the grid's bolt) jumps to its alert in place (`utils/alertLink.ts`): no router
+- A letter (or the grid's bolt, to its place) jumps to its alert in place (`utils/alertLink.ts`): no router
   navigation, so the page doesn't re-render.
 - An alert that has ended loses its tint at that moment (`useAlertClock`).
   Its letter stays, muted and struck through, and its summary reads

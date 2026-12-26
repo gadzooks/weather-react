@@ -12,6 +12,7 @@ import { nearPlaceShort } from '../../../api/nwsPlace';
 import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import DayCell from './DayCell';
 import { AlertMark } from '../alerts/AlertLetter';
+import { placeAlertsId } from '../alerts/GridAlerts';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
 
 /** "My location" names the nearest town once it is known ("Near North Bend") */
@@ -61,6 +62,7 @@ function Location({
               .map((id) => alertProps.alertsById?.[id])
               .filter((a): a is AlertInterface => !!a)}
             now={now}
+            target={placeAlertsId(location.name)}
           />
         </td>
       )}
