@@ -149,7 +149,7 @@ function HourlyForecastPage() {
   }
 
   const dayAlerts = useMemo(() => {
-    const ours = date ? alertsForDate(alertIds, alertsById, date) : [];
+    const ours = date ? alertsForDate(alertIds, alertsById, date, now) : [];
     // Short-lived warnings may be newer than our forecast
     const live = detail.forecast?.alerts?.filter(
       (a) => !isAlertExpired(a, now),

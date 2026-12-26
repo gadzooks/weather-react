@@ -47,15 +47,6 @@ td.weekend.alert-for-this-day,
   font-variant-numeric: tabular-nums;
 }
 
-// An alert that has ended: quiet, struck through, still a link
-.alert-letter--expired,
-a.alert-icon.alert-icon--expired {
-  color: var(--color-text-secondary, #b4b9c9);
-  text-decoration: line-through;
-  text-shadow: none;
-  font-weight: 600;
-}
-
 // The home grid's one mark per place with alerts (alerts/AlertLetter
 // AlertMark): the whole cell height is the tap target
 .alert-mark {
@@ -67,8 +58,4 @@ a.alert-icon.alert-icon--expired {
   font-size: 1rem;
   text-decoration: none;
   touch-action: manipulation;
-
-  &--expired {
-    opacity: 0.45;
-  }
 }

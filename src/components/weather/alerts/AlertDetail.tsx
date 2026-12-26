@@ -421,6 +421,25 @@ export function byHazardOf(alerts: AlertInterface[]): AlertInterface[][] {
   return [...hazards.values()];
 }
 
+/** "Winter Storm Warning, High Wind Watch": each hazard once, by its most
+ * serious kind */
+export function hazardNames(alerts: AlertInterface[]): string {
+  return byHazardOf(alerts)
+    .map(
+      (group) =>
+        group.reduce((a, b) => (kindRank(b.event) < kindRank(a.event) ? b : a))
+          .event,
+    )
+    .join(', ');
+}
+
+/** "until Sat 6pm", the latest end */
+export function untilLatest(alerts: AlertInterface[]): string {
+  return alertUntil(
+    alerts.reduce((a, b) => (b.endsEpoch > a.endsEpoch ? b : a)),
+  );
+}
+
 /**
  * All the alerts as one line, "3 weather alerts · until Sat 6pm" (and, with
  * `named`, what they are: "Winter Storm Warning, High Wind Watch"); a tap
@@ -428,7 +447,6 @@ export function byHazardOf(alerts: AlertInterface[]): AlertInterface[][] {
  */
 export function AlertsBox({
   alerts,
-  now,
   open,
   onToggle,
   named,
@@ -436,28 +454,15 @@ export function AlertsBox({
   children,
 }: {
   alerts: AlertInterface[];
-  now: number;
   open: boolean;
   onToggle: () => void;
   named: boolean;
   showBackToTop: boolean;
   children: ReactNode;
 }) {
-  const active = alerts.filter((a) => !isAlertExpired(a, now));
-  const last = (active.length ? active : alerts).reduce((a, b) =>
-    b.endsEpoch > a.endsEpoch ? b : a,
-  );
-  // Each hazard by its most serious kind still in effect
-  const names = byHazardOf(active.length ? active : alerts)
-    .map(
-      (group) =>
-        group.reduce((a, b) => (kindRank(b.event) < kindRank(a.event) ? b : a))
-          .event,
-    )
-    .join(', ');
   return (
     <div className='alert-details alert-warning'>
-      <div className={`alert alert-group${active.length ? '' : ' expired'}`}>
+      <div className='alert alert-group'>
         <button
           type='button'
           className='alert-summary'
@@ -471,12 +476,8 @@ export function AlertsBox({
                 ? alerts[0].event
                 : `${alerts.length} weather alerts`}
             </span>
-            <span className='till'>
-              {active.length
-                ? alertUntil(last)
-                : formatAlertExpiry(last.endsEpoch)}
-            </span>
-            {named && <span className='alert-area'>{names}</span>}
+            <span className='till'>{untilLatest(alerts)}</span>
+            {named && <span className='alert-area'>{hazardNames(alerts)}</span>}
           </span>
           <span className='alert-chevron' aria-hidden='true' />
         </button>
@@ -496,9 +497,10 @@ function AlertDetail({
   groupAbove = Infinity,
   place,
 }: AlertDetailProps) {
+  // Ended alerts go (useAlertClock re-renders the page when one ends)
   const alerts = (allAlertIds || [])
     .map((id) => alertsById?.[id])
-    .filter((a): a is AlertInterface => !!a);
+    .filter((a): a is AlertInterface => !!a && !isAlertExpired(a, now));
   const idsKey = alerts.map((a) => a.id).join('\n');
   const [groupOpen, setGroupOpen] = useState(() =>
     alerts.some((a) => hashIs(a.id)),
@@ -541,7 +543,6 @@ function AlertDetail({
   return (
     <AlertsBox
       alerts={alerts}
-      now={now}
       open={groupOpen}
       onToggle={() => setGroupOpen((v) => !v)}
       named

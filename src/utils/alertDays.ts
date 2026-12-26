@@ -39,12 +39,15 @@ export function alertsForDate(
   alertIds: string[] | undefined,
   alertsById: AlertsById | null | undefined,
   date: string,
+  /** Given: leave out alerts that have ended by then (ms) */
+  now?: number,
 ): AlertInterface[] {
   if (!alertIds?.length || !alertsById) return [];
   return alertIds
     .map((id) => alertsById[id])
     .filter((alert): alert is AlertInterface => {
       if (!alert?.endsEpoch) return false;
+      if (now !== undefined && isAlertExpired(alert, now)) return false;
       return date <= localDay(alert.endsEpoch);
     });
 }
@@ -67,10 +70,8 @@ export function alertDayFlags(
   dates: string[],
   now: number = Date.now(),
 ): boolean[] {
-  return dates.map((date) =>
-    alertsForDate(alertIds, alertsById, date).some(
-      (alert) => !isAlertExpired(alert, now),
-    ),
+  return dates.map(
+    (date) => alertsForDate(alertIds, alertsById, date, now).length > 0,
   );
 }
 

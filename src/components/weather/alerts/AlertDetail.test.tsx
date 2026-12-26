@@ -275,3 +275,37 @@ it("on a place's page, puts its alerts in one box that says what and until when"
   ];
   expect(letters.map((l) => l.textContent)).toEqual(['A', 'B', 'C']);
 });
+
+it('hides alerts that have ended', () => {
+  const ended = {
+    ...alertsById.a1,
+    id: 'old',
+    event: 'Freezing Fog Advisory',
+    endsEpoch: Date.now() / 1000 - 60,
+  };
+  render(
+    <AlertDetail
+      alertsById={{ ...alertsById, old: ended }}
+      allAlertIds={['old', 'a1']}
+      groupAbove={1}
+    />,
+  );
+  // One alert left: shown as itself, not "2 weather alerts"
+  expect(
+    screen.getByRole('button', { name: /Winter Weather Advisory/ }),
+  ).toBeTruthy();
+  expect(screen.queryByText(/Freezing Fog/)).toBeNull();
+  expect(screen.queryByText(/weather alerts/)).toBeNull();
+});
+
+it('renders nothing when every alert has ended', () => {
+  const { container } = render(
+    <AlertDetail
+      alertsById={{
+        a1: { ...alertsById.a1, endsEpoch: Date.now() / 1000 - 60 },
+      }}
+      allAlertIds={['a1']}
+    />,
+  );
+  expect(container.innerHTML).toBe('');
+});

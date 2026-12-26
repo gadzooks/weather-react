@@ -141,7 +141,7 @@ function DateDetail() {
 
   // Alerts in effect on each day, anywhere (ended ones don't flash)
   const alertDays = alertDayFlags(allAlertIds, alertsById, allDates, now);
-  const todaysAlertIds = alertsForDate(allAlertIds, alertsById, date).map(
+  const todaysAlertIds = alertsForDate(allAlertIds, alertsById, date, now).map(
     (a) => a.id,
   );
   // Each region's places with a forecast this day; with a filter on, only
@@ -171,7 +171,8 @@ function DateDetail() {
   const hasAlertColumn = shownRegions.some((r) =>
     r.rows.some(
       ({ location }) =>
-        alertsForDate(location.alertIds || [], alertsById, date).length > 0,
+        alertsForDate(location.alertIds || [], alertsById, date, now).length >
+        0,
     ),
   );
 
@@ -358,7 +359,12 @@ function DateRow({
   const navigate = useNavigate();
   const slug = toSlug(location.description);
   // Alerts here today: their letters (as on the home grid) open them
-  const dayAlerts = alertsForDate(location.alertIds || [], alertsById, date);
+  const dayAlerts = alertsForDate(
+    location.alertIds || [],
+    alertsById,
+    date,
+    now,
+  );
   const score = hikeScore(day);
   const rain = Math.round(day.precipprob);
 

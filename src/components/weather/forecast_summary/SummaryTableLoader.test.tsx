@@ -174,6 +174,19 @@ describe('alerts', () => {
     expect(container.querySelectorAll('.grid-alerts__place')).toHaveLength(2);
   });
 
+  it('hides alerts that have ended: no bolt, no list line', () => {
+    const ended = {
+      ...forecast,
+      alertsById: {
+        ...forecast.alertsById,
+        a1: { ...forecast.alertsById.a1, endsEpoch: Date.now() / 1000 - 60 },
+      },
+    };
+    const { container } = renderPage('/', ended);
+    expect(container.querySelectorAll('.alert-mark')).toHaveLength(1);
+    expect(listed(container)).toEqual([['', 'High Wind']]);
+  });
+
   it("shows only a place's alerts from its bolt", () => {
     const { container } = renderPage('/', forecast);
     const bolts = container.querySelectorAll('.alert-mark');

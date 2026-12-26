@@ -409,9 +409,9 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   a place, from there or its bolt, shows only its own alerts, in full,
   with just its own area (`AlertItem` `startOpen`, `ownAreaOnly`).
   The location, location-day and date pages put two or more alerts in
-  one box too ("3 weather alerts · until …" over what they are). Ended alerts lose the tint (`alertDayFlags(..., now)`,
-  `useAlertClock` re-renders when the next one ends); their letters show
-  muted and struck through.
+  one box too ("3 weather alerts · until …" over what they are). Ended alerts are hidden everywhere: tint, letters,
+  bolt and lists (`alertsForDate(..., now)`, `alertDayFlags(..., now)`;
+  `useAlertClock` re-renders when the next one ends).
 
 ### Day and location page navigation
 
