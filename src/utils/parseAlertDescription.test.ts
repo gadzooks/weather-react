@@ -1,6 +1,7 @@
 import {
   alertArea,
   parseAlertDescription,
+  sentenceCase,
   toTitleCase,
 } from './parseAlertDescription';
 
@@ -134,10 +135,15 @@ describe('alertArea', () => {
     ).toBe('Foothills and Valleys of Central King County');
   });
 
-  it('puts all-caps text in sentence case', () => {
+  it('puts an all-caps place name in title case', () => {
     expect(alertArea('* WHAT...SNOW.\n* WHERE...THE OLYMPICS.')).toBe(
-      'The olympics',
+      'The Olympics',
     );
+    expect(
+      alertArea(
+        '* WHAT...WIND.\n* WHERE...FOOTHILLS AND VALLEYS OF PIERCE AND SOUTHERN KING COUNTIES.',
+      ),
+    ).toBe('Foothills and Valleys of Pierce and Southern King Counties');
   });
 
   it('drops "zone" and cuts a long list short', () => {
@@ -164,5 +170,19 @@ describe('alertArea', () => {
   it('is null without a WHERE', () => {
     expect(alertArea('Strong winds today.')).toBeNull();
     expect(alertArea(undefined)).toBeNull();
+  });
+});
+
+describe('sentenceCase', () => {
+  it('lowers all-caps text, keeping days, months, time zones and roads', () => {
+    expect(
+      sentenceCase('UNTIL 6 PM PST SATURDAY. CLOSURES ON I-90 IN DECEMBER.'),
+    ).toBe('Until 6 pm PST Saturday. Closures on I-90 in December.');
+  });
+
+  it('leaves text in normal case as written', () => {
+    expect(sentenceCase('Through Saturday at Snoqualmie Pass.')).toBe(
+      'Through Saturday at Snoqualmie Pass.',
+    );
   });
 });

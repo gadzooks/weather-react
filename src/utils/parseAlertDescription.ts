@@ -21,20 +21,61 @@ const SECTION_RE =
 
 // NWS used to write alerts in ALL CAPS; now it writes them in normal case.
 // Keep normal case as written (place names, "Saturday", "I-90"); only
-// all-caps text becomes a sentence.
-function cleanSectionText(raw: string): string {
-  const joined = raw
-    .trim()
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join(' ')
-    .replace(/\s+/g, ' ');
+// all-caps text is lowered, keeping the capitals we can be sure of.
+const DAY_MONTH_RE =
+  /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december)\b/g;
+// Time zones, agencies and roads ("PST", "NWS", "I-90", "US-2", "SR-20")
+const UPPER_RE =
+  /\b(p[sd]t|m[sd]t|c[sd]t|e[sd]t|ak[sd]t|hst|utc|nws|noaa|wsdot|(?:i|us|sr)-\d+)\b/g;
+const capitalize = (word: string) =>
+  word.charAt(0).toUpperCase() + word.slice(1);
 
-  if (!joined) return '';
-  if (joined !== joined.toUpperCase()) return joined;
-  const lower = joined.toLocaleLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
+/** All-caps text as sentences: "UNTIL 6 PM PST SATURDAY." → "Until 6 pm PST
+ * Saturday."; text in normal case comes back as written */
+export function sentenceCase(text: string): string {
+  if (text !== text.toUpperCase()) return text;
+  return text
+    .toLocaleLowerCase()
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_, before, c) => before + c.toUpperCase())
+    .replace(DAY_MONTH_RE, capitalize)
+    .replace(UPPER_RE, (word) => word.toUpperCase());
+}
+
+// Words a place name keeps lower case ("Foothills and Valleys of Pierce")
+const SMALL_WORDS = new Set([
+  'a',
+  'an',
+  'and',
+  'at',
+  'in',
+  'of',
+  'on',
+  'or',
+  'the',
+  'to',
+]);
+
+/** An all-caps place name in title case: "CASCADES OF PIERCE AND LEWIS
+ * COUNTIES" → "Cascades of Pierce and Lewis Counties" */
+function placeCase(text: string): string {
+  if (text !== text.toUpperCase()) return text;
+  return text
+    .toLocaleLowerCase()
+    .replace(/[a-z][a-z']*/g, (word, at: number) =>
+      at > 0 && SMALL_WORDS.has(word) ? word : capitalize(word),
+    );
+}
+
+function cleanSectionText(raw: string): string {
+  return sentenceCase(
+    raw
+      .trim()
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' '),
+  );
 }
 
 export function toTitleCase(label: string): string {
@@ -73,7 +114,7 @@ const STATE_RE = /^In [A-Z][a-z]+(?: [A-Z][a-z]+)?, /;
  * Valleys of Central King County"; no "zone", long lists cut short), or
  * null. NWS issues one alert per group of zones, so the same event can be
  * listed twice; this tells them apart. All-caps text (older alerts) comes
- * back in sentence case.
+ * back in title case.
  */
 export function alertArea(description: string | undefined): string | null {
   if (!description) return null;
@@ -86,6 +127,8 @@ export function alertArea(description: string | undefined): string | null {
     .replace(/\.+$/, '')
     .replace(/ zones?$/i, '');
   if (!text) return null;
+  // Older alerts are all caps: place names in title case
+  text = placeCase(text);
   // Across a state line: "In Oregon, Northern Blue Mountains of Oregon. In
   // Washington, Northwest Blue Mountains" → the areas, without the states
   if (STATE_RE.test(text)) {
@@ -100,7 +143,5 @@ export function alertArea(description: string | undefined): string | null {
   if (text.length > AREA_MAX && parts.length > 1) {
     text = `${parts[0]}, and more`;
   }
-  if (text !== text.toUpperCase()) return text;
-  const lower = text.toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
+  return text;
 }

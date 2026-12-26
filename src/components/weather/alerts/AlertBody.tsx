@@ -11,10 +11,10 @@ import type {
   AlertInterface,
 } from '../../../interfaces/AlertInterface';
 import { isPassAlertId } from '../../../features/forecast/passAlerts';
-import convertToSentence from '../../../utils/string';
 import {
   alertArea,
   parseAlertDescription,
+  sentenceCase,
   toTitleCase,
   type ParsedAlertSection,
 } from '../../../utils/parseAlertDescription';
@@ -58,17 +58,15 @@ function splitText(description: string | undefined) {
   };
 }
 
-/** Text that isn't in NWS's "* WHAT..." form */
+/** Text that isn't in NWS's "* WHAT..." form: its lines as sentences */
 function PlainText({ description }: { description: string | undefined }) {
-  return (
-    <div className='details'>
-      {(description || '')
-        .toLocaleLowerCase()
-        .split('\n')
-        .map((line) => convertToSentence(line))
-        .join('.')}
-    </div>
-  );
+  const text = (description || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => (/[.!?]$/.test(line) ? line : `${line}.`))
+    .join(' ');
+  return <div className='details'>{sentenceCase(text)}</div>;
 }
 
 /** "More: impacts, what to do" (the hidden sections), one tap away */
