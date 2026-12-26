@@ -126,6 +126,11 @@ headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
   the bottom (toasts) sits above it. iOS can leave an installed app's
   viewport short, lifting the bar off the bottom; `utils/viewportHeal.ts`
   puts it back.
+- **Sheets**: the filter sheet rises from the bottom, the Settings drawer
+  from the right; a tap outside, Escape, or Filter / Settings in the bar
+  again closes them, and the filter sheet also drags down by its grab bar,
+  as on iOS. While one is open the page under it is out of reach (`inert`),
+  except the bottom bar. Both clear the insets in landscape too.
 - **Page header** (`common/DayNavHeader`): a breadcrumb trail
   (`common/Breadcrumbs`, compact: "⌂ › North Cascades", 0.9rem, every
   crumb a link in semibold accent, separators in muted text, not faded;

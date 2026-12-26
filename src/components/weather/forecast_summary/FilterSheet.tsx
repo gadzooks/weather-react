@@ -2,13 +2,15 @@
 // Bottom sheet for weather criteria. Changes apply live so the grid and the
 // match count update while adjusting.
 
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   CRITERIA_PRESETS,
   EMPTY_CRITERIA,
   type WeatherCriteria,
 } from '../../../utils/weatherFilter';
+import useModal from '../../../utils/useModal';
+import useDragToDismiss from '../../../utils/useDragToDismiss';
 import './FilterSheet.scss';
 
 interface FilterSheetProps {
@@ -92,14 +94,9 @@ function FilterSheet({
   countText,
   showText,
 }: FilterSheetProps) {
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useModal(isOpen, sheetRef, onClose);
+  const drag = useDragToDismiss(sheetRef, onClose);
 
   const set = (patch: Partial<WeatherCriteria>) =>
     onChange({ ...criteria, ...patch });
@@ -113,16 +110,22 @@ function FilterSheet({
       aria-hidden={!isOpen}
     >
       <div
+        ref={sheetRef}
         className='filter-sheet'
         role='dialog'
+        aria-modal='true'
         aria-label='Filter by weather'
+        tabIndex={-1}
       >
-        <div className='filter-sheet__grabber' />
-        <div className='filter-sheet__header'>
-          <h2>Filter by weather</h2>
-          <span className='filter-sheet__count' aria-live='polite'>
-            {countText}
-          </span>
+        {/* Drag down here to close */}
+        <div className='filter-sheet__handle' {...drag}>
+          <div className='filter-sheet__grabber' />
+          <div className='filter-sheet__header'>
+            <h2>Filter by weather</h2>
+            <span className='filter-sheet__count' aria-live='polite'>
+              {countText}
+            </span>
+          </div>
         </div>
 
         <div className='filter-sheet__body'>

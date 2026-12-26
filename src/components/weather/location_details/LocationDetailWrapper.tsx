@@ -19,7 +19,7 @@ import type { ForecastDates } from '../../../interfaces/ForecastResponseInterfac
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
 import { usePageNavigation } from '../../../utils/useDayNavigation';
 import { PullToRefresh } from '../../ui/PullToRefresh';
-import { reloadWebcams } from '../webcams/Webcams';
+import { reloadWebcams } from '../webcams/reloadWebcams';
 import LocationDetail from './LocationDetail';
 import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import { ageText } from '../my_location/MyLocation';

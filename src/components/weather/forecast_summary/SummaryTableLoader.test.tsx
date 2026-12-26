@@ -1,5 +1,5 @@
 // The one-region page (/?region=…): its tabs and alerts
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -54,12 +54,20 @@ function renderRegion(name: string, query = '') {
   });
 }
 
-it.each(Object.keys(WEBCAMS_BY_REGION))('has a Cams tab in %s', (name) => {
-  const { container } = renderRegion(name);
-  fireEvent.click(screen.getByRole('button', { name: 'Cams' }));
-  expect(container.querySelectorAll('.webcams img').length).toBeGreaterThan(0);
-  expect(container.querySelector('.summary-grid')).toBeNull();
-});
+it.each(Object.keys(WEBCAMS_BY_REGION))(
+  'has a Cams tab in %s',
+  async (name) => {
+    const { container } = renderRegion(name);
+    fireEvent.click(screen.getByRole('button', { name: 'Cams' }));
+    // The tab's code loads when first opened
+    await waitFor(() =>
+      expect(container.querySelectorAll('.webcams img').length).toBeGreaterThan(
+        0,
+      ),
+    );
+    expect(container.querySelector('.summary-grid')).toBeNull();
+  },
+);
 
 it('has no Cams tab where the region has no cameras', () => {
   renderRegion('cities');

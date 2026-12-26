@@ -31,8 +31,9 @@ links here.
   "No hourly data available for <date>" instead of the page.
 - **A headless browser has no notch.** `env(safe-area-inset-*)` is always 0
   there, which is how the Settings header ended up under the Dynamic Island
-  unseen. Use `--safe-top` / `--safe-bottom` (src/index.css) instead of
-  `env()`; `yarn test:iphone` sets them to an iPhone 16 Pro Max's. Its WebKit
+  unseen. Use `--safe-top` / `--safe-bottom` / `--safe-left` /
+  `--safe-right` (src/index.css) instead of `env()`; `yarn test:iphone` sets
+  them to an iPhone 16 Pro Max's, upright and turned to landscape. Its WebKit
   needs `yarn playwright install webkit` after a Playwright upgrade, and
   desktop WebKit draws the app's 12px scrollbars (iOS doesn't), so the test
   hides them.
@@ -46,6 +47,27 @@ links here.
   `position: fixed` on html) doesn't fix it. `utils/viewportHeal.ts` hides
   `#root` for one reflow, which makes WebKit measure again; it only runs in
   an iOS standalone app and can only be checked on a phone.
+
+- **Measure a sheet only once it has slid in.** The filter sheet and the
+  Settings drawer animate for 250 ms, so a test that measures right after
+  the tap sees them half off screen (a drawer at x = 1100 on a 956-wide
+  page looks like sideways overflow). `e2e/iphone` waits with `settled()`
+  (no running animations).
+- **Safari doesn't focus a button you tap**, so a test of "focus goes back
+  to the opener" must open it from the keyboard (`focus()` then Enter).
+- **`focus()` does nothing on an element that is still `visibility:
+hidden`**, which is what a `visibility` transition gives on its first
+  frame. The sheets' backdrops show at once on open and hide only after the
+  fade (`visibility 0s 250ms`), so `useModal` can move focus in.
+
+## Code splitting
+
+- **Importing anything from a lazy page puts the page in the main bundle.**
+  `Region.tsx` once imported `webcamsPath` from `RegionWebcamsPage`, so the
+  "lazy" webcams page and all the camera code loaded with the grid. Keep
+  helpers that eager code needs in `model/` or `utils/`
+  (`model/webcams.ts` `webcamsPath`, `webcams/reloadWebcams.ts`), and after
+  a change check `yarn build` still lists the page as its own chunk.
 
 ## Formatting and checks
 

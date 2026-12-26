@@ -9,6 +9,8 @@
 // learn/photosmultimedia/webcams.htm. If a camera goes dark, find its new URL
 // there.
 
+import { toSlug } from '../utils/slug';
+
 export interface Webcam {
   /** What the camera shows, e.g. "Snoqualmie Pass summit" */
   label: string;
@@ -172,3 +174,7 @@ export const WEBCAMS_BY_REGION: Record<string, Webcam[]> = {
 export function regionWebcams(regionName: string | undefined): Webcam[] {
   return (regionName && WEBCAMS_BY_REGION[regionName]) || [];
 }
+
+/** The page with a region's cameras (RegionWebcamsPage) */
+export const webcamsPath = (regionDescription: string) =>
+  `/cams/${toSlug(regionDescription)}`;

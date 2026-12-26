@@ -25,6 +25,7 @@ import JustUpdated from '../../ui/JustUpdated';
 import WebcamCarousel from './WebcamCarousel';
 import WebcamPicture from './WebcamPicture';
 import './Webcams.scss';
+import { RELOAD_EVENT } from './reloadWebcams';
 
 /** How often camera images reload (WSDOT and NPS update every few minutes) */
 export const WEBCAM_REFRESH_MS = 5 * 60 * 1000;
@@ -121,12 +122,6 @@ function useReloadFeedback(reload: () => number) {
 
   return { isReloading, reloadStamp, onReload, onSettled };
 }
-
-const RELOAD_EVENT = 'webcams-reload';
-
-/** Reload the pictures of the cameras on screen (pull to refresh) */
-export const reloadWebcams = () =>
-  window.dispatchEvent(new Event(RELOAD_EVENT));
 
 interface WebcamsProps {
   cams: Webcam[];

@@ -18,16 +18,13 @@ import {
 } from '../../../utils/useDayNavigation';
 import DayNavHeader from '../common/DayNavHeader';
 import { regionPath } from '../../../utils/region';
-import { reloadWebcams } from './Webcams';
+import { reloadWebcams } from './reloadWebcams';
 import CamsWithPasses from './CamsWithPasses';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import { usePageTitle } from '../../../utils/usePageTitle';
 import './RegionWebcamsPage.scss';
 
 /** Path of a region's webcams page */
-export const webcamsPath = (regionDescription: string) =>
-  `/cams/${toSlug(regionDescription)}`;
-
 function RegionWebcamsPage() {
   const dispatch = useAppDispatch();
   const { regionSlug } = useParams<{ regionSlug: string }>();

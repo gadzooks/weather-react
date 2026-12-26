@@ -77,9 +77,10 @@ function BottomNav({
     onOpenFilter();
   };
 
-  // A portal keeps position: fixed clear of any transformed parent
+  // A portal keeps position: fixed clear of any transformed parent. It stays
+  // usable over the sheets: Filter or Settings again closes them.
   return createPortal(
-    <nav className='bottom-nav' aria-label='Main'>
+    <nav className='bottom-nav' aria-label='Main' data-modal-keep=''>
       <button
         type='button'
         className='bottom-nav__item'
