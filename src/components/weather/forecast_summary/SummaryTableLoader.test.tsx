@@ -152,46 +152,45 @@ describe('alerts', () => {
     expect(listed(container)).toHaveLength(1);
     fireEvent.click(line);
     // One row per place with alerts, in the grid's order, by its name
-    const rows = () => [...container.querySelectorAll('.grid-alerts__place')];
+    const rows = [...container.querySelectorAll('.grid-alerts__place')];
     expect(
-      rows().map((r) => r.querySelector('.alert-event')?.textContent),
+      rows.map((r) => r.querySelector('.alert-event')?.textContent),
     ).toEqual(['north', 'south']);
-    expect(rows()[0].textContent).toMatch(/Flood Watch.*until/);
-    // A row opens that place's alerts, one place at a time
-    const opened = () =>
-      [
-        ...container.querySelectorAll(
-          '.grid-alerts__place .alert-group__list .alert-event',
-        ),
-      ].map((e) => e.textContent);
-    fireEvent.click(rows()[0].querySelector('button') as HTMLElement);
-    expect(opened()).toEqual(['Flood Watch']);
-    fireEvent.click(rows()[1].querySelector('button') as HTMLElement);
-    expect(opened()).toEqual(['High Wind']);
+    expect(rows[0].textContent).toMatch(/Flood Watch.*until/);
+    // A place shows only its own alerts, in full
+    fireEvent.click(rows[1].querySelector('button') as HTMLElement);
+    expect(container.querySelectorAll('.grid-alerts__place')).toHaveLength(0);
+    const shown = [...container.querySelectorAll('.alert-group__list .alert')];
+    expect(
+      shown.map((a) => a.querySelector('.alert-event')?.textContent),
+    ).toEqual(['High Wind']);
+    expect(
+      shown[0].querySelector('.alert-summary')?.getAttribute('aria-expanded'),
+    ).toBe('true');
+    // And back to all of them
+    fireEvent.click(
+      screen.getByRole('button', { name: 'All 2 weather alerts' }),
+    );
+    expect(container.querySelectorAll('.grid-alerts__place')).toHaveLength(2);
   });
 
-  it("opens just a place's alerts from its bolt", () => {
+  it("shows only a place's alerts from its bolt", () => {
     const { container } = renderPage('/', forecast);
     const bolts = container.querySelectorAll('.alert-mark');
     expect(bolts).toHaveLength(2);
     fireEvent.click(bolts[1]);
+    expect(listed(container)[0][1]).toBe('south');
     expect(
-      screen
-        .getByRole('button', { name: /2 weather alerts/ })
-        .getAttribute('aria-expanded'),
-    ).toBe('true');
-    const expanded = [
-      ...container.querySelectorAll(
-        '.grid-alerts__place > .alert-summary[aria-expanded="true"] .alert-event',
+      [...container.querySelectorAll('.alert-group__list .alert-event')].map(
+        (e) => e.textContent,
       ),
-    ].map((e) => e.textContent);
-    expect(expanded).toEqual(['south']);
-    expect(
-      [
-        ...container.querySelectorAll(
-          '.alert-group__list .alert-group__list .alert-event',
-        ),
-      ].map((e) => e.textContent),
     ).toEqual(['High Wind']);
+    // Its line closes it, back to the one line
+    fireEvent.click(
+      container.querySelector('.all-alerts .alert-summary') as HTMLElement,
+    );
+    expect(
+      screen.getByRole('button', { name: /2 weather alerts/ }),
+    ).toBeTruthy();
   });
 });
