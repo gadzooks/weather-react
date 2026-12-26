@@ -1,0 +1,294 @@
+// summary-table/_responsive.scss: Phone, small phone, tablet and desktop sizes; OLED, contrast, motion, safe areas
+// Loaded in order by SummaryTable.scss; the order matters.
+
+// ============================================
+// Mobile Optimizations (iPhone Primary Target)
+// ============================================
+
+// Base mobile styles (default, mobile-first) - iOS 4pt grid system
+@media (max-width: 768px) {
+  :root {
+    // iOS uses 4pt grid (4px, 8px, 12px, 16px) for consistent visual rhythm
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+  }
+
+  table.table {
+    font-size: 0.75rem;
+    white-space: nowrap;
+
+    // Improve scroll performance
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .styled-table {
+    th,
+    td {
+      // Add minimal horizontal padding for breathing room (iOS 4pt grid)
+      padding: 8px 4px;
+    }
+
+    td.location-name {
+      min-width: 95px;
+      width: 95px;
+      max-width: 110px;
+      font-size: 0.8em;
+      padding-left: 4px; // Breathing room following iOS 4pt grid
+      padding-right: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: sticky;
+      left: 0;
+      z-index: calc(
+        var(--z-sticky) + 3
+      ); // FIXED: Match desktop, higher than alerts
+      background: #242831;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    }
+
+    thead tr td.location-header {
+      min-width: 95px;
+      width: 95px;
+      max-width: 110px;
+      font-size: 0.65em;
+      padding-left: 4px; // iOS 4pt grid
+      padding-right: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: sticky;
+      left: 0;
+      z-index: calc(var(--z-sticky) + 6);
+      background: #2d323d;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    }
+
+    thead tr td.alerts-header,
+    td.alerts-cell {
+      min-width: 26px;
+      width: 26px;
+      padding: 4px; // iOS 4pt grid
+      background: #242831;
+    }
+
+    thead tr td.alerts-header {
+      background: #2d323d;
+      font-size: 1.1em;
+    }
+
+    // Adjust location offset for mobile alerts column width
+    thead tr td.alerts-header ~ td.location-header,
+    &[data-has-alerts] td.location-name {
+      left: 26px;
+    }
+  }
+
+  .weather-icon {
+    font-size: 1.1em; // Slightly larger for Pro Max visibility
+  }
+
+  .button-2 {
+    padding: 8px 4px; // iOS 4pt grid for touch targets
+    font-size: 11px;
+    min-height: 32px; // Improved touch target
+    margin: 1px 0; // Remove horizontal margin
+
+    &.left-arrow,
+    &.right-arrow {
+      padding: 8px 4px; // iOS 4pt grid
+      min-width: 32px;
+    }
+
+    &.forecast-date {
+      min-width: 36px;
+    }
+  }
+}
+
+// Extra small devices (iPhone SE, small phones) - Compact but still iOS-aligned
+@media (max-width: 390px) {
+  table.table {
+    font-size: 0.7em;
+  }
+
+  .weather-icon {
+    font-size: 1em; // Keep readable on small screens
+  }
+
+  .styled-table {
+    th,
+    td {
+      padding: 4px 2px; // Smaller but still comfortable
+    }
+
+    td.location-name {
+      min-width: 75px;
+      max-width: 90px;
+      font-size: 0.75em;
+      padding-left: 4px; // Maintain breathing room
+      padding-right: 2px;
+    }
+
+    thead tr td.location-header {
+      min-width: 75px;
+      max-width: 90px;
+      font-size: 0.6em;
+      padding-left: 4px;
+      padding-right: 2px;
+    }
+  }
+
+  .button-2 {
+    font-size: 10px;
+    padding: 4px 2px; // Smaller but iOS-aligned
+    min-height: 28px;
+    margin: 1px 0;
+  }
+}
+
+// Tablet (landscape, iPad)
+@media (min-width: 769px) and (max-width: 1023px) {
+  table.table {
+    font-size: 0.9rem;
+  }
+
+  .styled-table {
+    th,
+    td {
+      padding: 8px 2px;
+    }
+
+    td.location-name {
+      min-width: 140px;
+      max-width: 180px;
+    }
+  }
+
+  .weather-icon {
+    font-size: 1.5em;
+  }
+
+  .button-2 {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+// Desktop - Ultra compact view with column borders
+@media (min-width: 1024px) {
+  table.table {
+    font-size: 0.75rem; // Reduced from 0.8rem
+  }
+
+  .styled-table {
+    th,
+    td {
+      padding: 4px 0; // Zero horizontal padding
+      // Vertical borders between columns
+      border-left: 1px solid var(--color-border-subtle);
+
+      &:first-child {
+        border-left: none;
+      }
+    }
+
+    // Header row styling
+    thead td {
+      padding: 5px 0; // Zero horizontal padding
+      font-size: 0.8em; // Reduced from 0.85em
+    }
+
+    // Location columns - ultra compact
+    td.location-name,
+    thead tr td.location-header {
+      min-width: 100px; // Reduced from 130px
+      width: 100px; // Reduced from 130px
+      max-width: 120px; // Reduced from 150px
+      padding: 4px 2px; // Minimal horizontal padding
+      border-left: none;
+      border-right: 1px solid var(--color-border-medium);
+    }
+
+    // Alerts columns - ultra compact
+    thead tr td.alerts-header,
+    td.alerts-cell {
+      width: 28px; // Reduced from 35px
+      min-width: 28px; // Reduced from 35px
+      padding: 1px; // Reduced from 2px
+      border-left: none;
+      border-right: 1px solid var(--color-border-medium);
+    }
+
+    // Adjust location offset for desktop alerts column width
+    thead tr td.alerts-header ~ td.location-header,
+    &[data-has-alerts] td.location-name {
+      left: 28px; // Reduced from 35px
+    }
+  }
+
+  .weather-icon {
+    font-size: 1.1em; // Reduced from 1.3em
+  }
+
+  .button-2 {
+    padding: 3px 1px; // Minimal horizontal padding
+    font-size: 11px; // Reduced from 12px
+    min-height: 26px; // Reduced from 28px
+    min-width: 24px; // Reduced from 26px
+    margin: 1px 0; // Remove horizontal margin
+
+    &.left-arrow,
+    &.right-arrow {
+      padding: 3px 1px; // Minimal horizontal padding
+      min-width: 20px; // Reduced from 22px
+    }
+  }
+}
+
+// ============================================
+// Dark Mode Enhancements for OLED
+// ============================================
+
+// Very dark warm gray for OLED (avoid pure black for better eye comfort)
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-primary: #16181f;
+    --color-bg-surface: #1e2128;
+    --color-bg-elevated: #272b35;
+  }
+}
+
+// High contrast mode support
+@media (prefers-contrast: high) {
+  :root {
+    --color-border-subtle: rgba(255, 255, 255, 0.2);
+    --color-border-medium: rgba(255, 255, 255, 0.3);
+    --color-text-secondary: #d0d4f0;
+  }
+}
+
+// Reduced motion for accessibility
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// ============================================
+// iOS Safe Area Support
+// ============================================
+
+@supports (padding: env(safe-area-inset-left)) {
+  table.table {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .all-alerts {
+    padding-left: calc(var(--spacing-md) + env(safe-area-inset-left));
+    padding-right: calc(var(--spacing-md) + env(safe-area-inset-right));
+  }
+}

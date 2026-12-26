@@ -1,0 +1,42 @@
+// summary-table/_base.scss: the table, and its light theme
+// Loaded in order by SummaryTable.scss; the order matters.
+
+[data-theme='light'] td.weekend {
+  background: var(--color-weekend) !important;
+  box-shadow: none;
+  border-left: none;
+}
+
+[data-theme='light'] thead td.weekend-header {
+  color: #e65100;
+  border-bottom: 2px solid #ff6f00;
+}
+// Light theme header styling
+
+// ============================================
+// Base Table Styles - Mobile First
+// ============================================
+
+table.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8em; // Reduced from 0.9em for density
+  min-width: 100%;
+  background: var(--color-bg-primary);
+  box-shadow: none;
+  position: relative;
+
+  // Note: Overflow is handled by .table-wrapper, not the table itself
+  // This allows sticky positioning to work correctly
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+// Restore original table properties for light mode
+[data-theme='light'] table.table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  min-width: 400px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+}

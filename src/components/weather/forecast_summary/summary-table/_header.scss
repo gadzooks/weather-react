@@ -1,0 +1,352 @@
+// summary-table/_header.scss: Sticky header row and the date buttons in it
+// Loaded in order by SummaryTable.scss; the order matters.
+
+// ============================================
+// Table Header - Sticky & Glassmorphic
+// ============================================
+
+.styled-table {
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-sticky) + 5);
+
+    tr {
+      // iOS-style glassmorphic blur effect
+      backdrop-filter: saturate(180%) blur(10px);
+      -webkit-backdrop-filter: saturate(180%) blur(10px);
+      background: rgba(
+        45,
+        50,
+        61,
+        0.85
+      ); // Semi-transparent for blur to show through
+      // Softer shadow for iOS-native feel
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+  }
+
+  // Override for light mode
+  [data-theme='light'] & thead tr {
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    background: rgba(249, 214, 167, 0.9) !important;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+    color: #5a5040;
+  }
+
+  th,
+  td {
+    padding: 6px 4px; // Add minimal horizontal padding
+    text-align: center;
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background-color var(--transition-fast);
+  }
+
+  // Body location column - Sticky on horizontal scroll with iOS blur
+  td.location-name,
+  th:first-child {
+    position: sticky;
+    left: 0;
+    // iOS-style glassmorphic blur effect
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    background: rgba(36, 40, 49, 0.9); // Semi-transparent
+    text-align: left;
+    z-index: calc(var(--z-sticky) + 3);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    min-width: 110px;
+    width: 110px;
+    max-width: 130px;
+    padding-left: 4px; // iOS 4pt grid
+    padding-right: 4px;
+    font-weight: 500;
+    font-size: var(--font-size-location, 0.8rem);
+    color: var(--color-text-primary);
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+    min-width: 130px;
+    width: auto;
+    max-width: 180px;
+    padding-left: 6px;
+    padding-right: 8px;
+  }
+
+  // Alerts column in header (only when alerts are present)
+  thead tr td.alerts-header {
+    position: sticky;
+    left: 0;
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    background: rgba(45, 50, 61, 0.85);
+    z-index: calc(var(--z-sticky) + 7);
+    width: 28px;
+    min-width: 28px;
+    padding: 4px; // iOS 4pt grid
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    font-size: 1.2em;
+    color: red;
+  }
+
+  // Location header column - default position (no alerts) with iOS blur
+  thead tr td.location-header {
+    position: sticky;
+    left: 0;
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    background: rgba(45, 50, 61, 0.85);
+    z-index: calc(var(--z-sticky) + 6);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    text-align: left;
+    min-width: 130px;
+    width: auto;
+    max-width: 180px;
+    padding-left: 6px;
+    padding-right: 8px;
+    font-weight: 600;
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--color-text-secondary);
+  }
+
+  // Location header offset when alerts column is present (sibling selector)
+  thead tr td.alerts-header ~ td.location-header {
+    left: 28px;
+  }
+
+  // Body alerts column - sticky when alerts are present with iOS blur
+  td.alerts-cell {
+    position: sticky;
+    left: 0;
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    background: rgba(36, 40, 49, 0.9);
+    z-index: calc(var(--z-sticky) + 2);
+    width: 28px;
+    min-width: 28px;
+    padding: 4px; // iOS 4pt grid
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+  }
+
+  // Body location column offset when alerts are present (via data attribute)
+  &[data-has-alerts] td.location-name {
+    left: 28px;
+  }
+
+  // Override sticky column for light mode with blur
+  [data-theme='light'] & {
+    // Body location and alerts cells - semi-transparent white with blur
+    td.location-name,
+    td.alerts-cell,
+    th:first-child {
+      backdrop-filter: saturate(180%) blur(10px);
+      -webkit-backdrop-filter: saturate(180%) blur(10px);
+      background: rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.06);
+    }
+
+    // Header cells - semi-transparent tan with blur
+    thead tr td.alerts-header,
+    thead tr td.location-header {
+      backdrop-filter: saturate(180%) blur(10px);
+      -webkit-backdrop-filter: saturate(180%) blur(10px);
+      background: rgba(249, 214, 167, 0.9) !important;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.06);
+      color: #5a5040;
+    }
+  }
+}
+
+// ============================================
+// Date Navigation Buttons - Touch Optimized
+// ============================================
+
+.button-2 {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-block;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin: 1px;
+  padding: 6px 2px;
+  text-align: center;
+  // Fast transition for iOS-native tactile feedback
+  transition:
+    transform 0.1s ease-out,
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+  vertical-align: middle;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+
+  // Minimum touch target for iOS
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+
+  &:hover,
+  &:focus {
+    background: rgba(107, 155, 209, 0.12);
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+    transform: translateY(-1px);
+  }
+
+  // iOS-native scale transform for tactile press feedback
+  &:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease-out;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  // Weekend buttons - orange theme for visual distinction
+  &.weekend {
+    color: var(--color-weekend-accent, #ff9800);
+    border-color: rgba(255, 152, 0, 0.4);
+
+    &:hover,
+    &:focus {
+      background: rgba(255, 152, 0, 0.12);
+      border-color: var(--color-weekend-accent, #ff9800);
+      color: var(--color-weekend-accent, #ff9800);
+    }
+  }
+
+  // Date buttons - compact style
+  &.forecast-date {
+    background: rgba(107, 155, 209, 0.06);
+    color: var(--color-text-primary);
+    font-weight: 600;
+    border: 1px solid var(--color-accent-primary);
+    box-shadow: 0 0 8px var(--color-accent-glow);
+
+    &:hover {
+      box-shadow: 0 0 12px var(--color-accent-glow);
+    }
+
+    // Weekend selected dates - orange border and glow for visual distinction
+    &.weekend {
+      background: rgba(255, 152, 0, 0.06);
+      border: 1px solid var(--color-weekend-accent, #ff9800);
+      box-shadow: 0 0 8px var(--color-weekend-glow, rgba(255, 152, 0, 0.6));
+      color: var(--color-weekend-accent, #ff9800);
+
+      &:hover {
+        box-shadow: 0 0 12px var(--color-weekend-glow, rgba(255, 152, 0, 0.7));
+      }
+    }
+  }
+
+  // Arrow buttons - More compact
+  &.left-arrow,
+  &.right-arrow {
+    padding: 6px;
+    min-width: var(--touch-target-min);
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.03);
+
+    &:hover {
+      background: rgba(107, 155, 209, 0.15);
+    }
+
+    // Weekend arrow buttons - orange theme for visual distinction
+    &.weekend {
+      color: var(--color-weekend-accent, #ff9800);
+      border-color: rgba(255, 152, 0, 0.4);
+
+      &:hover {
+        background: rgba(255, 152, 0, 0.15);
+        border-color: var(--color-weekend-accent, #ff9800);
+        color: var(--color-weekend-accent, #ff9800);
+      }
+    }
+  }
+}
+
+// Override button styling for light mode
+[data-theme='light'] .button-2 {
+  background: rgba(51, 51, 51, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #333333;
+
+  &:hover,
+  &:focus {
+    background: rgba(51, 51, 51, 0.12);
+    border-color: #1976d2;
+    color: #1976d2;
+  }
+
+  // Weekend buttons - orange theme for light mode
+  &.weekend {
+    color: #e65100;
+    border-color: rgba(255, 111, 0, 0.3);
+
+    &:hover,
+    &:focus {
+      background: rgba(255, 152, 0, 0.12);
+      border-color: #ff6f00;
+      color: #e65100;
+    }
+  }
+
+  &.forecast-date {
+    background: rgba(25, 118, 210, 0.08);
+    border: 1px solid #1976d2;
+    box-shadow: none;
+    color: #333333;
+
+    &:hover {
+      background: rgba(25, 118, 210, 0.12);
+    }
+
+    // Weekend selected dates - orange theme for light mode
+    &.weekend {
+      background: rgba(255, 152, 0, 0.12);
+      border: 1px solid #ff6f00;
+      box-shadow: none;
+      color: #e65100;
+
+      &:hover {
+        background: rgba(255, 152, 0, 0.18);
+      }
+    }
+  }
+
+  &.left-arrow,
+  &.right-arrow {
+    background: rgba(51, 51, 51, 0.06);
+
+    &:hover {
+      background: rgba(25, 118, 210, 0.12);
+    }
+
+    // Weekend arrow buttons - orange theme for light mode
+    &.weekend {
+      color: #e65100;
+      border-color: rgba(255, 111, 0, 0.3);
+
+      &:hover {
+        background: rgba(255, 152, 0, 0.12);
+        border-color: #ff6f00;
+        color: #e65100;
+      }
+    }
+  }
+}
