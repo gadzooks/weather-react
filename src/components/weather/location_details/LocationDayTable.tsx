@@ -55,7 +55,7 @@ function LocationDayTable({
 }: LocationDayTableProps) {
   const bestScore = Math.max(...scores.map((sc) => sc.score));
   const dayAlerts = forecast.map((row) =>
-    alertsForDate(alertIds, alertsById, row.datetime),
+    alertsForDate(alertIds, alertsById, row.datetime, now),
   );
   // A narrow first column of alert letters, only when there are alerts
   const hasAlertColumn = dayAlerts.some((alerts) => alerts.length > 0);

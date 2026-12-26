@@ -50,6 +50,14 @@ describe('alertsForDate', () => {
     expect(alertsForDate(['storm'], null, '2026-12-15')).toEqual([]);
     expect(alertsForDate(['missing'], alertsById, '2026-12-15')).toEqual([]);
   });
+  it('leaves out alerts that have ended by now, when given', () => {
+    const now = epoch(2026, 12, 15, 23) * 1000; // after the wind ends
+    expect(
+      alertsForDate(['storm', 'wind'], alertsById, '2026-12-15', now).map(
+        (a) => a.id,
+      ),
+    ).toEqual(['storm']);
+  });
 });
 
 describe('alertsForDate with a later onset', () => {

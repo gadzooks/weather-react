@@ -9,12 +9,16 @@ import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { RegionInterface } from '../../../interfaces/RegionInterface';
-import { kindRank } from '../../../features/forecast/groupAlerts';
-import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
-import { formatAlertExpiry } from '../../../utils/date';
+import { isAlertExpired } from '../../../utils/alertDays';
 import { onAlertLink } from '../../../utils/alertLink';
 import { toSlug } from '../../../utils/slug';
-import { AlertItem, AlertsBox, BackToTop, byHazardOf } from './AlertDetail';
+import {
+  AlertItem,
+  AlertsBox,
+  BackToTop,
+  hazardNames,
+  untilLatest,
+} from './AlertDetail';
 
 export interface GridAlertsProps {
   /** The regions and places the grid shows, in its order */
@@ -29,37 +33,14 @@ export interface GridAlertsProps {
 export const placeAlertsId = (locationName: string) =>
   `alerts-for-${toSlug(locationName)}`;
 
-/** "Winter Storm Warning, High Wind Watch": each hazard once, by its most
- * serious kind still in effect */
-function hazardNames(alerts: AlertInterface[], now: number): string {
-  const active = alerts.filter((a) => !isAlertExpired(a, now));
-  return byHazardOf(active.length ? active : alerts)
-    .map(
-      (group) =>
-        group.reduce((a, b) => (kindRank(b.event) < kindRank(a.event) ? b : a))
-          .event,
-    )
-    .join(', ');
-}
-
-/** "until Sat 6pm" for the latest end still to come, else when it ended */
-function untilLine(alerts: AlertInterface[], now: number): string {
-  const active = alerts.filter((a) => !isAlertExpired(a, now));
-  const last = (active.length ? active : alerts).reduce((a, b) =>
-    b.endsEpoch > a.endsEpoch ? b : a,
-  );
-  return active.length
-    ? alertUntil(last)
-    : (formatAlertExpiry(last.endsEpoch) ?? '');
-}
-
 function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
   const listed = new Set(alertIds);
   const get = (ids: string[] | undefined) =>
     [...new Set(ids || [])]
       .filter((id) => listed.has(id))
       .map((id) => alertsById?.[id])
-      .filter((a): a is AlertInterface => !!a);
+      // Ended alerts go (useAlertClock re-renders the grid when one ends)
+      .filter((a): a is AlertInterface => !!a && !isAlertExpired(a, now));
   const alerts = get(alertIds);
   // Each place once, in the grid's order, with its alerts in list order
   const seen = new Set<string>();
@@ -102,13 +83,9 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
   const place = places.find((p) => p.location.name === selected);
   if (place) {
     const { location, alerts: own } = place;
-    const ended = own.every((a) => isAlertExpired(a, now));
     return (
       <div className='alert-details alert-warning'>
-        <div
-          id={placeAlertsId(location.name)}
-          className={`alert alert-group${ended ? ' expired' : ''}`}
-        >
+        <div id={placeAlertsId(location.name)} className='alert alert-group'>
           {/* Tapping the place's line closes it */}
           <button
             type='button'
@@ -120,7 +97,7 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
             <span className='alert-text'>
               <span className='alert-event'>{location.description}</span>
               <span className='till'>
-                {untilLine(own, now)}
+                {untilLatest(own)}
                 {own.length > 1 && ` · ${own.length} alerts`}
               </span>
             </span>
@@ -164,19 +141,14 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
     <div id='grid-alerts'>
       <AlertsBox
         alerts={alerts}
-        now={now}
         open={open}
         onToggle={() => setOpen((v) => !v)}
         named={false}
         showBackToTop
       >
         {places.map(({ location, alerts: own }) => {
-          const ended = own.every((a) => isAlertExpired(a, now));
           return (
-            <div
-              key={location.name}
-              className={`alert grid-alerts__place${ended ? ' expired' : ''}`}
-            >
+            <div key={location.name} className='alert grid-alerts__place'>
               <button
                 type='button'
                 className='alert-summary'
@@ -184,11 +156,9 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
               >
                 <span className='alert-text'>
                   <span className='alert-event'>{location.description}</span>
-                  <span className='grid-alerts__names'>
-                    {hazardNames(own, now)}
-                  </span>
+                  <span className='grid-alerts__names'>{hazardNames(own)}</span>
                   <span className='till'>
-                    {untilLine(own, now)}
+                    {untilLatest(own)}
                     {own.length > 1 && ` · ${own.length} alerts`}
                   </span>
                 </span>

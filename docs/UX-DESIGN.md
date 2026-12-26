@@ -179,8 +179,8 @@ them in the way that fits it:
   through it. The weekend cells' own shadows are more specific, so
   `styles/alerts.scss` names `td.weekend.alert-for-this-day` too.
 - The home grid only says that there are alerts, and when: a place has
-  one red bolt (`AlertMark` in `alerts/AlertLetter`; muted once all have
-  ended) instead of a letter per alert, its alert days are tinted, and
+  one red bolt (`AlertMark` in `alerts/AlertLetter`) instead of a letter
+  per alert, its alert days are tinted, and
   the list under the grid is one line, "16 weather alerts · until Sat
   6pm" (one alert: its name). A tap lists the places with alerts, in the
   grid's order and by name (`alerts/GridAlerts`): what each one's alerts
@@ -213,9 +213,10 @@ them in the way that fits it:
   locations, and has no alerts column when they have none.
 - A letter (or the grid's bolt, to its place) jumps to its alert in place (`utils/alertLink.ts`): no router
   navigation, so the page doesn't re-render.
-- An alert that has ended loses its tint at that moment (`useAlertClock`).
-  Its letter stays, muted and struck through, and its summary reads
-  "expired …" in a faded box.
+- An alert that has ended goes at that moment (`useAlertClock`): its
+  tint, letter, bolt and summary (`alertsForDate(..., now)`; the lists
+  leave it out). Letters still come from the full list, so the others
+  keep theirs.
 - A filter fades a non-matching cell's contents, not the cell, so an alert
   day keeps its full red tint.
 - One-line summary: event name and "until Tue 1pm", then where: "2

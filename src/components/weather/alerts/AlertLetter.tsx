@@ -1,8 +1,7 @@
 // AlertLetter.tsx
 // An alert's letter (A, B, …), linking to its summary on the same page.
 // Letters come from the forecast's full alert list, so an alert has the same
-// letter on every page. An alert that has ended shows its letter muted and
-// struck through.
+// letter on every page. An alert that has ended shows no letter.
 
 import type { MouseEvent } from 'react';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
@@ -25,14 +24,13 @@ function AlertLetter({
   className = 'alert-icon',
 }: AlertLetterProps) {
   const letter = getAlertIconFromAllAlerts(allAlertIds, alert.id);
-  if (!letter) return null;
-  const expired = isAlertExpired(alert, now);
+  if (!letter || isAlertExpired(alert, now)) return null;
   return (
     <a
       href={`#${alert.id}`}
-      className={`${className}${expired ? ` ${className}--expired` : ''}`}
-      aria-label={`Alert ${letter}: ${alert.event}${expired ? ' (ended)' : ''}`}
-      title={`${alert.event}${expired ? ' (ended)' : ''}`}
+      className={className}
+      aria-label={`Alert ${letter}: ${alert.event}`}
+      title={alert.event}
       // Rows open a page on tap; the letter only jumps to its alert, without
       // a router navigation (utils/alertLink)
       onClick={(e: MouseEvent) => {
@@ -59,19 +57,19 @@ interface AlertMarkProps {
 /**
  * The home grid's sign that a place has alerts: one red bolt, not a letter
  * per alert (a place in a storm had a column of eight). The tinted days say
- * when; a tap opens its first alert in the list under the grid. Muted once
- * every one of them has ended.
+ * when; a tap shows its alerts under the grid. Gone once they have all
+ * ended.
  */
 export function AlertMark({ alerts, now, target }: AlertMarkProps) {
-  if (alerts.length === 0) return null;
   const active = alerts.filter((a) => !isAlertExpired(a, now));
-  const names = [...new Set(alerts.map((a) => a.event))].join(', ');
-  const count = alerts.length === 1 ? '1 alert' : `${alerts.length} alerts`;
+  if (active.length === 0) return null;
+  const names = [...new Set(active.map((a) => a.event))].join(', ');
+  const count = active.length === 1 ? '1 alert' : `${active.length} alerts`;
   return (
     <a
       href={`#${target}`}
-      className={`alert-mark${active.length ? '' : ' alert-mark--expired'}`}
-      aria-label={`${count}${active.length ? '' : ' (ended)'}: ${names}`}
+      className='alert-mark'
+      aria-label={`${count}: ${names}`}
       title={names}
       onClick={(e: MouseEvent) => {
         e.stopPropagation();

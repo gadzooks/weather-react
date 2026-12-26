@@ -9,7 +9,6 @@ import type { ForecastResponse } from '../../../interfaces/ForecastResponseInter
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import Region from './Region';
 import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
-import alertsFound from '../../../utils/count';
 import GridAlerts from '../alerts/GridAlerts';
 import type { AlertProps } from '../../../interfaces/AlertProps';
 import { calculateWeekends, firstUpcomingIndex } from '../../../utils/date';
@@ -21,7 +20,7 @@ import {
 } from '../../../utils/weatherFilter';
 import FilterBar from './FilterBar';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
-import { useAlertClock } from '../../../utils/alertDays';
+import { isAlertExpired, useAlertClock } from '../../../utils/alertDays';
 import { useAppSelector } from '../../../app/hooks';
 import FilterSheet from './FilterSheet';
 import { MyLocationButton, MyLocationStatus } from '../my_location/MyLocation';
@@ -179,14 +178,20 @@ function SummaryTable({
     visibleRegions.flatMap((r) => r.locations.flatMap((l) => l.alertIds || [])),
   );
   const byFilter = filterActive && visibleRegions.length > 0;
-  const listedAlertIds = allAlertIds?.filter(
+  // Ended alerts go: no bolt, no list line, no alerts column
+  const activeIds = allAlertIds?.filter(
+    (id) =>
+      !!forecastResponse?.alertsById?.[id] &&
+      !isAlertExpired(forecastResponse.alertsById[id], now),
+  );
+  const listedAlertIds = activeIds?.filter(
     (id) =>
       (!isOneRegion || regionAlertIds.has(id)) &&
       (!byFilter || shownAlertIds.has(id)),
   );
   const foundAlerts = isOneRegion
     ? !!listedAlertIds?.length
-    : alertsFound(forecastResponse?.alertsById);
+    : !!activeIds?.length;
   const alertProps: AlertProps = {
     alertsById: forecastResponse?.alertsById || null,
     allAlerts: allAlertIds || null,
