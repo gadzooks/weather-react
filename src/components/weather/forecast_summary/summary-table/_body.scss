@@ -1,0 +1,192 @@
+// summary-table/_body.scss: Weather icons, rows and cells, weekend tint, location links
+// Loaded in order by SummaryTable.scss; the order matters.
+
+// ============================================
+// Weather Icons - crisp, no glow - DENSE
+// ============================================
+
+.weather-icon {
+  font-size: 1em; // Reduced from 1.2em for density
+  line-height: 1;
+  transition: all var(--transition-normal);
+  display: inline-block;
+
+  &:hover {
+    transform: scale(1.05); // Reduced from 1.1
+  }
+}
+
+// ============================================
+// Table Body - Rows & Cells
+// ============================================
+
+.styled-table tbody {
+  tr {
+    background: var(--color-bg-surface);
+    transition: background-color var(--transition-fast);
+
+    &:hover {
+      background: var(--color-bg-hover);
+
+      td.location-name {
+        background: var(--color-bg-hover);
+      }
+    }
+
+    // Alternating rows for better readability
+    &:nth-child(even):not(.region-header) {
+      background: rgba(255, 255, 255, 0.02);
+
+      td.location-name {
+        background: #272b35;
+      }
+    }
+
+    // Regional sections - DENSE
+    &.region-header {
+      background: transparent;
+      font-weight: 600;
+      color: var(--color-accent-primary);
+      text-transform: uppercase;
+      font-size: var(--font-size-region, 0.75rem);
+      letter-spacing: 0.5px;
+
+      td {
+        padding: 4px 0; // Zero horizontal padding
+        border-top: none;
+        border-bottom: 1px solid var(--color-border-subtle);
+      }
+
+      td.location-name {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+  }
+
+  td {
+    border-bottom: 1px solid var(--color-border-subtle);
+
+    // Weather cells - iOS-native touch feedback with scale transform
+    &.weather-cell {
+      cursor: pointer;
+      position: relative;
+      transition:
+        transform 0.1s ease-out,
+        background-color var(--transition-fast);
+
+      &:active {
+        transform: scale(0.98);
+        background: rgba(107, 155, 209, 0.12);
+      }
+    }
+  }
+}
+
+// Override table body backgrounds for light mode
+[data-theme='light'] .styled-table tbody {
+  tr {
+    background: #ffffff;
+
+    &:hover td:not(.weekend) {
+      background: #f5f5f5;
+    }
+
+    &:nth-child(even):not(.region-header) {
+      background: #fafafa;
+
+      td.location-name {
+        background: #fafafa;
+      }
+    }
+
+    // Override region header - subtle
+    &.region-header {
+      background: transparent !important;
+      color: #888;
+
+      td {
+        border-top: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      }
+
+      td.location-name {
+        background: transparent;
+      }
+    }
+  }
+
+  td:not(.weekend) {
+    background: inherit;
+  }
+}
+
+// ============================================
+// Weekend Highlighting - Orange Glow
+// ============================================
+
+// Apply weekend background to all cells in the row
+td.weekend {
+  background: var(--color-weekend) !important;
+
+  // Add left border only to the first cell (location name column or alerts column if present)
+  &:first-child {
+    border-left: 3px solid var(--color-weekend-accent, #ff9800);
+    box-shadow: inset 3px 0 6px
+      var(--color-weekend-glow, rgba(255, 152, 0, 0.6));
+  }
+
+  // Enhanced box-shadow on all weekend cells for extra differentiation
+  box-shadow: inset 0 0 50px rgba(255, 152, 0, 0.45);
+}
+
+// Weekend header styling - orange text and underline for visual distinction
+thead td.weekend-header {
+  color: var(--color-weekend-accent, #ff9800);
+  border-bottom: 2px solid var(--color-weekend-accent, #ff9800);
+
+  .day-of-week {
+    font-size: 0.75em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    color: inherit;
+  }
+}
+
+// ============================================
+// Location Links - Interactive
+// ============================================
+
+.forecast-button {
+  background: none !important;
+  border: none;
+  padding: 0 !important;
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font-weight: 400;
+  font-size: inherit;
+  // Fast transition for iOS-native tactile feedback
+  transition:
+    transform 0.1s ease-out,
+    color var(--transition-fast),
+    opacity var(--transition-fast);
+  display: inline-block; // Required for transform to work
+
+  &:hover,
+  &:focus {
+    color: var(--color-accent-primary);
+    text-decoration-thickness: 2px;
+  }
+
+  // iOS-native scale transform for tactile press feedback
+  &:active {
+    transform: scale(0.98);
+    opacity: 0.85;
+  }
+}

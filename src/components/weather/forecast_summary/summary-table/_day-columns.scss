@@ -1,0 +1,111 @@
+// summary-table/_day-columns.scss: Day columns and their cells
+// Loaded in order by SummaryTable.scss; the order matters.
+
+// ============================================
+// Day Columns (Yesterday/Today/Tomorrow)
+// ============================================
+
+// Day cells in rows - DENSE
+.day-cell {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 36px; // Reduced from 42px
+  padding: 2px 0 !important; // Zero horizontal padding
+
+  &--prev,
+  &--next {
+    opacity: 0.7;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  &--today {
+    background: rgba(107, 155, 209, 0.08);
+    border-left: 2px solid var(--color-accent-primary);
+    border-right: 2px solid var(--color-accent-primary);
+    font-weight: 600;
+    min-width: 40px; // Reduced from 48px
+  }
+}
+
+@keyframes subtleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.wind-indicator {
+  display: flex;
+  align-items: center;
+  gap: 1px; // Reduced from 2px
+
+  svg {
+    transition: transform var(--transition-fast);
+    width: 10px; // Reduced from 12px
+    height: 10px; // Reduced from 12px
+  }
+
+  .wind-speed {
+    font-size: 10px; // Reduced from 12px
+    font-weight: 700;
+  }
+}
+
+// ============================================
+// Light Mode Overrides for Detailed View
+// ============================================
+
+[data-theme='light'] {
+  .day-cell {
+    &--prev,
+    &--next {
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    &--today {
+      background: rgba(25, 118, 210, 0.08);
+      border-left-color: #1976d2;
+      border-right-color: #1976d2;
+    }
+  }
+}
+
+// ============================================
+// Mobile Responsive for Detailed View
+// ============================================
+
+@media (max-width: 768px) {
+  .day-cell {
+    min-width: 50px; // Reduced from 60px
+
+    &--today {
+      min-width: 55px; // Reduced from 70px
+    }
+  } // Reduced from 46px
+  .wind-indicator {
+    gap: 1px; // Reduced from 3px
+
+    svg {
+      width: 11px; // Reduced from 14px
+      height: 11px; // Reduced from 14px
+    }
+
+    .wind-speed {
+      font-size: 9px;
+    } // Reduced from 11px
+  }
+}
+
+// Extra small devices - ULTRA DENSE
+@media (max-width: 390px) {
+  .day-cell {
+    min-width: 42px; // Reduced from 50px
+
+    &--today {
+      min-width: 48px; // Reduced from 60px
+    }
+  }
+}
