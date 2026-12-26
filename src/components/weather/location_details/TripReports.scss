@@ -214,7 +214,8 @@
   }
 }
 
-.error-message {
+// Scoped: a bare .error-message also restyled the app's error state
+.trip-reports-container .error-message {
   text-align: center;
   padding: 2rem 1rem;
   color: var(--error-text, #ff6b6b);
@@ -319,7 +320,7 @@
     }
   }
 
-  .error-message {
+  .trip-reports-container .error-message {
     color: #dc3545;
 
     .error-detail {

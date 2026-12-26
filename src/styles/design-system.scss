@@ -210,7 +210,8 @@
   // Grid and day tables: weekend, dense spacing, wind, UV, hike
   --color-weekend-accent: #ff9800;
   --color-weekend-glow: rgba(255, 152, 0, 0.6);
-  --color-weekend: rgba(255, 152, 0, 0.55);
+  // Grid weekend cells: barely there, so the weather stays the answer
+  --color-weekend: rgba(255, 152, 0, 0.06);
   --spacing-xs: 2px;
   --spacing-sm: 4px;
   --spacing-md: 6px;
@@ -269,7 +270,7 @@
   --color-alert-warning: #ff4227;
   --color-temp-high: #d97706;
   --color-temp-low: #2563eb;
-  --color-weekend: rgba(255, 152, 0, 0.22);
+  --color-weekend: rgba(255, 152, 0, 0.1);
 }
 
 // ============================================

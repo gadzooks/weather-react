@@ -20,9 +20,9 @@
 
 // An inset shadow tints over the cell's own background (weekend, current
 // day) and under its text, and works on table cells and rounded chips alike
-// The weekend cells' own shadows (SummaryTable.scss: a glow in dark,
-// `none` in light) are more specific: name them, or weekend alert days lose
-// the tint
+// The light theme's weekend cells set `box-shadow: none`
+// (summary-table/_base.scss), which is more specific: name them, or weekend
+// alert days lose the tint
 .alert-for-this-day,
 td.weekend.alert-for-this-day,
 [data-theme='light'] td.weekend.alert-for-this-day {
