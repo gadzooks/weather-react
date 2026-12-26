@@ -151,10 +151,32 @@ describe('alerts', () => {
     expect(line.textContent).toMatch(/until/);
     expect(listed(container)).toHaveLength(1);
     fireEvent.click(line);
-    expect(listed(container).map(([, event]) => event)).toEqual([
-      '2 weather alerts',
-      'Flood Watch',
-      'High Wind',
-    ]);
+    // One row per region with alerts, in the grid's order, named like its
+    // headings, with what the alerts are and where
+    const rows = [...container.querySelectorAll('.grid-alerts__region')];
+    expect(
+      rows.map((r) => r.querySelector('.alert-event')?.textContent),
+    ).toEqual(['north', 'south']);
+    expect(rows[0].textContent).toMatch(/Flood Watch/);
+    expect(rows[0].textContent).toMatch(/until .* · north/);
+    // A row opens its region's grid
+    fireEvent.click(rows[1].querySelector('button') as HTMLElement);
+    expect(screen.getByRole('button', { name: /^High Wind/ })).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: /2 weather alerts/ }),
+    ).toBeNull();
+  });
+
+  it("opens the list at a place's region from its bolt", () => {
+    const { container } = renderPage('/', forecast);
+    const bolts = container.querySelectorAll('.alert-mark');
+    expect(bolts).toHaveLength(2);
+    fireEvent.click(bolts[1]);
+    expect(
+      screen
+        .getByRole('button', { name: /2 weather alerts/ })
+        .getAttribute('aria-expanded'),
+    ).toBe('true');
+    expect(container.querySelectorAll('.grid-alerts__region')).toHaveLength(2);
   });
 });

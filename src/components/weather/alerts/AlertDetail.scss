@@ -250,3 +250,18 @@ table.alert-sections {
     }
   }
 }
+
+// The home grid's list by region (GridAlerts)
+.grid-alerts__names {
+  font-size: 0.95rem;
+}
+
+.grid-alerts__go {
+  color: var(--color-alert-warning, #d97869);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+[data-theme='light'] .grid-alerts__go {
+  color: #e65100;
+}

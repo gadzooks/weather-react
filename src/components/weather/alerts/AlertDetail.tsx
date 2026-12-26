@@ -478,7 +478,7 @@ function HazardRow({
 
 /** Alerts by hazard, in list order: a Coastal Flood Warning, Watch and
  * Advisory are one */
-function byHazardOf(alerts: AlertInterface[]): AlertInterface[][] {
+export function byHazardOf(alerts: AlertInterface[]): AlertInterface[][] {
   const hazards = new Map<string, AlertInterface[]>();
   alerts.forEach((alert) => {
     const key = alertHazard(alert);
@@ -492,7 +492,7 @@ function byHazardOf(alerts: AlertInterface[]): AlertInterface[][] {
  * `named`, what they are: "Winter Storm Warning, High Wind Watch"); a tap
  * shows them
  */
-function AlertsBox({
+export function AlertsBox({
   alerts,
   now,
   open,
