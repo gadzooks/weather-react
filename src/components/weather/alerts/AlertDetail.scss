@@ -254,8 +254,8 @@ table.alert-sections {
   font-size: 0.95rem;
 }
 
-// Back from one place's alerts to all of them
-button.grid-alerts__all {
+// Back from one place's alerts (PlaceAlerts) to all of them
+button.place-alerts__all {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -270,6 +270,6 @@ button.grid-alerts__all {
   touch-action: manipulation;
 }
 
-[data-theme='light'] button.grid-alerts__all {
+[data-theme='light'] button.place-alerts__all {
   color: #1976d2;
 }

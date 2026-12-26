@@ -51,7 +51,6 @@ function renderDetail(
     }),
     forecastDates,
     alertsById: undefined,
-    allAlertIds: undefined,
     locationSlug: 'cle-elum-area1',
     showAqi: true,
     regionKey,

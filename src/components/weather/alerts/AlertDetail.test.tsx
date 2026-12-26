@@ -341,3 +341,32 @@ it('shows text without NWS sections as sentences, keeping its capitals', () => {
     'Rivers may rise near Enumclaw. Stay off flooded roads.',
   );
 });
+
+it("shows a place's own alerts when its bolt points at it, and goes back to all", () => {
+  const place = (name: string) =>
+    ({ name, description: name, region: 'r' }) as never;
+  const wind = { ...alertsById.a1, id: 'w', event: 'Wind Advisory' };
+  render(
+    <AlertDetail
+      alerts={[alertsById.a1, wind]}
+      now={Date.now()}
+      groupAbove={1}
+      places={[
+        { location: place('Enumclaw'), alerts: [wind] },
+        { location: place('Seattle'), alerts: [alertsById.a1, wind] },
+      ]}
+    />,
+  );
+  expect(screen.getByText('2 weather alerts')).toBeTruthy();
+  act(() => jumpToAlert('alerts-for-enumclaw'));
+  // Just Enumclaw's one alert, open, and no letters
+  expect(screen.getByRole('button', { name: /Enumclaw/ })).toBeTruthy();
+  expect(screen.queryByText('Winter Weather Advisory')).toBeNull();
+  expect(document.querySelector('.alert-body')).not.toBeNull();
+  expect(
+    document.querySelector('.alert-summary .alert-icon:not(.wi)'),
+  ).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'All 2 weather alerts' }));
+  expect(screen.getByText('Winter Weather Advisory')).toBeTruthy();
+  window.history.replaceState(null, '', '/');
+});

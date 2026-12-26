@@ -131,7 +131,6 @@ function LocationDetailWrapper() {
           forecastDetailsForLocation={forecastDetailsForLocation}
           forecastDates={forecastDates}
           alertsById={appState.forecast.alertsById}
-          allAlertIds={appState.forecast.allAlertIds}
           onDayClick={handleDayClick}
           locationSlug={locationSlug}
           showAqi={showAqi}

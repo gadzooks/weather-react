@@ -7,7 +7,8 @@ import { Fragment } from 'react';
 import { format } from 'fecha';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
-import AlertLetter from '../alerts/AlertLetter';
+import { AlertMark } from '../alerts/AlertMark';
+import { PAGE_ALERTS_ID } from '../alerts/AlertDetail';
 import { alertsForDate } from '../../../utils/alertDays';
 import WeatherIcon from '../main_page/WeatherIcon';
 import classify from '../../../utils/dayCondition';
@@ -28,12 +29,10 @@ interface LocationDayTableProps {
   parsedDates: (Date | null)[];
   weekends: boolean[];
   alertDays: boolean[];
-  /** The location's alerts: their letters mark the days they cover */
+  /** The location's alerts: a bolt marks the days they cover */
   alertIds?: string[];
   alertsById?: AlertsById;
-  /** Every alert id in the forecast, so letters match the home grid */
-  letterIds?: string[];
-  /** Current time (ms), for showing ended alerts */
+  /** Current time (ms), for leaving out ended alerts */
   now?: number;
   scores: HikeScoreResult[];
   showAqi: boolean;
@@ -47,7 +46,6 @@ function LocationDayTable({
   alertDays,
   alertIds,
   alertsById,
-  letterIds,
   now = Date.now(),
   scores,
   showAqi,
@@ -57,7 +55,8 @@ function LocationDayTable({
   const dayAlerts = forecast.map((row) =>
     alertsForDate(alertIds, alertsById, row.datetime, now),
   );
-  // A narrow first column of alert letters, only when there are alerts
+  // A narrow first column with a bolt on alert days, only when there are
+  // alerts. A day's bolt opens its alert, or the page's alerts box
   const hasAlertColumn = dayAlerts.some((alerts) => alerts.length > 0);
   const colCount = 6 + (hasAlertColumn ? 1 : 0);
   const hike = useOpenHikeRow();
@@ -116,16 +115,14 @@ function LocationDayTable({
                 >
                   {hasAlertColumn && (
                     <td className={`alerts-col ${cellClass ?? ''}`}>
-                      <span className='alert-letters'>
-                        {dayAlerts[i].map((alert) => (
-                          <AlertLetter
-                            key={alert.id}
-                            alert={alert}
-                            allAlertIds={letterIds || alertIds || []}
-                            now={now}
-                          />
-                        ))}
-                      </span>
+                      <AlertMark
+                        alerts={dayAlerts[i]}
+                        target={
+                          dayAlerts[i].length === 1
+                            ? dayAlerts[i][0].id
+                            : PAGE_ALERTS_ID
+                        }
+                      />
                     </td>
                   )}
                   <th scope='row' className={`date-cell ${cellClass ?? ''}`}>

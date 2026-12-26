@@ -164,8 +164,8 @@ them in the way that fits it:
 | View                      | Alert days / rows                                            | Alert text                                           |
 | ------------------------- | ------------------------------------------------------------ | ---------------------------------------------------- |
 | Home grid                 | Whole cell tinted red; one red bolt per place                | One line after the grid's last row, tap for places   |
-| Date page                 | Red alert letters in the first column of the row             | One-line summaries at the top, tap to open           |
-| Location page             | Covered days tinted; letters in the first column             | One box at the top (what, until when), tap to open   |
+| Date page                 | One red bolt per place, in the first column                  | One box at the top; a bolt shows its place's alerts  |
+| Location page             | Covered days tinted; one bolt per day in the first column    | One box at the top (what, until when), tap to open   |
 | Location-day page         | Day-strip chips tinted                                       | That day's alerts in one box at the top              |
 | Near me, today at a place | Strip tinted; red rail on the hours, named where each starts | One line under the headline, full text at the bottom |
 
@@ -177,7 +177,7 @@ them in the way that fits it:
 - Alert lists sit in one box per list, in the alert red: a thin red
   edge and a soft red wash (`alerts/AlertDetail.scss`). Alerts inside a
   box are rows under thin dividers, never boxes in boxes. Red marks only
-  the box, letters, bolts and chevrons; the text keeps the text colours.
+  the box, bolts, letters and chevrons; the text keeps the text colours.
   An opened alert labels its parts "What", "Where", "When" (0.85rem
   semibold, not capitals) beside muted text. Older NWS alerts in ALL CAPS
   are lowered (`sentenceCase`, `utils/parseAlertDescription.ts`), keeping
@@ -188,8 +188,8 @@ them in the way that fits it:
   through it. The weekend cells' own shadows are more specific, so
   `styles/alerts.scss` names `td.weekend.alert-for-this-day` too.
 - The home grid only says that there are alerts, and when: a place has
-  one red bolt (`AlertMark` in `alerts/AlertLetter`) instead of a letter
-  per alert, its alert days are tinted, and
+  one red bolt (`alerts/AlertMark`) instead of a letter per alert, its
+  alert days are tinted, and
   the list under the grid is one line, "16 weather alerts · until Sat
   6pm" (one alert: its name). A tap lists the places with alerts, in the
   grid's order and by name (`alerts/GridAlerts`): what each one's alerts
@@ -197,30 +197,36 @@ them in the way that fits it:
   (`alertHazard`, `kindRank`), and "until Sat 11am · 3 alerts". A place,
   tapped there or by its bolt in the grid, shows only its own alerts,
   open in full with only its own area's text, and "All 16 weather alerts"
-  to go back. No letters there. A one-region grid works the same way.
+  to go back (`alerts/PlaceAlerts`). No letters there. A one-region grid
+  works the same way.
 - The date, location and location-day pages put two or more alerts in
   one box too (`groupAbove={1}`): "3 weather alerts · until Sat 6pm" over
   what they are, each hazard once by its most serious kind still in
-  effect ("Winter Storm Warning, High Wind Watch"). A tap lists them
-  with their letters; a letter in the table opens it. One alert shows as
-  itself.
+  effect ("Winter Storm Warning, High Wind Watch"). A tap lists them.
+  One alert shows as itself.
+- Tables mark alerts with one bolt per row, never a letter per alert (a
+  place in a storm had a column of six letters, rows three times as
+  tall). On the date page a place's bolt shows just that place's alerts
+  in the box at the top, open, with "All 9 weather alerts" back, as on
+  the grid. In the location table a day's bolt opens its alert, or the
+  box when the day has several; the tint already shows which days.
 - One entry per event and end: NWS issues one alert per group of zones,
   each with its own id and details, and "My location" adds copies. The
   store makes them one alert with one entry per area
-  (`features/forecast/groupAlerts.ts`), so it has one letter on the date
-  and place pages. The same event with another
+  (`features/forecast/groupAlerts.ts`), so it is one alert on every
+  page. The same event with another
   end stays separate (the end is what people plan around).
 - The list goes watches and warnings first, then advisories and
-  statements (so the letters do too).
+  statements.
 - With a filter on, the full grid lists only alerts of the places it
   still shows.
-- Letters (`alerts/AlertLetter`, date and location pages) come from the
-  forecast's full alert list, so an alert has the same letter on every
-  page. Two alerts on one day stack in the letter column rather than
-  widening it.
+- Letters (A, B, …) only on Near me and today at a place, where the
+  strip and hour rows need to say which alert is which; they come from
+  the forecast's full alert list, and the full text at the bottom
+  carries them too.
 - A one-region grid (`/?region=…`) lists only the alerts of its own
   locations, and has no alerts column when they have none.
-- A letter (or the grid's bolt, to its place) jumps to its alert in place (`utils/alertLink.ts`): no router
+- A bolt (or a letter on Near me) jumps to its alerts in place (`utils/alertLink.ts`): no router
   navigation, so the page doesn't re-render.
 - An alert that has ended goes at that moment (`useAlertClock`): its
   tint, letter, bolt and summary (`alertsForDate(..., now)`; the lists
@@ -239,8 +245,8 @@ them in the way that fits it:
   a short section per area with only what differs and its own weather.gov
   link, the place's own area first. Impacts and precautions (mostly stock
   wording) sit behind "More: impacts, what to do" (`aria-expanded`),
-  shown once when every area says the same. An alert letter links to it
-  (`#alert-id`), opening a collapsed group if needed. The grid's list is inside its scroll box (the grid fills
+  shown once when every area says the same. A bolt links to it
+  (`#alert-id`, or the box), opening a collapsed group if needed. The grid's list is inside its scroll box (the grid fills
   the screen, so nothing below it could be reached); there, an open alert and the list end with
   "Back to top".
 

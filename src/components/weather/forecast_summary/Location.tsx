@@ -11,8 +11,8 @@ import { useAppSelector } from '../../../app/hooks';
 import { nearPlaceShort } from '../../../api/nwsPlace';
 import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import DayCell from './DayCell';
-import { AlertMark } from '../alerts/AlertLetter';
-import { placeAlertsId } from '../alerts/GridAlerts';
+import { AlertMark } from '../alerts/AlertMark';
+import { placeAlertsId } from '../alerts/PlaceAlerts';
 
 /** "My location" names the nearest town once it is known ("Near North Bend") */
 function PointName({ fallback }: { fallback: string }) {
