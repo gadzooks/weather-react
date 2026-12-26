@@ -63,7 +63,7 @@ function backToTop() {
   scrollToTop();
 }
 
-function BackToTop() {
+export function BackToTop() {
   return (
     <button type='button' className='alert-back-to-top' onClick={backToTop}>
       <span aria-hidden='true'>↑</span> Back to top
@@ -319,6 +319,8 @@ export function AlertItem({
   showBackToTop,
   showArea,
   place,
+  startOpen = false,
+  ownAreaOnly = false,
 }: {
   alert: AlertInterface;
   icon: string | null;
@@ -327,9 +329,13 @@ export function AlertItem({
   /** Another alert in the list has the same event: say where this one is */
   showArea: boolean;
   place?: string;
+  /** Show the full text from the start */
+  startOpen?: boolean;
+  /** Only the place's own area's text (the home grid's one place) */
+  ownAreaOnly?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(() => hashIs(alert.id));
+  const [open, setOpen] = useState(() => startOpen || hashIs(alert.id));
 
   // An alert letter elsewhere on the page links here: open when followed
   useEffect(
@@ -384,8 +390,18 @@ export function AlertItem({
         </span>
         <span className='alert-chevron' aria-hidden='true' />
       </button>
-      {open && areas && (
+      {open && areas && !(own && ownAreaOnly) && (
         <AreasBody areas={areas} showBackToTop={showBackToTop} />
+      )}
+      {open && areas && own && ownAreaOnly && (
+        <AlertBody
+          alert={{
+            ...alert,
+            description: areas[0].description,
+            link: areas[0].link,
+          }}
+          showBackToTop={showBackToTop}
+        />
       )}
       {open && !areas && (
         <AlertBody alert={alert} showBackToTop={showBackToTop} />

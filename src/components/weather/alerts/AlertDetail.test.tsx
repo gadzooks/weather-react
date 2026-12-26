@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import AlertDetail from './AlertDetail';
+import AlertDetail, { AlertItem } from './AlertDetail';
 import { jumpToAlert } from '../../../utils/alertLink';
 import { alertUntil } from '../../../utils/alertDays';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
@@ -197,6 +197,28 @@ it("on a place's page, names the place's own area and opens with it", () => {
   expect(container.querySelector('h3')?.textContent).toBe(
     'Foothills and Valleys of Central King County',
   );
+});
+
+it("on the home grid's one place, opens with only that place's own area", () => {
+  const { container } = render(
+    <AlertItem
+      alert={grouped.w1}
+      icon={null}
+      now={Date.now()}
+      showBackToTop={false}
+      showArea={false}
+      place='north_bend'
+      startOpen
+      ownAreaOnly
+    />,
+  );
+  const body = container.querySelector('.alert-body')!.textContent;
+  expect(body).toMatch(/Strongest near north bend/i);
+  expect(body).not.toMatch(/enumclaw/i);
+  expect(container.querySelectorAll('h3')).toHaveLength(0);
+  expect(
+    screen.getByRole('link', { name: /weather.gov/ }).getAttribute('href'),
+  ).toBe('https://example.gov/w2');
 });
 
 it('puts impacts and precautions behind "More" on a single alert', () => {

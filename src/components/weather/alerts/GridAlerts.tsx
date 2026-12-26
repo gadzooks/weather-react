@@ -1,9 +1,8 @@
 // GridAlerts.tsx
-// The home grid's alerts, by place in the grid's order so each is easy to
-// match to its row: one line, "19 weather alerts · until Sun 4am", and a
-// tap lists one row per place with alerts (its name, what they are, until
-// when). A row opens that place's alerts, one place at a time; a place's
-// bolt in the grid opens just its own.
+// The home grid's alerts, one place at a time: one line, "19 weather
+// alerts · until Sun 4am", whose tap lists the places with alerts in the
+// grid's order. A place (from that list, or its bolt in the grid) shows
+// only its own alerts, in full, with a way back to all of them.
 
 import { useEffect, useState } from 'react';
 import type { AlertInterface } from '../../../interfaces/AlertInterface';
@@ -15,7 +14,7 @@ import { alertUntil, isAlertExpired } from '../../../utils/alertDays';
 import { formatAlertExpiry } from '../../../utils/date';
 import { onAlertLink } from '../../../utils/alertLink';
 import { toSlug } from '../../../utils/slug';
-import { AlertItem, AlertsBox, byHazardOf } from './AlertDetail';
+import { AlertItem, AlertsBox, BackToTop, byHazardOf } from './AlertDetail';
 
 export interface GridAlertsProps {
   /** The regions and places the grid shows, in its order */
@@ -74,19 +73,21 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
     .filter((p) => p.alerts.length > 0);
 
   const [open, setOpen] = useState(false);
-  const [openPlace, setOpenPlace] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<string | null>(null);
   const placesKey = places.map((p) => p.location.name).join('\n');
 
-  // A place's bolt: open the list at just that place's alerts
+  const show = (name: string) => {
+    setSelected(name);
+    setScrollTo(placeAlertsId(name));
+  };
+
+  // A place's bolt: just that place's alerts
   useEffect(
     () =>
       onAlertLink((id) => {
         const name = placesKey.split('\n').find((n) => placeAlertsId(n) === id);
-        if (!name) return;
-        setOpen(true);
-        setOpenPlace(name);
-        setScrollTo(id);
+        if (name) show(name);
       }),
     [placesKey],
   );
@@ -98,61 +99,106 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
 
   if (alerts.length === 0) return null;
 
-  return (
-    <AlertsBox
-      alerts={alerts}
-      now={now}
-      open={open}
-      onToggle={() => setOpen((v) => !v)}
-      named={false}
-      showBackToTop
-    >
-      {places.map(({ location, alerts: own }) => {
-        const isOpen = openPlace === location.name;
-        const ended = own.every((a) => isAlertExpired(a, now));
-        return (
-          <div
-            key={location.name}
-            id={placeAlertsId(location.name)}
-            className={`alert grid-alerts__place${ended ? ' expired' : ''}`}
+  const place = places.find((p) => p.location.name === selected);
+  if (place) {
+    const { location, alerts: own } = place;
+    const ended = own.every((a) => isAlertExpired(a, now));
+    return (
+      <div className='alert-details alert-warning'>
+        <div
+          id={placeAlertsId(location.name)}
+          className={`alert alert-group${ended ? ' expired' : ''}`}
+        >
+          {/* Tapping the place's line closes it */}
+          <button
+            type='button'
+            className='alert-summary'
+            aria-expanded
+            onClick={() => setSelected(null)}
           >
-            <button
-              type='button'
-              className='alert-summary'
-              aria-expanded={isOpen}
-              onClick={() => setOpenPlace(isOpen ? null : location.name)}
-            >
-              <span className='alert-text'>
-                <span className='alert-event'>{location.description}</span>
-                <span className='grid-alerts__names'>
-                  {hazardNames(own, now)}
-                </span>
-                <span className='till'>
-                  {untilLine(own, now)}
-                  {own.length > 1 && ` · ${own.length} alerts`}
-                </span>
+            <i className='wi wi-lightning alert-icon' aria-hidden='true' />
+            <span className='alert-text'>
+              <span className='alert-event'>{location.description}</span>
+              <span className='till'>
+                {untilLine(own, now)}
+                {own.length > 1 && ` · ${own.length} alerts`}
               </span>
-              <span className='alert-chevron' aria-hidden='true' />
-            </button>
-            {isOpen && (
-              <div className='alert-group__list'>
-                {own.map((alert) => (
-                  <AlertItem
-                    key={alert.id}
-                    alert={alert}
-                    icon={null}
-                    now={now}
-                    showBackToTop
-                    showArea={false}
-                    place={location.name}
-                  />
-                ))}
-              </div>
-            )}
+            </span>
+            <span className='alert-chevron' aria-hidden='true' />
+          </button>
+          <div className='alert-group__list'>
+            {own.map((alert) => (
+              <AlertItem
+                key={alert.id}
+                alert={alert}
+                icon={null}
+                now={now}
+                showBackToTop={false}
+                showArea={false}
+                place={location.name}
+                startOpen
+                ownAreaOnly
+              />
+            ))}
           </div>
-        );
-      })}
-    </AlertsBox>
+        </div>
+        {places.length > 1 && (
+          <button
+            type='button'
+            className='grid-alerts__all'
+            onClick={() => {
+              setSelected(null);
+              setOpen(true);
+              setScrollTo('grid-alerts');
+            }}
+          >
+            All {alerts.length} weather alerts
+          </button>
+        )}
+        <BackToTop />
+      </div>
+    );
+  }
+
+  return (
+    <div id='grid-alerts'>
+      <AlertsBox
+        alerts={alerts}
+        now={now}
+        open={open}
+        onToggle={() => setOpen((v) => !v)}
+        named={false}
+        showBackToTop
+      >
+        {places.map(({ location, alerts: own }) => {
+          const ended = own.every((a) => isAlertExpired(a, now));
+          return (
+            <div
+              key={location.name}
+              className={`alert grid-alerts__place${ended ? ' expired' : ''}`}
+            >
+              <button
+                type='button'
+                className='alert-summary'
+                onClick={() => show(location.name)}
+              >
+                <span className='alert-text'>
+                  <span className='alert-event'>{location.description}</span>
+                  <span className='grid-alerts__names'>
+                    {hazardNames(own, now)}
+                  </span>
+                  <span className='till'>
+                    {untilLine(own, now)}
+                    {own.length > 1 && ` · ${own.length} alerts`}
+                  </span>
+                </span>
+                <span className='alert-chevron' aria-hidden='true' />
+              </button>
+            </div>
+          );
+        })}
+      </AlertsBox>
+    </div>
   );
 }
 

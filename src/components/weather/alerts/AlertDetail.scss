@@ -255,3 +255,23 @@ table.alert-sections {
 .grid-alerts__names {
   font-size: 0.95rem;
 }
+
+// Back from one place's alerts to all of them
+button.grid-alerts__all {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent, #6b9bd1);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[data-theme='light'] button.grid-alerts__all {
+  color: #1976d2;
+}
