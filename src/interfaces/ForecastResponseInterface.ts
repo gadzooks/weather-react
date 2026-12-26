@@ -67,7 +67,12 @@ export const DefaultForecastDates: ForecastDates = {
 export interface ForecastResponseStatus {
   isLoaded?: boolean;
   error: Error | null;
-  forecast: ForecastResponse | null;
+  /**
+   * The forecast as the API (or its cache) gave it. Views read
+   * `selectForecast` instead: it adds "My location" and pass alerts and
+   * groups the alerts.
+   */
+  apiForecast: ForecastResponse | null;
   isFromCache?: boolean;
   cacheTimestamp?: number;
   dataSource?: string;
@@ -86,7 +91,7 @@ export interface ForecastResponseStatus {
 export const DefaultForecastResponseStatus: ForecastResponseStatus = {
   isLoaded: false,
   error: null,
-  forecast: null,
+  apiForecast: null,
   isRefreshing: false,
   refreshError: null,
   pointEnabled: false,

@@ -69,7 +69,7 @@ export function hasUpcomingDays(
 
 export function useForecastLoader() {
   const dispatch = useAppDispatch();
-  const hasForecast = useAppSelector((state) => !!state.forecast.forecast);
+  const hasForecast = useAppSelector((state) => !!state.forecast.apiForecast);
   const inFlight = useRef(false);
   const hasForecastRef = useRef(hasForecast);
   hasForecastRef.current = hasForecast;

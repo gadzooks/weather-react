@@ -20,6 +20,7 @@
 
 import { Fragment, useLayoutEffect, useRef } from 'react';
 import { useAppSelector } from '../../../app/hooks';
+import { selectForecast } from '../../../features/forecast/selectors';
 import type { PassCondition } from '../../../interfaces/PassConditionInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import { PASS_FORECAST_LOCATION, passPage } from '../../../model/passes';
@@ -257,9 +258,7 @@ function PassConditions({
   title,
 }: PassConditionsProps) {
   const passes = useAppSelector((state) => state.forecast.passes);
-  const forecasts = useAppSelector(
-    (state) => state.forecast.forecast?.forecasts.byId,
-  );
+  const forecasts = useAppSelector(selectForecast)?.forecasts.byId;
   const shown = passIds
     .map((id) => passes?.find((p) => p.id === id))
     .filter((p): p is PassCondition => !!p);

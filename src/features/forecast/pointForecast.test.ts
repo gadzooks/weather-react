@@ -7,6 +7,7 @@ import forecastReducer, {
   setPointEnabled,
   setPointForecast,
 } from './forecastSlice';
+import { mergedForecast } from './selectors';
 import {
   alignDays,
   injectPointForecast,
@@ -119,16 +120,16 @@ describe('forecast slice with My location', () => {
       state,
       mergeForecast({ isLoaded: true, forecast, error: null }),
     );
-    expect(state.forecast?.regions.allIds[0]).toBe(POINT_REGION);
+    expect(mergedForecast(state)?.regions.allIds[0]).toBe(POINT_REGION);
 
     state = forecastReducer(
       state,
       mergeForecast({ isLoaded: true, forecast: base(), error: null }),
     );
-    expect(state.forecast?.regions.allIds[0]).toBe(POINT_REGION);
+    expect(mergedForecast(state)?.regions.allIds[0]).toBe(POINT_REGION);
 
     state = forecastReducer(state, setPointEnabled(false));
-    expect(state.forecast?.regions.byId[POINT_REGION]).toBeUndefined();
+    expect(mergedForecast(state)?.regions.byId[POINT_REGION]).toBeUndefined();
     expect(state.point).toBeNull();
   });
 });

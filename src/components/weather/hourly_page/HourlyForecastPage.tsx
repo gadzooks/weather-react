@@ -2,7 +2,7 @@
 // One day at one place (/location/:slug/:date). Today: the same detail as
 // Near me (app/usePlaceDetail), or DayHours if that can't load. Other days:
 // DayHours, with its hour-by-hour chart (HourChart).
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import {
   useParams,
   useNavigate,
@@ -39,6 +39,7 @@ import {
   locationAlertIds,
 } from '../../../utils/alertDays';
 import { useAppSelector } from '../../../app/hooks';
+import { selectForecast } from '../../../features/forecast/selectors';
 import { usePlaceDetail } from '../../../app/usePlaceDetail';
 import { AUTO_REFRESH_MS } from '../../../app/useForecastLoader';
 import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
@@ -52,6 +53,8 @@ import { elevationText, headline } from '../../../utils/nowcast';
 import { useNow } from '../../../utils/useNow';
 import { useOfflineStatus } from '../../../utils/useOfflineStatus';
 
+const NO_HOURS: HourlyForecastInterface[] = [];
+
 const DETAIL_NOTE =
   'Today’s detail comes from a different forecast than the grid, so numbers can differ.';
 
@@ -62,28 +65,22 @@ function HourlyForecastPage() {
   }>();
   const navigate = useNavigate();
   const { refreshForecast } = useOutletContext<OutletContextType>();
-  const appState = useAppSelector((state) => state.forecast);
+  const forecast = useAppSelector(selectForecast);
+  const isLoaded = useAppSelector((state) => !!state.forecast.isLoaded);
+  const cacheTimestamp = useAppSelector(
+    (state) => state.forecast.cacheTimestamp,
+  );
 
-  const [hours, setHours] = useState<HourlyForecastInterface[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const wasToday = useRef<string | null>(null);
-  const [locationName, setLocationName] = useState<string>('');
-  const [locationDescription, setLocationDescription] = useState<string>('');
-  const [sunrise, setSunrise] = useState<string | null>(null);
-  const [sunset, setSunset] = useState<string | null>(null);
 
   // Look up the location from Redux store using the slug
   const location =
-    locationSlug && appState.forecast?.locations.byId
-      ? fromSlugById(locationSlug, appState.forecast.locations.byId)
+    locationSlug && forecast?.locations.byId
+      ? fromSlugById(locationSlug, forecast.locations.byId)
       : undefined;
 
   // The region that lists it on the grid, for the breadcrumb trail
-  const regionEntry = regionOfLocation(
-    appState.forecast?.regions,
-    location?.name,
-  );
+  const regionEntry = regionOfLocation(forecast?.regions, location?.name);
   const region = regionEntry?.[1];
 
   // Forecast · Cams, where the region has cameras (as the grid's 📷 and the
@@ -100,7 +97,7 @@ function HourlyForecastPage() {
   // Day-level forecast, so the summary matches the grid cell exactly
   const dayForecast =
     location && date
-      ? appState.forecast?.forecasts.byId[location.name]?.find(
+      ? forecast?.forecasts.byId[location.name]?.find(
           (d) => d.datetime === date,
         )
       : undefined;
@@ -111,12 +108,12 @@ function HourlyForecastPage() {
 
   // Date navigation covers today onward; past days are hidden everywhere
   const forecastDates = useMemo(() => {
-    const dates = appState.forecast?.dates || [];
+    const dates = forecast?.dates || [];
     return dates.slice(
       firstUpcomingIndex(dates.map((d) => parse(d, 'YYYY-MM-DD'))),
     );
     // `today`: past midnight the first day drops off
-  }, [appState.forecast?.dates, today]);
+  }, [forecast?.dates, today]);
   const { prevDate, nextDate, goToDay, goHome, dir } = useDayNavigation(
     forecastDates,
     date,
@@ -124,10 +121,10 @@ function HourlyForecastPage() {
     (day) => `/location/${locationSlug}/${day}${tabSearch(tab)}`,
   );
 
-  const alertsById = appState.forecast?.alertsById;
+  const alertsById = forecast?.alertsById;
   const alertIds = useMemo(
-    () => locationAlertIds(appState.forecast?.regions, location?.name),
-    [appState.forecast?.regions, location?.name],
+    () => locationAlertIds(forecast?.regions, location?.name),
+    [forecast?.regions, location?.name],
   );
   const now = useAlertClock(alertsById);
 
@@ -157,7 +154,7 @@ function HourlyForecastPage() {
   }, [date, alertIds, alertsById, isToday, detail.forecast, now]);
   const letterIds = [
     ...new Set([
-      ...(appState.forecast?.allAlertIds ?? []),
+      ...(forecast?.allAlertIds ?? []),
       ...dayAlerts.map((a) => a.id),
     ]),
   ];
@@ -165,6 +162,27 @@ function HourlyForecastPage() {
     () => alertDayFlags(alertIds, alertsById, forecastDates, now),
     [alertIds, alertsById, forecastDates, now],
   );
+
+  // The day's hours, from the forecast already in the store, so a refresh
+  // updates them too. A past or unknown day is on its way elsewhere (below).
+  const isLeaving = !!location && !!date && !forecastDates.includes(date);
+  const day = useMemo(
+    () =>
+      location && date && !isLeaving
+        ? extractHourlyFromRedux(forecast, location.name, date)
+        : null,
+    [forecast, location, date, isLeaving],
+  );
+  const hours = day?.hours ?? NO_HOURS;
+  const loading = !location || isLeaving;
+  const error =
+    location && date && !isLeaving && !day
+      ? 'No hourly data for this day. Pull down to refresh.'
+      : null;
+  const locationName = day?.location ?? '';
+  const locationDescription = day?.locationDescription ?? '';
+  const sunrise = day?.sunrise || null;
+  const sunset = day?.sunset || null;
 
   const { swipe, dragStyle, pageRef } = useDaySwipe(
     prevDate,
@@ -188,12 +206,9 @@ function HourlyForecastPage() {
     tab !== 'forecast' && TAB_LABEL[tab],
   ]);
 
-  // Hourly data comes from the forecast already in Redux, so this re-runs
-  // after a refresh too
+  // A past or unknown day: go to the location page, which explains why
   useEffect(() => {
     if (!location || !date) return;
-
-    // A past or unknown day: go to the location page, which explains why
     if (!forecastDates.includes(date)) {
       // It was today until midnight passed: go on to the new today
       const path =
@@ -204,38 +219,12 @@ function HourlyForecastPage() {
       return;
     }
     if (isToday) wasToday.current = date;
-
-    const response = extractHourlyFromRedux(
-      appState.forecast,
-      location.name,
-      date,
-    );
-    if (response) {
-      setHours(response.hours || []);
-      setLocationName(response.location);
-      setLocationDescription(response.locationDescription);
-      setSunrise(response.sunrise || null);
-      setSunset(response.sunset || null);
-      setError(null);
-    } else {
-      setError('No hourly data for this day. Pull down to refresh.');
-    }
-    setLoading(false);
-  }, [
-    location,
-    date,
-    appState.forecast,
-    forecastDates,
-    locationSlug,
-    navigate,
-    isToday,
-  ]);
+  }, [location, date, forecastDates, locationSlug, navigate, isToday]);
 
   // Pull-to-refresh fetches a fresh forecast for the whole app. Today's
   // detail is a small request of its own; the big one only if it is due
   const handleRefresh = async () => {
-    const isMainOld =
-      Date.now() - (appState.cacheTimestamp ?? 0) > AUTO_REFRESH_MS;
+    const isMainOld = Date.now() - (cacheTimestamp ?? 0) > AUTO_REFRESH_MS;
     await Promise.all([
       isToday && detail.refresh(),
       (!isToday || isMainOld) && refreshForecast(),
@@ -246,7 +235,7 @@ function HourlyForecastPage() {
   if (isToday && isMyLocation) return <Navigate to={NEAR_ME_PATH} replace />;
 
   // If location not found, show error
-  if (!location && appState.isLoaded) {
+  if (!location && isLoaded) {
     return (
       <div className='hourly-forecast-page error'>
         <button type='button' className='back-button' onClick={goHome}>

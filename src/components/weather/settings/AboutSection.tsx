@@ -72,7 +72,7 @@ function AppBuild() {
  * download)
  */
 function DataAge() {
-  const fetchedAt = useAppSelector((s) => s.forecast.forecast?.fetchedAt);
+  const fetchedAt = useAppSelector((s) => s.forecast.apiForecast?.fetchedAt);
   if (!fetchedAt) return null;
   return (
     <div className='about-build__data-age'>

@@ -10,6 +10,7 @@ import type { MatchedAreas } from '../../../interfaces/MatchedAreas';
 import findMatchedAreas from '../../../utils/filterMatchedAreas';
 import SummaryTable, { type SummaryTableProps } from './SummaryTable';
 import { useAppSelector } from '../../../app/hooks';
+import { selectForecast } from '../../../features/forecast/selectors';
 import type { OutletContextType } from '../../../App';
 import Breadcrumbs, { placesCrumb } from '../common/Breadcrumbs';
 import { ErrorState } from '../../ui/ErrorState';
@@ -39,20 +40,21 @@ export function SummaryTableLoader() {
   const [searchParams] = useSearchParams();
   const regionFilter = searchParams.get('region');
   const [pageTab, setActiveRegionTab] = usePageTab();
-  const appState = useAppSelector((state) => state.forecast);
+  const forecast = useAppSelector(selectForecast);
+  const isLoaded = useAppSelector((state) => !!state.forecast.isLoaded);
 
   const matchedAreas: MatchedAreas = useMemo(
     () =>
-      appState.isLoaded && appState.forecast
-        ? findMatchedAreas(null, appState.forecast.regions, { regionFilter })
+      isLoaded && forecast
+        ? findMatchedAreas(null, forecast.regions, { regionFilter })
         : { totalMatchedLocations: 0 },
-    [appState.isLoaded, appState.forecast, regionFilter],
+    [isLoaded, forecast, regionFilter],
   );
 
   // Build list of all regions for navigation
   const allRegions =
-    appState.forecast?.regions?.allIds.map((id) => {
-      const region = appState.forecast!.regions.byId[id];
+    forecast?.regions?.allIds.map((id) => {
+      const region = forecast!.regions.byId[id];
       return {
         name: region.name,
         slug: region.name.toLowerCase().replace(/\s+/g, '-'),
@@ -68,9 +70,9 @@ export function SummaryTableLoader() {
 
   // Get current region's search_key for trip reports
   const currentRegionData =
-    regionFilter && appState.forecast
-      ? appState.forecast.regions.allIds
-          .map((id) => appState.forecast!.regions.byId[id])
+    regionFilter && forecast
+      ? forecast.regions.allIds
+          .map((id) => forecast!.regions.byId[id])
           .find(
             (r) => r.name.toLowerCase().replace(/\s+/g, '-') === regionFilter,
           )
@@ -98,7 +100,7 @@ export function SummaryTableLoader() {
     matchedAreas,
     criteria,
     onCriteriaChange: setCriteria,
-    forecastResponse: appState.forecast,
+    forecastResponse: forecast,
     showAqi,
     isFilterOpen,
     onFilterOpenChange: setFilterOpen,

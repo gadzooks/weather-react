@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom';
 import { parse } from 'fecha';
 import { useAppSelector } from '../../../app/hooks';
+import { selectForecast } from '../../../features/forecast/selectors';
 import type { OutletContextType } from '../../../App';
 import { fromSlugById, toSlug } from '../../../utils/slug';
 import { locationAlertIds } from '../../../utils/alertDays';
@@ -31,10 +32,11 @@ function LocationDetailWrapper() {
   const navigate = useNavigate();
   const { showAqi, refreshForecast } = useOutletContext<OutletContextType>();
 
-  const appState = useAppSelector((state) => state.forecast);
+  const forecast = useAppSelector(selectForecast);
+  const point = useAppSelector((state) => state.forecast.point);
 
   // Locations in home-grid order (region by region), for previous/next
-  const regionsState = appState.forecast?.regions;
+  const regionsState = forecast?.regions;
   const { slugs, names } = useMemo(() => {
     const bySlug = new Map<string, string>();
     (regionsState?.allIds || []).forEach((id) =>
@@ -55,9 +57,9 @@ function LocationDetailWrapper() {
   );
 
   // App loads the forecast before rendering any route
-  if (!appState.forecast) return null;
+  if (!forecast) return null;
 
-  const { locations, regions } = appState.forecast;
+  const { locations, regions } = forecast;
 
   // Find location by slug
   const location = locationSlug
@@ -89,19 +91,19 @@ function LocationDetailWrapper() {
   );
 
   // Hide days that have already passed
-  const allParsedDates = (appState.forecast.dates || []).map((d: string) =>
+  const allParsedDates = (forecast.dates || []).map((d: string) =>
     parse(d, 'YYYY-MM-DD'),
   );
   const startIndex = firstUpcomingIndex(allParsedDates);
   const parsedDates = allParsedDates.slice(startIndex);
   const forecastDates: ForecastDates = {
-    dates: (appState.forecast.dates || []).slice(startIndex),
+    dates: (forecast.dates || []).slice(startIndex),
     parsedDates,
     weekends: calculateWeekends(parsedDates),
   };
-  const upcomingForecast = (
-    appState.forecast.forecasts.byId[location.name] || []
-  ).slice(startIndex);
+  const upcomingForecast = (forecast.forecasts.byId[location.name] || []).slice(
+    startIndex,
+  );
 
   // Handler for navigating to hourly forecast page
   const handleDayClick = (clickedDate: string) => {
@@ -109,7 +111,6 @@ function LocationDetailWrapper() {
   };
 
   // My location says how fresh it is: it follows you, the others don't
-  const { point } = appState;
   // (the region itself is in the breadcrumb trail)
   const regionName =
     location.name === POINT_LOCATION && point
@@ -130,7 +131,7 @@ function LocationDetailWrapper() {
           forecast={upcomingForecast}
           forecastDetailsForLocation={forecastDetailsForLocation}
           forecastDates={forecastDates}
-          alertsById={appState.forecast.alertsById}
+          alertsById={forecast.alertsById}
           onDayClick={handleDayClick}
           locationSlug={locationSlug}
           showAqi={showAqi}

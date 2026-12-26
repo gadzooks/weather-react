@@ -1,7 +1,8 @@
 import type { AlertInterface } from '../../interfaces/AlertInterface';
 import type { ForecastResponse } from '../../interfaces/ForecastResponseInterface';
 import { locationAlertIds } from '../../utils/alertDays';
-import { alertAreas, groupAlerts, ungroupAlerts } from './groupAlerts';
+import { alertAreas, groupAlerts } from './groupAlerts';
+import { mergedForecast } from './selectors';
 import forecastReducer, {
   mergeForecast,
   setPasses,
@@ -172,28 +173,6 @@ describe('groupAlerts', () => {
     expect(groupAlerts(before)).toBe(before);
   });
 
-  it('undoes itself: ungrouped, each place points at its own area again', () => {
-    const before = forecast(
-      [
-        alert('wind-pierce', { description: 'Pierce' }),
-        alert('wind-king'),
-        alert('fog', { event: 'Freezing Fog Advisory' }),
-      ],
-      { enumclaw: ['wind-pierce', 'fog'], north_bend: ['wind-king'] },
-    );
-    const grouped = groupAlerts(before);
-    const back = ungroupAlerts(grouped);
-    expect(back.allAlertIds).toEqual(['wind-pierce', 'wind-king', 'fog']);
-    expect(back.alertsById['wind-king']).toMatchObject({
-      description: WIND,
-      headline: before.alertsById['wind-king'].headline,
-    });
-    expect(back.alertsById['wind-pierce'].areas).toBeUndefined();
-    expect(locationAlertIds(back.regions, 'north_bend')).toEqual(['wind-king']);
-    expect(groupAlerts(back)).toEqual(grouped);
-    expect(ungroupAlerts(before)).toBe(before);
-  });
-
   it('copes with no alerts', () => {
     const before = forecast([], { north_bend: [] });
     expect(groupAlerts(before)).toBe(before);
@@ -223,10 +202,10 @@ describe('the forecast in the store', () => {
       }),
     );
     state = forecastReducer(state, setPasses([]));
-    expect(state.forecast?.allAlertIds).toEqual(['wind-zone-1']);
-    expect(locationAlertIds(state.forecast?.regions, 'my_location')).toEqual([
-      'wind-zone-1',
-    ]);
+    expect(mergedForecast(state)?.allAlertIds).toEqual(['wind-zone-1']);
+    expect(
+      locationAlertIds(mergedForecast(state)?.regions, 'my_location'),
+    ).toEqual(['wind-zone-1']);
   });
 
   it('keeps "My location" in the area it is in through later updates', () => {
@@ -252,14 +231,16 @@ describe('the forecast in the store', () => {
     state = forecastReducer(state, point(WIND));
     state = forecastReducer(state, setPasses([]));
     const areas = () =>
-      state.forecast?.alertsById['wind-pierce'].areas?.map((a) => a.locations);
-    expect(state.forecast?.allAlertIds).toEqual(['wind-pierce']);
+      mergedForecast(state)?.alertsById['wind-pierce'].areas?.map(
+        (a) => a.locations,
+      );
+    expect(mergedForecast(state)?.allAlertIds).toEqual(['wind-pierce']);
     expect(areas()).toEqual([['enumclaw'], ['my_location', 'north_bend']]);
     // Moved into the other area
     state = forecastReducer(state, point('Pierce'));
     expect(areas()).toEqual([['my_location', 'enumclaw'], ['north_bend']]);
-    expect(locationAlertIds(state.forecast?.regions, 'my_location')).toEqual([
-      'wind-pierce',
-    ]);
+    expect(
+      locationAlertIds(mergedForecast(state)?.regions, 'my_location'),
+    ).toEqual(['wind-pierce']);
   });
 });

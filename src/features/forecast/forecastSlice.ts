@@ -1,4 +1,7 @@
 // forecastSlice.ts
+// What came in, as it came: the API forecast, "My location" and the pass
+// reports. The forecast views show, with those merged in, is worked out
+// from them by `selectForecast` (selectors.ts).
 
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import {
@@ -7,24 +10,18 @@ import {
   type ForecastResponse,
 } from '../../interfaces/ForecastResponseInterface';
 import type { PointStatus } from '../../interfaces/ForecastResponseInterface';
-import { injectPointForecast, type PointForecast } from './pointForecast';
-import { injectPassAlerts } from './passAlerts';
-import { groupAlerts, ungroupAlerts } from './groupAlerts';
+import type { PointForecast } from './pointForecast';
 import type { PassCondition } from '../../interfaces/PassConditionInterface';
 
-/** The API forecast plus "My location" and pass alerts, which are fetched
- * separately and merged in whenever any of them changes; each alert once,
- * with its areas (groupAlerts). `forecast` may be grouped already. */
-function withExtras(
-  forecast: ForecastResponse,
-  state: Pick<ForecastResponseStatus, 'point' | 'passes'>,
-): ForecastResponse {
-  return groupAlerts(
-    injectPassAlerts(
-      injectPointForecast(ungroupAlerts(forecast), state.point),
-      state.passes,
-    ),
-  );
+/** A load finished: the forecast (null if it failed with nothing to show) */
+export interface ForecastLoaded {
+  isLoaded: boolean;
+  forecast: ForecastResponse | null;
+  error: Error | null;
+  isFromCache?: boolean;
+  cacheTimestamp?: number;
+  dataSource?: string;
+  lastUpdateTime?: number;
 }
 
 const initialState: ForecastResponseStatus = DefaultForecastResponseStatus;
@@ -33,39 +30,16 @@ export const forecastSlice = createSlice({
   name: 'forecast',
   initialState,
   reducers: {
-    mergeForecast(state, action: PayloadAction<ForecastResponseStatus>) {
-      const { forecast } = action.payload;
-      return {
-        ...state,
-        // "My location" stays at the top whatever the main forecast does
-        forecast: forecast ? withExtras(forecast, state) : null,
-        error: action.payload.error,
-        isLoaded: action.payload.isLoaded,
-        isFromCache: action.payload.isFromCache,
-        cacheTimestamp: action.payload.cacheTimestamp,
-        dataSource: action.payload.dataSource,
-        isRefreshing: false,
-        lastUpdateTime: action.payload.lastUpdateTime || Date.now(),
-        refreshError: null,
-      };
-    },
-    loadCachedForecast(
-      state,
-      action: PayloadAction<{
-        forecast: ForecastResponse;
-        cacheTimestamp: number;
-        dataSource: string;
-      }>,
-    ) {
-      return {
-        ...state,
-        forecast: withExtras(action.payload.forecast, state),
-        error: null,
-        isLoaded: true,
-        isFromCache: true,
-        cacheTimestamp: action.payload.cacheTimestamp,
-        dataSource: action.payload.dataSource,
-      };
+    mergeForecast(state, { payload }: PayloadAction<ForecastLoaded>) {
+      state.apiForecast = payload.forecast;
+      state.error = payload.error;
+      state.isLoaded = payload.isLoaded;
+      state.isFromCache = payload.isFromCache;
+      state.cacheTimestamp = payload.cacheTimestamp;
+      state.dataSource = payload.dataSource;
+      state.isRefreshing = false;
+      state.lastUpdateTime = payload.lastUpdateTime || Date.now();
+      state.refreshError = null;
     },
     setRefreshing(state, action: PayloadAction<boolean>) {
       state.isRefreshing = action.payload;
@@ -84,25 +58,16 @@ export const forecastSlice = createSlice({
         state.point = null;
         state.pointStatus = 'idle';
         state.pointError = null;
-        if (state.forecast) {
-          state.forecast = withExtras(state.forecast, state);
-        }
       }
     },
     setPointForecast(state, action: PayloadAction<PointForecast | null>) {
       state.point = action.payload;
       state.pointStatus = 'idle';
       state.pointError = null;
-      if (state.forecast) {
-        state.forecast = withExtras(state.forecast, state);
-      }
     },
     /** New pass reports: their alerts replace the previous ones */
     setPasses(state, action: PayloadAction<PassCondition[] | null>) {
       state.passes = action.payload;
-      if (state.forecast) {
-        state.forecast = withExtras(state.forecast, state);
-      }
     },
     setPointStatus(
       state,
@@ -116,7 +81,6 @@ export const forecastSlice = createSlice({
 
 export const {
   mergeForecast,
-  loadCachedForecast,
   setRefreshing,
   setRefreshError,
   setPointEnabled,
