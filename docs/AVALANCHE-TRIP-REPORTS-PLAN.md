@@ -1,11 +1,17 @@
 # Avalanche danger on trip reports
 
-Plan, written 2026-12-23. **Status (2026-12-23): M1–M5 built** (app:
-`mobile-ux-simplify`; Worker: weather-expressjs `wta-trails`), not yet
-deployed: M3's staging check (listing loaded three times, WTA fetches
-dropping to the listing alone) and M4's check on dev with real data wait
-for the deploy. M5's entries wait for review; trails with no source found
-are listed at the top of `model/avalancheTerrain.ts`. M6 is April–May 2027.
+Plan, written 2026-12-23. **Status (2026-12-26): M1–M5 built and live on
+production** (app 8c9affc, PRs #141 and #143: shown only after the user
+agrees it is for information only; Worker 98e12c1 with the `WTA` KV
+namespace). Still open:
+
+- M4's check with real data: nobody has looked at it on a phone, on dev or
+  production.
+- M3's staging check (one region's listing loaded three times, WTA
+  fetches dropping to the listing alone in the Worker logs).
+- M5's entries were merged without the review M5 asks for; trails with no
+  source found are listed at the top of `model/avalancheTerrain.ts`.
+- M6, April–May 2027.
 
 Built as planned, except:
 

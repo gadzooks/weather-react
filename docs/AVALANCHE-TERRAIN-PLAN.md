@@ -1,8 +1,10 @@
 # Slope direction and avalanche terrain for each hike
 
-Plan, written 2026-12-24. T1–T5 are built (T1–T4 on weather-expressjs
-master; T5 on Worker branch `terrain-t5` and app branch
-`avalanche-terrain`); T6 is not started. The prototype and a matching check are done (below).
+Plan, written 2026-12-24. **Status (2026-12-26): T1–T5 built and live on
+production** (Worker 98e12c1, app 8c9affc, PR #142); the job runs nightly on
+staging and prod. Production's KV started empty on 2026-12-26 and fills as
+trip reports there name hikes. Still open: T5's look at real reports
+before the line itself uses terrain (below), and T6, not started. The prototype and a matching check are done (below).
 
 ## Goal
 
@@ -230,7 +232,7 @@ Unclassed hikes with big start zones: Colchuck Lake (153 ha), Lake Ingalls
 - Per hike: under 1 s of CPU and 1–3 MB of tiles (35 hikes: 391 tiles,
   42 MB); the 15 staging hikes took 2 min, mostly Overpass.
 
-### T4. The job and KV — built (staging)
+### T4. The job and KV — built (staging and prod)
 
 `scripts/terrain/run.ts` (weather-expressjs), run nightly by
 `.github/workflows/terrain.yml` (10:23 UTC, or by hand with a limit and a
@@ -257,7 +259,7 @@ do.
   accepts only `master`). Its KV started empty: the job works out hikes as
   trip reports there name them.
 
-### T5. Worker and app — built
+### T5. Worker and app — built, live 2026-12-26
 
 - **Worker** (`src/worker/wtaTrails.ts`): both `/api/wta/reports` and
   `/api/wta/trails` add `terrain` to each trail as the response is built,
