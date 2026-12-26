@@ -1,0 +1,95 @@
+// AvalancheConsent.scss — the "for information only" agreement that comes
+// before any avalanche danger: plain text, one solid button.
+
+.avy-consent__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: none;
+  color: var(--color-text-secondary, #b4b9c9);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+.avy-consent__toggle {
+  color: var(--color-accent-primary, #6b9bd1);
+}
+
+.avy-consent__again,
+.avy-consent__terms {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--color-text-primary, #e8eaf0);
+}
+
+.avy-consent__again {
+  font-weight: 600;
+}
+
+.avy-consent__note {
+  margin: 0.375rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+.avy-consent__agree,
+.avy-consent__hide {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: var(--radius-md, 8px);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.avy-consent__agree {
+  border: 0;
+  background: var(--color-accent-primary, #6b9bd1);
+  color: #16181f;
+}
+
+.avy-consent__hide {
+  border: 1px solid var(--color-accent-primary, #6b9bd1);
+  background: none;
+  color: var(--color-accent-primary, #6b9bd1);
+}
+
+[data-theme='light'] {
+  .avy-consent__terms,
+  .avy-consent__again {
+    color: #1a1a1a;
+  }
+
+  .avy-consent__summary,
+  .avy-consent__note {
+    color: #555;
+  }
+
+  .avy-consent__toggle {
+    color: #1976d2;
+  }
+
+  .avy-consent__agree {
+    background: #1976d2;
+    color: #fff;
+  }
+
+  .avy-consent__hide {
+    border-color: #1976d2;
+    color: #1976d2;
+  }
+}

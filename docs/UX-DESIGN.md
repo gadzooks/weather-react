@@ -367,7 +367,32 @@ word ("3 Considerable"), the zone's name, and NWAC's travel advice under it
 in muted text. A tap opens the forecaster's bottom line, danger above, near
 and below treeline for that day and the next (just the number), the
 avalanche problems and "Full forecast on NWAC ›". It ends "From the
-Northwest Avalanche Center".
+Northwest Avalanche Center", then "For information only, not a safety tool…
+we accept no liability for any harm" in muted text.
+
+**Avalanche danger on a trip report** (`avalanche/HikeAvalanche`, under each
+card's header, full width): for a hike that reaches an NWAC band, one line,
+"Avalanche [3 Considerable] on steep open slopes up to 3,900 ft today ▾"
+(only the chip coloured; "on Lake Valhalla" when the report has several
+trails; "· Challenging terrain" with a terrain entry; "where avalanche paths
+cross the trail" below every band). The danger is on slopes, never "on the
+trail". ▾ opens the reasons under it, one card at a time, without opening the
+report: zone and forecast day, elevations and bands, danger there (a more
+dangerous band out of reach is named), "Slopes" where the terrain job
+matched the route ("Open steep E–SW slopes rise above this route, about
+3,550–6,250 ft…"; nothing when it found none, never "low"), problems on
+those bands with their slopes (and "open E–SW slopes lie above this route"
+when they match), terrain, the next day if it differs, then "Trailhead
+elevation estimated", the map data credit when Slopes shows, "For
+information only, not a safety tool; we accept no liability for any harm",
+and "Full
+forecast on NWAC ›". Unrated: "No avalanche rating today
+· Olympics" in muted text; an expired forecast says so; out of season, below
+every band, or outside every zone: nothing. The reports show first; while a
+card's hike and forecast load, it says "Checking avalanche danger…" with a
+spinner in that place (not out of season). The reasons end with "How this is
+worked out ›": `/avalanche-danger`, the same in plain words (a page of text,
+1rem at line height 1.5, numbered steps, the danger scale with its chips).
 
 **Webcams** (`/cams/:region`, and the Cams tab of the location, location-day
 and one-region pages): one card
@@ -413,6 +438,20 @@ the headline, strip, now, tonight and 48 hours. If that can't load, the day
 view stays, under one line that says so with Try again. Where the region has
 cameras, Forecast · Cams tabs sit under the alerts; the tab stays as you step
 through days.
+
+**Disclaimer**: Settings → About ends with "For information and fun only…
+We accept no liability for any loss, damage or injury from using this app."
+Avalanche views repeat it briefly where they are (forecast, reasons, help
+page), in muted text, never as a box or a pop-up.
+
+**Avalanche agreement**: no avalanche danger shows until the user agrees it
+is for information only, and again every 7 days. Where the forecast would
+be, one line: "Avalanche forecast · hidden" over "Shows once you agree it is
+for information only ▾" ("A week has passed: agree again to see it" once it
+runs out); the tap opens the terms in plain text and one solid button, "I
+agree, show avalanche danger". Settings has the same as an "Avalanche
+danger" group; once agreed it says until when, with Hide. Places outside
+every zone ask nothing. No pop-up: it asks only where the danger would be.
 
 ## Light theme
 

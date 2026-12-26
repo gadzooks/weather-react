@@ -7,6 +7,15 @@ import type {
 } from '../../../interfaces/TripReportInterface';
 import './TripReports.scss';
 import apiFetch from '../../../api/apiFetch';
+import { useOpenHikeRow } from '../common/HikeScore';
+import {
+  HikeAvalancheLine,
+  HikeAvalancheReasons,
+} from '../avalanche/HikeAvalanche';
+import useHikeRatings, {
+  type HikeAvalancheState,
+} from '../avalanche/useHikeRatings';
+import { useAvalancheConsent } from '../../../utils/avalancheConsent';
 
 const WEATHER_API = import.meta.env.VITE_WEATHER_API;
 
@@ -20,6 +29,9 @@ interface CachedReports {
   fetchedAt: number;
 }
 const reportsCache = new Map<string, CachedReports>();
+// Until the user agrees avalanche danger is for information only, no hike is
+// rated (nothing fetched, no "Checking…"); the forecast above asks
+const NO_REPORTS: TripReport[] = [];
 
 const cacheKey = (region: string, subRegion?: string) =>
   `${region}|${subRegion && subRegion !== 'all' ? subRegion : ''}`;
@@ -72,7 +84,20 @@ interface TripReportsProps {
 
 type LoadingState = 'idle' | 'loading' | 'success' | 'error';
 
-function TripReportCard({ report }: { report: TripReport }) {
+interface TripReportCardProps {
+  report: TripReport;
+  /** The avalanche danger on the report's hike (none while loading) */
+  avalanche?: HikeAvalancheState;
+  avalancheOpen: boolean;
+  onAvalancheToggle: () => void;
+}
+
+function TripReportCard({
+  report,
+  avalanche,
+  avalancheOpen,
+  onAvalancheToggle,
+}: TripReportCardProps) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -128,6 +153,19 @@ function TripReportCard({ report }: { report: TripReport }) {
           {expanded ? '−' : '+'}
         </span>
       </div>
+      {avalanche && (
+        <>
+          <HikeAvalancheLine
+            rating={avalanche}
+            reportId={report.id}
+            isOpen={avalancheOpen}
+            onToggle={onAvalancheToggle}
+          />
+          {avalancheOpen && (
+            <HikeAvalancheReasons rating={avalanche} reportId={report.id} />
+          )}
+        </>
+      )}
       {expanded && (
         <div className='trip-report-body'>
           <p>{report.body}</p>
@@ -154,6 +192,10 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
     cached ? 'success' : 'idle',
   );
   const [error, setError] = useState<string | null>(null);
+  const avalancheShown = useAvalancheConsent().shown;
+  const avalanche = useHikeRatings(avalancheShown ? reports : NO_REPORTS);
+  // One card's avalanche reasons open at a time
+  const openAvalanche = useOpenHikeRow();
   // Retry bumps this, which runs the fetch again
   const [attempt, setAttempt] = useState(0);
 
@@ -251,7 +293,13 @@ function TripReports({ wtaRegion, wtaSubRegion, isActive }: TripReportsProps) {
       </div>
       <div className='trip-reports-list'>
         {reports.map((report) => (
-          <TripReportCard key={report.id} report={report} />
+          <TripReportCard
+            key={report.id}
+            report={report}
+            avalanche={avalanche.get(report.id)}
+            avalancheOpen={openAvalanche.isOpen(report.id)}
+            onAvalancheToggle={() => openAvalanche.toggle(report.id)}
+          />
         ))}
       </div>
       {reports.length === 0 && (

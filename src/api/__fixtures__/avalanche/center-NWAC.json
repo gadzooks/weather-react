@@ -1,0 +1,162 @@
+{
+ "id": "NWAC",
+ "name": "Northwest Avalanche Center",
+ "zones": [
+  {
+   "id": 3020,
+   "name": "Olympics",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br> 4500-3000ft",
+     "middle": "Middle Elevations <br>5500-4500ft",
+     "upper": "Upper Elevations <br>6500-5500ft"
+    }
+   }
+  },
+  {
+   "id": 3021,
+   "name": "West Slopes North",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br> 4500-2500ft",
+     "middle": "Middle Elevations <br> 5500-4500ft",
+     "upper": "Upper Elevations <br> 7500-5500ft"
+    }
+   }
+  },
+  {
+   "id": 3022,
+   "name": "West Slopes Central",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>4500-2500ft",
+     "middle": "Middle Elevations <br>5500-4500ft",
+     "upper": "Upper Elevations <br> 7500-5500ft"
+    }
+   }
+  },
+  {
+   "id": 3023,
+   "name": "West Slopes South",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>5500-3500ft",
+     "middle": "Middle Elevations <br>6500-5500ft",
+     "upper": "Upper Elevations <br>8000-6500ft"
+    }
+   }
+  },
+  {
+   "id": 3024,
+   "name": "Stevens Pass",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>5000-3000ft",
+     "middle": "Middle Elevations <br>6000-5000ft",
+     "upper": "Upper Elevations <br>7000-6000ft"
+    }
+   }
+  },
+  {
+   "id": 3025,
+   "name": "WA Cascades East, South-Central",
+   "status": "disabled",
+   "config": {
+    "elevation_band_names": {
+     "upper": "",
+     "middle": "",
+     "lower": ""
+    }
+   }
+  },
+  {
+   "id": 3026,
+   "name": "WA Cascades East, South",
+   "status": "disabled",
+   "config": {
+    "elevation_band_names": {
+     "upper": "",
+     "middle": "",
+     "lower": ""
+    }
+   }
+  },
+  {
+   "id": 3027,
+   "name": "Mt Hood",
+   "status": "disabled",
+   "config": {
+    "elevation_band_names": {
+     "upper": "",
+     "middle": "",
+     "lower": ""
+    }
+   }
+  },
+  {
+   "id": 3028,
+   "name": "Snoqualmie Pass",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>4000-2500ft",
+     "middle": "Middle Elevations <br>5500-4000ft",
+     "upper": "Upper Elevations <br>6500-5500ft"
+    }
+   }
+  },
+  {
+   "id": 3029,
+   "name": "East Slopes North",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>5000-3000ft",
+     "middle": "Middle Elevations <br>6500-5000ft",
+     "upper": "Upper Elevations <br>8000-6500ft"
+    }
+   }
+  },
+  {
+   "id": 3030,
+   "name": "East Slopes Central",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>5000-2500ft",
+     "middle": "Middle Elevations <br>6000-5000ft",
+     "upper": "Upper Elevations <br>7500-6000ft"
+    }
+   }
+  },
+  {
+   "id": 3031,
+   "name": "East Slopes South",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>5000-3000ft",
+     "middle": "Middle Elevations <br>6000-5000ft",
+     "upper": "Upper Elevations <br>7500-6000ft"
+    }
+   }
+  },
+  {
+   "id": 3032,
+   "name": "Mt Hood",
+   "status": "active",
+   "config": {
+    "elevation_band_names": {
+     "lower": "Lower Elevations <br>5500-3500ft",
+     "middle": "Middle Elevations <br>6500-5500ft",
+     "upper": "Upper Elevations <br>8500-6500ft"
+    }
+   }
+  }
+ ]
+}

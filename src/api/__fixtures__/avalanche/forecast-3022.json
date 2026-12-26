@@ -1,0 +1,66 @@
+{
+ "id": 188010,
+ "published_time": "2026-12-24T02:30:00+00:00",
+ "expires_time": "2026-12-25T02:00:00+00:00",
+ "updated_at": "2026-12-24T02:39:34+00:00",
+ "product_type": "forecast",
+ "status": "published",
+ "bottom_line": "<p>A natural avalanche cycle is expected Wednesday night through Thursday morning as a storm unloads on the area. Even as storm conditions wane during the day, choose simpler terrain with less overhead hazard. Let conditions stabilize, and stay off and away from large, open, steep slopes. </p>",
+ "danger": [
+  {
+   "lower": 3,
+   "upper": 4,
+   "middle": 3,
+   "valid_day": "current"
+  },
+  {
+   "lower": 2,
+   "upper": 3,
+   "middle": 3,
+   "valid_day": "tomorrow"
+  }
+ ],
+ "forecast_avalanche_problems": [
+  {
+   "rank": 1,
+   "likelihood": "very likely",
+   "location": [
+    "north upper",
+    "northeast upper",
+    "east upper",
+    "southeast upper",
+    "south upper",
+    "southwest upper",
+    "west upper",
+    "northwest upper",
+    "north middle",
+    "northeast middle",
+    "east middle",
+    "southeast middle",
+    "south middle",
+    "southwest middle",
+    "west middle",
+    "northwest middle",
+    "north lower",
+    "northeast lower",
+    "east lower",
+    "southeast lower",
+    "south lower",
+    "southwest lower",
+    "west lower",
+    "northwest lower"
+   ],
+   "size": [
+    "1.5",
+    "2.5"
+   ],
+   "name": "Wind Slab"
+  }
+ ],
+ "forecast_zone": [
+  {
+   "id": 3022,
+   "name": "West Slopes Central"
+  }
+ ]
+}

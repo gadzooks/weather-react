@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
+- **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
+- **[Avalanche terrain per hike](docs/AVALANCHE-TERRAIN-PLAN.md)** - Plan: slope direction from OSM trails and elevation data, nightly job; matching check done
 - **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
 - **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
 
@@ -262,7 +264,41 @@ opened, its forecast (bottom line, danger by elevation today and tomorrow,
 problems, ~9 KB). `utils/avalanche.ts` finds a place's zone by its
 coordinates inside the zone's polygon, so there is no table to keep; places
 outside every zone (cities, the coast) and off-season zones show nothing.
+Avalanche danger is hidden until the user agrees it is for information only
+(`utils/avalancheConsent.ts`: the time of agreeing in localStorage
+`avalancheConsent`, good for `CONSENT_DAYS` (7), then it hides and asks
+again). `avalanche/AvalancheConsent`: `AvalancheConsentPrompt` stands in for
+the forecast where a zone would show, `AvalancheConsentSetting` is the
+Settings group (agree, or until when and Hide). Every view that shows
+avalanche danger goes by `useAvalancheConsent`; before agreeing,
+`TripReports` gives `useHikeRatings` no reports, so no hike is looked up or
+rated.
 The map layer's times have no "Z" but are UTC (`parseApiTime`).
+
+Avalanche danger on each trip report ([plan](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)):
+the reports show first; the listing carries `trails` (WTA's "Trails Hiked":
+slug, trailhead, high point, gain; kept in Workers KV) for reports the Worker
+has looked up, and `api/wtaTrails.ts` asks `/api/wta/trails?ids=` for the
+rest, 10 at a time, in the background (no field = not looked up yet). `utils/avalanche.ts` `rateHike` is the one place that decides: the
+trail's zone (trailhead in a polygon), the NWAC bands it reaches (trailhead =
+high point − gain; bands in feet from `/avalanche-center/NWAC`,
+`fetchZoneBands`), the highest danger there, the problems listed for those
+bands, the next day if it differs; `hikeLineWords` / `hikeReasons` word it.
+`avalanche/useHikeRatings` loads only what the cards need (nothing past the
+map layer out of season) and gives `{ kind: 'checking' }` until a card's
+data is in; `avalanche/HikeAvalanche` draws "Checking avalanche danger…"
+with a spinner, then the line and ▾ reasons under the card's header.
+`/avalanche-danger` (`avalanche/AvalancheHelp`, linked from the reasons and
+the forecast's credit line) explains it all in plain words; keep it in step
+with `rateHike`. `App` renders it without the main forecast, like Near me. `model/avalancheTerrain.ts`: ATES class per
+WTA slug, each with its source; challenging or complex trails below every
+band are rated by the lower band. A trail may carry `terrain` from the
+Worker's nightly job (its OSM route and the open steep slopes above it):
+`routeSlopes` keeps the directions with ≥ 1 ha and ≥ 10% of the area, and
+the reasons get a "Slopes" line, and "open E–SW slopes lie above this route"
+on problems facing those ways. Only what was found (the model misses some):
+never "none" or "low", and it changes neither the danger nor the line. The
+reasons then credit OpenStreetMap and the USDA Forest Service.
 
 Pass conditions: `app/passConditions.ts` fetches
 `{VITE_WEATHER_API}/passes` (WSDOT, via the worker) on app open and every
@@ -310,7 +346,10 @@ the app's commit and last 5 changes (`scripts/buildInfo.ts`, baked in by `vite.c
 deploy time by weather-expressjs `scripts/write-build-info.mjs`). It also
 shows how fresh the data is: `forecast.fetchedAt`, set by the Worker's full
 build to when the oldest location was fetched from Visual Crossing (kept in
-the cached body, so it doesn't reset on a cache hit).
+the cached body, so it doesn't reset on a cache hit). It ends with the
+app's disclaimer (`DISCLAIMER` in `AboutSection.tsx`: for information and fun
+only, no liability); the avalanche forecast, the avalanche reasons and
+`/avalanche-danger` each say it again in their own words.
 
 ### Key Directories
 

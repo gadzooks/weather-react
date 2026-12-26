@@ -12,6 +12,7 @@ import { useAppSelector } from './app/hooks';
 import { useForecastLoader } from './app/useForecastLoader';
 import { useNearbyUpdates } from './app/useNearby';
 import { NEAR_ME_PATH } from './utils/launch';
+import { AVALANCHE_HELP_PATH } from './components/weather/avalanche/AvalancheHelp';
 import { ErrorState } from './components/ui/ErrorState';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
 import LoadingSkeleton from './components/ui/LoadingSkeleton';
@@ -69,7 +70,10 @@ export function App() {
 
   // Near me has its own small forecast, and its own words for being offline
   // or failing: it shows without the big one, and without its banners
-  const isNearMe = useLocation().pathname === NEAR_ME_PATH;
+  const { pathname } = useLocation();
+  const isNearMe = pathname === NEAR_ME_PATH;
+  // Pages that need no forecast: Near me, and the avalanche explanation
+  const standsAlone = isNearMe || pathname === AVALANCHE_HELP_PATH;
 
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);
@@ -91,7 +95,7 @@ export function App() {
   };
 
   let page;
-  if (isNearMe) {
+  if (standsAlone) {
     page = <Outlet context={outletContext} />;
   } else if (hasForecast) {
     page = (
@@ -122,11 +126,11 @@ export function App() {
       {/* New pages open at the top; history back returns to where you were */}
       <ScrollRestoration />
       {/* The loading screen says so itself before the first forecast */}
-      {!isNearMe && hasForecast && <RefreshSpinner />}
+      {!standsAlone && hasForecast && <RefreshSpinner />}
       <UpdateToast />
       <div className='container'>
         {/* Global offline/cached data banner - shows on all pages but Near me */}
-        {!isNearMe && (!isOnline || isFromCache) && hasForecast && (
+        {!standsAlone && (!isOnline || isFromCache) && hasForecast && (
           <OfflineStatusBanner
             isFromCache={isFromCache}
             cacheTimestamp={cacheTimestamp}

@@ -8,6 +8,7 @@ import {
 import { getCacheAge } from '../../../utils/forecastCache';
 import { MyLocationSetting } from '../my_location/MyLocation';
 import AboutSection from './AboutSection';
+import { AvalancheConsentSetting } from '../avalanche/AvalancheConsent';
 import './SettingsDrawer.scss';
 import RefreshButton from '../../ui/RefreshButton';
 import ShareButton from '../common/ShareButton';
@@ -163,6 +164,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
           <div className='setting-group'>
             <MyLocationSetting />
+          </div>
+
+          <div className='setting-group'>
+            <AvalancheConsentSetting />
           </div>
 
           {/* AQI Legend */}
