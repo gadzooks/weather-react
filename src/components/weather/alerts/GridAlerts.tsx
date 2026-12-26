@@ -10,10 +10,13 @@ import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { RegionInterface } from '../../../interfaces/RegionInterface';
 import { activeAlerts } from '../../../utils/alertDays';
 import { useAlertLink } from '../../../utils/alertLink';
-import { toSlug } from '../../../utils/slug';
-import { AlertItem } from './AlertItem';
-import { AlertLine, AlertsBox, BackToTop, Bolt } from './AlertsBox';
+import { AlertLine, AlertsBox } from './AlertsBox';
 import { hazardNames, untilWithCount } from './alertText';
+import {
+  PlaceAlerts,
+  placeAlertsId,
+  type PlaceWithAlerts,
+} from './PlaceAlerts';
 
 export interface GridAlertsProps {
   /** The regions and places the grid shows, in its order */
@@ -24,16 +27,12 @@ export interface GridAlertsProps {
   now: number;
 }
 
-/** The id of a place's row in the list; its bolt in the grid links there */
-export const placeAlertsId = (locationName: string) =>
-  `alerts-for-${toSlug(locationName)}`;
-
 function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
   // Ended alerts go (useAlertClock re-renders the grid when one ends)
   const alerts = activeAlerts([...new Set(alertIds)], alertsById, now);
   // Each place once, in the grid's order, with its alerts in list order
   const seen = new Set<string>();
-  const places = regions
+  const places: PlaceWithAlerts[] = regions
     .flatMap((r) => r.locations)
     .filter((l) => !seen.has(l.name) && seen.add(l.name))
     .map((location) => ({
@@ -46,15 +45,10 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<string | null>(null);
 
-  const show = (name: string) => {
-    setSelected(name);
-    setScrollTo(placeAlertsId(name));
-  };
-
   // A place's bolt: just that place's alerts
   useAlertLink((id) => {
     const place = places.find((p) => placeAlertsId(p.location.name) === id);
-    if (place) show(place.location.name);
+    if (place) setSelected(place.location.name);
   });
   useEffect(() => {
     if (!scrollTo) return;
@@ -66,48 +60,23 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
 
   const place = places.find((p) => p.location.name === selected);
   if (place) {
-    const { location, alerts: own } = place;
     return (
-      <div className='alert-details alert-warning'>
-        <div id={placeAlertsId(location.name)} className='alert alert-group'>
-          {/* Tapping the place's line closes it */}
-          <AlertLine
-            icon={<Bolt />}
-            title={location.description}
-            expanded
-            onClick={() => setSelected(null)}
-          >
-            <span className='till'>{untilWithCount(own)}</span>
-          </AlertLine>
-          <div className='alert-group__list'>
-            {own.map((alert) => (
-              <AlertItem
-                key={alert.id}
-                alert={alert}
-                icon={null}
-                showArea={false}
-                place={location.name}
-                startOpen
-                ownAreaOnly
-              />
-            ))}
-          </div>
-        </div>
-        {places.length > 1 && (
-          <button
-            type='button'
-            className='grid-alerts__all'
-            onClick={() => {
-              setSelected(null);
-              setOpen(true);
-              setScrollTo('grid-alerts');
-            }}
-          >
-            All {alerts.length} weather alerts
-          </button>
-        )}
-        <BackToTop />
-      </div>
+      <PlaceAlerts
+        key={place.location.name}
+        place={place}
+        total={alerts.length}
+        onClose={() => setSelected(null)}
+        onAll={
+          places.length > 1
+            ? () => {
+                setSelected(null);
+                setOpen(true);
+                setScrollTo('grid-alerts');
+              }
+            : undefined
+        }
+        backToTop
+      />
     );
   }
 
@@ -124,7 +93,7 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
           <div key={location.name} className='alert grid-alerts__place'>
             <AlertLine
               title={location.description}
-              onClick={() => show(location.name)}
+              onClick={() => setSelected(location.name)}
             >
               <span className='grid-alerts__names'>{hazardNames(own)}</span>
               <span className='till'>{untilWithCount(own)}</span>

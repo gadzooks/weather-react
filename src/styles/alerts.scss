@@ -3,8 +3,8 @@
 // edge along the top: the whole cell (home grid, location table) or chip (day
 // strip). It is there to be seen, not to pull the eye, so it doesn't move.
 // Apply `.alert-for-this-day`; see utils/alertDays.ts for which days qualify
-// (alerts that have ended don't). The date and location pages also mark
-// alert rows with their letters (`.alert-letter`); an ended alert has none.
+// (alerts that have ended don't). Rows with alerts get one red bolt
+// (`.alert-mark`).
 
 :root {
   --alert-tint: rgba(255, 69, 58, 0.16);
@@ -31,23 +31,8 @@ td.weekend.alert-for-this-day,
     inset 0 0 0 999px var(--alert-tint);
 }
 
-// An alert's letter (alerts/AlertLetter) on the date page's rows
-.alert-letter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  min-height: 44px;
-  color: var(--alert-bolt-color);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1;
-  text-decoration: none;
-  font-variant-numeric: tabular-nums;
-}
-
-// The home grid's one mark per place with alerts (alerts/AlertLetter
-// AlertMark): the whole cell height is the tap target
+// A row's one mark for its alerts (alerts/AlertMark: home grid, date page,
+// location table): the whole cell height is the tap target
 .alert-mark {
   display: flex;
   align-items: center;

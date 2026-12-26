@@ -59,7 +59,6 @@ export interface LocationDetailProps {
   forecastDetailsForLocation: string | undefined;
   forecastDates: ForecastDates;
   alertsById: AlertsById | undefined;
-  allAlertIds: string[] | undefined;
   onDayClick?: (date: string) => void;
   locationSlug?: string;
   showAqi: boolean;
@@ -100,7 +99,7 @@ function LocationDetail(props: LocationDetailProps) {
   const location: LocationDetailData = deserializeLocationData(
     forecastDetailsForLocation,
   );
-  const { forecast, forecastDates, alertsById, allAlertIds } = props;
+  const { forecast, forecastDates, alertsById } = props;
 
   const { description, alertIds } = location;
   const { weekends } = forecastDates;
@@ -168,7 +167,6 @@ function LocationDetail(props: LocationDetailProps) {
         {/* Alerts first, in one line; tap for each, and for its full text */}
         <AlertDetail
           alerts={activeAlerts(alertIds, alertsById, now)}
-          letterIds={allAlertIds}
           now={now}
           place={location.name}
           // All in one box: what and until when, a tap for the rest
@@ -194,7 +192,6 @@ function LocationDetail(props: LocationDetailProps) {
               alertDays={alertDays}
               alertIds={alertIds}
               alertsById={alertsById}
-              letterIds={allAlertIds}
               now={now}
               scores={scores}
               showAqi={showAqi}

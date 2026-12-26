@@ -335,7 +335,6 @@ function HourlyForecastPage() {
           {!(showDetail && tab === 'forecast') && (
             <AlertDetail
               alerts={dayAlerts}
-              letterIds={letterIds}
               now={now}
               place={location?.name}
               groupAbove={1}

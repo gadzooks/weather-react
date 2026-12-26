@@ -75,6 +75,7 @@ export function BackToTop() {
  * shows `children`
  */
 export function AlertsBox({
+  id,
   alerts,
   open,
   onToggle,
@@ -82,6 +83,8 @@ export function AlertsBox({
   showBackToTop = false,
   children,
 }: {
+  /** The box's id, for links to it */
+  id?: string;
   alerts: AlertInterface[];
   open: boolean;
   onToggle: () => void;
@@ -90,7 +93,7 @@ export function AlertsBox({
   children: ReactNode;
 }) {
   return (
-    <div className='alert-details alert-warning'>
+    <div id={id} className='alert-details alert-warning'>
       <div className='alert alert-group'>
         <AlertLine
           icon={<Bolt />}

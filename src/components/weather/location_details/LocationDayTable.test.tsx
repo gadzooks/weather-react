@@ -25,6 +25,15 @@ const alertsById: AlertsById = {
     link: '',
     endsEpoch,
   },
+  w2: {
+    id: 'w2',
+    event: 'Flood Watch',
+    headline: '',
+    description: '',
+    ends: '',
+    link: '',
+    endsEpoch,
+  },
 };
 
 const renderTable = (
@@ -39,8 +48,6 @@ const renderTable = (
       alertDays={forecast.map(() => false)}
       alertIds={alertIds}
       alertsById={alertsById}
-      // The forecast's full list decides the letter: w1 is the second, B
-      letterIds={['other', 'w1']}
       now={endsEpoch * 1000 - 3 * 86400 * 1000}
       scores={forecast.map((d) => hikeScore(d))}
       showAqi={false}
@@ -48,13 +55,20 @@ const renderTable = (
     />,
   );
 
-it('marks the days an alert covers with its letter, linking to it', () => {
+it('marks the days an alert covers with one bolt, linking to it', () => {
   const { container } = renderTable(['w1']);
   const cells = container.querySelectorAll('tbody td.alerts-col');
   expect(cells).toHaveLength(forecast.length);
-  const letters = [...cells].map((c) => c.textContent);
-  expect(letters).toEqual(['B', 'B', 'B', '', '']);
+  const marked = [...cells].map((c) => !!c.querySelector('a.alert-mark'));
+  expect(marked).toEqual([true, true, true, false, false]);
   expect(cells[0].querySelector('a')?.getAttribute('href')).toBe('#w1');
+});
+
+it("links a day with several alerts to the page's alerts box", () => {
+  const { container } = renderTable(['w1', 'w2']);
+  const bolt = container.querySelector('tbody td.alerts-col a.alert-mark');
+  expect(bolt?.getAttribute('href')).toBe('#page-alerts');
+  expect(bolt?.getAttribute('aria-label')).toMatch(/^2 alerts: /);
 });
 
 it('has no alert column without alerts', () => {

@@ -18,7 +18,8 @@ import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import { PullToRefresh } from '../../ui/PullToRefresh';
 import AlertDetail from '../alerts/AlertDetail';
-import AlertLetter from '../alerts/AlertLetter';
+import { AlertMark } from '../alerts/AlertMark';
+import { placeAlertsId, type PlaceWithAlerts } from '../alerts/PlaceAlerts';
 import DayNavHeader from '../common/DayNavHeader';
 import DayStrip from '../common/DayStrip';
 import WeatherIcon from '../main_page/WeatherIcon';
@@ -165,14 +166,18 @@ function DateDetail() {
   const countText = `${matchCount} of ${placeCount} places`;
   const clearFilter = () => setCriteria({ ...EMPTY_CRITERIA });
 
-  // The letter column only shows when some place shown has an alert this day
-  const hasAlertColumn = shownRegions.some((r) =>
-    r.rows.some(
-      ({ location }) =>
-        alertsForDate(location.alertIds || [], alertsById, date, now).length >
-        0,
-    ),
-  );
+  // The places shown with alerts this day, each once: a bolt on each row,
+  // and the bolt shows just that place's alerts
+  const seenPlaces = new Set<string>();
+  const placesWithAlerts: PlaceWithAlerts[] = shownRegions
+    .flatMap((r) => r.rows.map(({ location }) => location))
+    .filter((l) => !seenPlaces.has(l.name) && seenPlaces.add(l.name))
+    .map((location) => ({
+      location,
+      alerts: alertsForDate(location.alertIds || [], alertsById, date, now),
+    }))
+    .filter((p) => p.alerts.length > 0);
+  const hasAlertColumn = placesWithAlerts.length > 0;
 
   const parsed = parse(date, 'YYYY-MM-DD');
   const colCount = 7 + (hasAlertColumn ? 1 : 0) + (showAqi ? 1 : 0);
@@ -218,9 +223,9 @@ function DateDetail() {
         >
           <AlertDetail
             alerts={todaysAlerts}
-            letterIds={allAlertIds}
             now={now}
             groupAbove={1}
+            places={placesWithAlerts}
           />
 
           <FilterBar
@@ -296,7 +301,6 @@ function DateDetail() {
                           day={day}
                           date={date}
                           alertsById={alertsById}
-                          allAlertIds={allAlertIds}
                           now={now}
                           hasAlertColumn={hasAlertColumn}
                           showAqi={showAqi}
@@ -330,7 +334,6 @@ interface DateRowProps {
   day: DailyForecastInterface;
   date: string;
   alertsById: AlertsById;
-  allAlertIds: string[];
   now: number;
   hasAlertColumn: boolean;
   showAqi: boolean;
@@ -345,7 +348,6 @@ function DateRow({
   day,
   date,
   alertsById,
-  allAlertIds,
   now,
   hasAlertColumn,
   showAqi,
@@ -355,7 +357,7 @@ function DateRow({
 }: DateRowProps) {
   const navigate = useNavigate();
   const slug = toSlug(location.description);
-  // Alerts here today: their letters (as on the home grid) open them
+  // Alerts here this day: one bolt, which shows just this place's alerts
   const dayAlerts = alertsForDate(
     location.alertIds || [],
     alertsById,
@@ -374,16 +376,10 @@ function DateRow({
       >
         {hasAlertColumn && (
           <td className='alerts-col'>
-            <span className='alert-letters'>
-              {dayAlerts.map((alert) => (
-                <AlertLetter
-                  key={alert.id}
-                  alert={alert}
-                  allAlertIds={allAlertIds}
-                  now={now}
-                />
-              ))}
-            </span>
+            <AlertMark
+              alerts={dayAlerts}
+              target={placeAlertsId(location.name)}
+            />
           </td>
         )}
         <th scope='row' className='location-cell'>

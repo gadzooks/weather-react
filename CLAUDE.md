@@ -392,24 +392,28 @@ Weekends are pre-calculated in `utils/date.ts` using `calculateWeekends()` and p
   location's `alertIds` on the location entries inside `regions`, not on
   `locations.byId`. Covered days get the global `.alert-for-this-day`
   steady soft red tint (`src/styles/alerts.scss`; nothing flashes) on grid
-  cells, location-table cells and day-strip chips; the date page marks
-  alert rows with their letters (`alerts/AlertLetter`, `.alert-letter`)
-  instead. The store keeps one alert per event and end
+  cells, location-table cells and day-strip chips. Rows with alerts get
+  one red bolt (`alerts/AlertMark`, `.alert-mark`): a place on the grid
+  and the date page, a day in the location table. Letters (A, B, …) are
+  only on Near me's strip and hours. The store keeps one alert per event and end
   (`features/forecast/groupAlerts.ts`, run by the slice's `withExtras`,
   which first undoes it with `ungroupAlerts`, as it reruns on an already
   grouped forecast): the copies NWS issues per group of zones, and "My
   location"'s, become the first one, with `areas` (each area's own text,
   link and locations) when their texts differ; every location points at it,
-  so it has one letter. Advisories and statements go after watches and
+  so it is one alert everywhere. Advisories and statements go after watches and
   warnings in `allAlertIds` and in each location's `alertIds`.
   `AlertDetail` shows the areas (`place`: a place's own area first). The
   home grid only says that there are alerts: one bolt per place
   (`AlertMark`), tinted days, and one "N weather alerts · until …" line
   that lists the places with alerts in grid order (`alerts/GridAlerts`);
   a place, from there or its bolt, shows only its own alerts, in full,
-  with just its own area (`AlertItem` `startOpen`, `ownAreaOnly`).
+  with just its own area (`alerts/PlaceAlerts`).
   The location, location-day and date pages put two or more alerts in
-  one box too ("3 weather alerts · until …" over what they are). Ended alerts are hidden everywhere: tint, letters,
+  one box too ("3 weather alerts · until …" over what they are); a day's
+  bolt in the location table opens it (`PAGE_ALERTS_ID`), and a place's
+  bolt on the date page shows that place's alerts as the grid does
+  (`AlertDetail` `places`). Ended alerts are hidden everywhere: tint, letters,
   bolt and lists (`alertsForDate(..., now)`, `alertDayFlags(..., now)`;
   `useAlertClock` re-renders when the next one ends).
 
