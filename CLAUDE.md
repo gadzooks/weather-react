@@ -85,6 +85,13 @@ Redux Store (forecastSlice: raw inputs)
 Routes (SummaryTableLoader, NearbyPage, DateDetail, LocationDetailWrapper, HourlyForecastPage)
 ```
 
+Routes (`src/index.tsx`): the grid and Near me, where the app opens, are in
+the main bundle; the other pages load with the router's `lazy` (one chunk
+each, precached by the service worker, so offline too), and so do the
+one-region grid's Cams and Trip Reports tabs (`React.lazy` in
+`SummaryTableLoader`). Don't import a helper from a lazy page into eager
+code: it pulls the page into the main bundle (TRIPWIRES).
+
 `App` loads the forecast once for every route: Redux → localStorage cache →
 API. It renders the loading state (`ui/LoadingSkeleton`, the grid's shape in
 placeholder blocks under "Loading forecast…") and the error state itself, so routes can assume
@@ -184,6 +191,13 @@ days. `utils/mergeAlerts.ts` updates the place's alerts with current NWS ones.
 
 - `useAppDispatch`: Typed dispatch hook
 - `useAppSelector`: Typed selector hook
+
+**Sheets** (`FilterSheet`, `SettingsDrawer`) are modal through
+`utils/useModal.ts`: the rest of the page is `inert`, focus moves in and
+back, Escape closes. The bottom bar stays live (`data-modal-keep`), and the
+drawer pads by `--bottom-nav-height` so the bar doesn't cover its end. The
+filter sheet drags down by its grab bar and title to close
+(`utils/useDragToDismiss.ts`).
 
 **Local state**: Used for UI interactions. The home-grid weather filter
 (`WeatherCriteria`) is stored in localStorage under `weatherCriteria`.
@@ -385,7 +399,10 @@ docs/UX-DESIGN.md, imported here:
   (`scripts/testForecast.mjs`), no API. Not in the pre-commit hook or CI.
   Safe-area insets go through `--safe-top` / `--safe-bottom` (`index.css`),
   never `env()` directly, so the test can set them. Anything fixed or sticky
-  at the top uses `top: var(--safe-top)`.
+  at the top uses `top: var(--safe-top)`. It also checks landscape (956 ×
+  440, 62pt side insets through `--safe-left` / `--safe-right`): the bottom
+  bar, the Settings header and the filter sheet's buttons clear them, and
+  focus moves into the filter sheet and back.
 
 ## Important Implementation Details
 
@@ -595,6 +612,10 @@ VitePWA({
   }
 })
 ```
+
+The browser's bar and status bar take the page colour (`theme-color`:
+`#1a1d26` dark, `#ffffff` light, in `index.html` and the manifest);
+`utils/useTheme.ts` keeps the meta tags on the theme chosen in Settings.
 
 ### App updates
 

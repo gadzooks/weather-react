@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useRef } from 'react';
 import {
   THEME_DARK,
   THEME_LIGHT,
@@ -12,6 +12,7 @@ import { AvalancheConsentSetting } from '../avalanche/AvalancheConsent';
 import './SettingsDrawer.scss';
 import RefreshButton from '../../ui/RefreshButton';
 import ShareButton from '../common/ShareButton';
+import useModal from '../../../utils/useModal';
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -50,17 +51,8 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
     onFontSizeChange(Number(e.target.value));
   };
 
-  // Handle Escape key to close drawer
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useModal(isOpen, drawerRef, onClose);
 
   return (
     <div
@@ -68,7 +60,14 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
       onClick={handleBackdropClick}
       aria-hidden={!isOpen}
     >
-      <div className='settings-drawer' role='dialog' aria-label='Settings'>
+      <div
+        ref={drawerRef}
+        className='settings-drawer'
+        role='dialog'
+        aria-modal='true'
+        aria-label='Settings'
+        tabIndex={-1}
+      >
         <div className='settings-header'>
           <h2>Settings</h2>
           {/* Shares the page under the drawer */}

@@ -1,6 +1,6 @@
 // SummaryTableLoader.tsx
 
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import {
   useOutletContext,
   useSearchParams,
@@ -16,16 +16,19 @@ import Breadcrumbs, { placesCrumb } from '../common/Breadcrumbs';
 import { ErrorState } from '../../ui/ErrorState';
 import RegionNavigation from './RegionNavigation';
 import PageTabs, { shownTab } from '../common/PageTabs';
-import TripReports from '../location_details/TripReports';
-import AvalancheForecast from '../avalanche/AvalancheForecast';
 import { PullToRefresh } from '../../ui/PullToRefresh';
-import { reloadWebcams } from '../webcams/Webcams';
-import CamsWithPasses from '../webcams/CamsWithPasses';
+import { reloadWebcams } from '../webcams/reloadWebcams';
 import { regionWebcams } from '../../../model/webcams';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import { TAB_LABEL, usePageTab } from '../../../utils/usePageTab';
 import { usePageTitle } from '../../../utils/usePageTitle';
 import './SummaryTableLoader.scss';
+
+// A one-region grid's Cams and Trip Reports tabs load their code when first
+// opened: the full grid, where the app opens, has neither
+const CamsWithPasses = lazy(() => import('../webcams/CamsWithPasses'));
+const TripReports = lazy(() => import('../location_details/TripReports'));
+const AvalancheForecast = lazy(() => import('../avalanche/AvalancheForecast'));
 
 export function SummaryTableLoader() {
   const navigate = useNavigate();
@@ -155,24 +158,27 @@ export function SummaryTableLoader() {
           <SummaryTable {...summaryTableArgs} />
         )}
       {/* Cams tab (only when filtered, for regions with cameras) */}
-      {regionKey && activeRegionTab === 'cams' && cams.length > 0 && (
-        <div className='region-cams'>
-          <CamsWithPasses
-            cams={cams}
-            passIds={PASSES_BY_REGION[regionKey] || []}
-          />
-        </div>
-      )}
-      {/* Trip Reports tab (only when filtered) */}
-      {regionFilter && activeRegionTab === 'tripreports' && (
-        <>
-          <AvalancheForecast points={currentRegionData?.locations || []} />
-          <TripReports
-            wtaRegion={currentRegionData?.search_key}
-            isActive={activeRegionTab === 'tripreports'}
-          />
-        </>
-      )}
+      {/* Nothing in its place while a tab's code loads (a moment; precached) */}
+      <Suspense fallback={null}>
+        {regionKey && activeRegionTab === 'cams' && cams.length > 0 && (
+          <div className='region-cams'>
+            <CamsWithPasses
+              cams={cams}
+              passIds={PASSES_BY_REGION[regionKey] || []}
+            />
+          </div>
+        )}
+        {/* Trip Reports tab (only when filtered) */}
+        {regionFilter && activeRegionTab === 'tripreports' && (
+          <>
+            <AvalancheForecast points={currentRegionData?.locations || []} />
+            <TripReports
+              wtaRegion={currentRegionData?.search_key}
+              isActive={activeRegionTab === 'tripreports'}
+            />
+          </>
+        )}
+      </Suspense>
     </PullToRefresh>
   );
 }

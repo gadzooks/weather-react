@@ -8,13 +8,15 @@
   z-index: var(--z-modal, 30);
   opacity: 0;
   visibility: hidden;
+  // Hidden only once faded out; shown at once on open, so focus can move in
   transition:
     opacity var(--transition-normal, 250ms ease-out),
-    visibility var(--transition-normal, 250ms ease-out);
+    visibility 0s 250ms;
 
   &.open {
     opacity: 1;
     visibility: visible;
+    transition: opacity var(--transition-normal, 250ms ease-out);
   }
 }
 
@@ -26,13 +28,21 @@
   width: 300px;
   max-width: 85vw;
   // Header (share, ✕) below the status bar and Dynamic Island; the last
-  // setting above the home indicator
+  // setting above the bottom bar, which stays over the drawer (tap Settings
+  // again to close) and already clears the home indicator. In landscape,
+  // clear of the Dynamic Island on the right.
   padding-top: var(--safe-top, 0px);
-  padding-bottom: var(--safe-bottom, 0px);
+  padding-bottom: var(--bottom-nav-height, 0px);
+  padding-right: var(--safe-right, 0px);
   box-sizing: border-box;
   background: var(--color-bg-surface, #242831);
   transform: translateX(100%);
   transition: transform var(--transition-normal, 250ms ease-out);
+
+  // Focus moves to the drawer itself on open (useModal); it isn't a control
+  &:focus {
+    outline: none;
+  }
   display: flex;
   flex-direction: column;
   box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);

@@ -23,8 +23,10 @@ export default defineConfig({
         name: 'Weather Forecast App',
         short_name: 'Weather',
         description: 'Weather forecast visualization app',
-        theme_color: '#1a1a2e',
-        background_color: '#1a1a2e',
+        // The dark page colour (--color-bg-primary); index.html and useTheme
+        // match the light theme too
+        theme_color: '#1a1d26',
+        background_color: '#1a1d26',
         display: 'standalone',
         icons: [
           {

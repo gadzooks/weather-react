@@ -9,8 +9,7 @@ import { POINT_REGION } from '../../../features/forecast/pointForecast';
 import WtaLink from '../location_details/WtaLink';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
-import { regionWebcams } from '../../../model/webcams';
-import { webcamsPath } from '../webcams/RegionWebcamsPage';
+import { regionWebcams, webcamsPath } from '../../../model/webcams';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
 import { regionSlug as toRegionSlug } from '../../../utils/region';
 

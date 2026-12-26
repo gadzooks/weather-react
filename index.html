@@ -10,7 +10,11 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e3a8a" />
+    <!-- The page colour (body, --color-bg-primary), so the browser's bar and
+         the status bar match it; useTheme keeps both in step with the theme
+         chosen in Settings -->
+    <meta name="theme-color" content="#1a1d26" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta
       name="description"
       content="Weather forecast visualization app with offline support"

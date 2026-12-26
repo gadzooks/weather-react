@@ -10,10 +10,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { App } from './App';
 import SummaryTableLoader from './components/weather/forecast_summary/SummaryTableLoader';
-import DateDetail from './components/weather/forecast_summary/DateDetail';
-import LocationDetailWrapper from './components/weather/location_details/LocationDetailWrapper';
-import HourlyForecastPage from './components/weather/hourly_page/HourlyForecastPage';
-import RegionWebcamsPage from './components/weather/webcams/RegionWebcamsPage';
+import LoadingSkeleton from './components/ui/LoadingSkeleton';
 import NearbyPage from './components/weather/nearby/NearbyPage';
 import AvalancheHelp from './components/weather/avalanche/AvalancheHelp';
 import { store } from './app/store';
@@ -23,10 +20,21 @@ import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
 
 openOnNearMe();
 
+// The app opens on the grid or Near me, so only those are in the main
+// bundle. Other pages load their code when first opened (the service worker
+// has precached it, so offline too); the router keeps the current page on
+// screen until it is in.
+const page =
+  (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
+    Component: (await load()).default,
+  });
+
 const router = createBrowserRouter([
   {
     path: '/',
     element: <App />,
+    // Shown only while a deep link's page code loads
+    hydrateFallbackElement: <LoadingSkeleton />,
     children: [
       {
         index: true,
@@ -43,19 +51,28 @@ const router = createBrowserRouter([
       },
       {
         path: ':date',
-        element: <DateDetail />,
+        lazy: page(
+          () => import('./components/weather/forecast_summary/DateDetail'),
+        ),
       },
       {
         path: 'location/:locationSlug',
-        element: <LocationDetailWrapper />,
+        lazy: page(
+          () =>
+            import('./components/weather/location_details/LocationDetailWrapper'),
+        ),
       },
       {
         path: 'location/:locationSlug/:date',
-        element: <HourlyForecastPage />,
+        lazy: page(
+          () => import('./components/weather/hourly_page/HourlyForecastPage'),
+        ),
       },
       {
         path: 'cams/:regionSlug',
-        element: <RegionWebcamsPage />,
+        lazy: page(
+          () => import('./components/weather/webcams/RegionWebcamsPage'),
+        ),
       },
     ],
   },

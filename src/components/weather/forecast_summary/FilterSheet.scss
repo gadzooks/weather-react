@@ -80,13 +80,15 @@
   z-index: var(--z-modal, 30);
   opacity: 0;
   visibility: hidden;
+  // Hidden only once faded out; shown at once on open, so focus can move in
   transition:
     opacity 200ms ease-out,
-    visibility 200ms ease-out;
+    visibility 0s 200ms;
 
   &.open {
     opacity: 1;
     visibility: visible;
+    transition: opacity 200ms ease-out;
   }
 }
 
@@ -106,11 +108,21 @@
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
   transform: translateY(100%);
   transition: transform 250ms ease-out;
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-bottom: var(--safe-bottom, 0px);
 
   .open & {
     transform: translateY(0);
   }
+  // Focus moves to the sheet itself on open (useModal); it isn't a control
+  &:focus {
+    outline: none;
+  }
+}
+
+// Grab bar and title: drag down to close (useDragToDismiss)
+.filter-sheet__handle {
+  touch-action: none;
+  cursor: grab;
 }
 
 .filter-sheet__grabber {
