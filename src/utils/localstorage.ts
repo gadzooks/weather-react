@@ -15,7 +15,6 @@ function useLocalStorage(key: string, defaultValue: any) {
 
   useEffect(() => {
     // storing input name
-    // console.log(`setting value localstorage : ${value}`);
     localStorage.setItem(key, JSON.stringify(value));
   }, [key, value]);
 

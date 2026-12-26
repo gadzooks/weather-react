@@ -19,7 +19,7 @@
   --color-link: #6b9bd1;
   --color-link-hover: #8bb8e8;
   --color-link-active: #a0d0ff;
-  --color-accent-primary: #6b9bd1;  // Alias for backwards compatibility
+  --color-accent-primary: #6b9bd1; // Alias for backwards compatibility
   --color-accent-glow: rgba(107, 155, 209, 0.3);
 
   // Backgrounds (Dark Mode)
@@ -30,10 +30,10 @@
   --color-bg-hover: #353b48;
 
   // Text Colors (WCAG AA Compliant)
-  --color-text-primary: #e8eaf0;      // 7:1 contrast ratio
-  --color-text-secondary: #b4b9c9;    // 5.2:1 contrast ratio
-  --color-text-tertiary: #7d8395;     // 4.6:1 contrast ratio
-  --color-text-dimmed: #7d8395;       // 4.6:1 contrast ratio (fixed from previous 2.1:1)
+  --color-text-primary: #e8eaf0; // 7:1 contrast ratio
+  --color-text-secondary: #b4b9c9; // 5.2:1 contrast ratio
+  --color-text-tertiary: #7d8395; // 4.6:1 contrast ratio
+  --color-text-dimmed: #7d8395; // 4.6:1 contrast ratio (fixed from previous 2.1:1)
 
   // Semantic Colors
   --color-success: #4caf50;
@@ -42,8 +42,8 @@
   --color-info: #2196f3;
 
   // Weather-Specific Colors
-  --color-temp-high: #d4b87a;
-  --color-temp-low: #7ba9d6;
+  --color-temp-high: #fbbf24;
+  --color-temp-low: #60a5fa;
   --color-precipitation: #6d9ed9;
   --color-clouds: #9ba4ba;
   --color-sun: #dac589;
@@ -52,7 +52,7 @@
   // Rain intensity
   --color-rain-heavy: #6d9ed9;
   --color-rain-medium: #8bb3dd;
-  --color-rain-light: #a9c8e1;
+  --color-rain-light: #9baed9;
 
   // Alert Severity Colors
   --color-alert-warning: #d97869;
@@ -61,35 +61,32 @@
   --color-alert-info: #6b9bd1;
 
   // Borders
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
-  --color-border-medium: rgba(255, 255, 255, 0.12);
-  --color-border-strong: rgba(255, 255, 255, 0.18);
-
-  // Accent Glow (for hover states)
-  --color-accent-glow: rgba(107, 155, 209, 0.12);
+  --color-border-subtle: rgba(255, 255, 255, 0.04);
+  --color-border-medium: rgba(255, 255, 255, 0.08);
+  --color-border-strong: #353b48;
 
   // ==========================================
   // TYPOGRAPHY
   // ==========================================
 
   // Font Families
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
-               'Oxygen', 'Ubuntu', 'Cantarell', 'Helvetica Neue', sans-serif;
-  --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono',
-               'Courier New', monospace;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+    'Cantarell', 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Consolas', monospace;
 
   // Font Sizes (rem-based for accessibility)
-  --font-size-xs: 0.75rem;    // 12px - Dense table labels
-  --font-size-sm: 0.875rem;   // 14px - Secondary text
-  --font-size-base: 1rem;     // 16px - Body text
-  --font-size-lg: 1.125rem;   // 18px - Subheadings
-  --font-size-xl: 1.25rem;    // 20px - Titles
-  --font-size-2xl: 1.5rem;    // 24px - Section headers
-  --font-size-3xl: 1.875rem;  // 30px - Page titles
+  --font-size-xs: 0.75rem; // 12px - Dense table labels
+  --font-size-sm: 0.875rem; // 14px - Secondary text
+  --font-size-base: 1rem; // 16px - Body text
+  --font-size-lg: 1.125rem; // 18px - Subheadings
+  --font-size-xl: 1.25rem; // 20px - Titles
+  --font-size-2xl: 1.5rem; // 24px - Section headers
+  --font-size-3xl: 1.875rem; // 30px - Page titles
 
   // Component-specific Typography
-  --font-size-region: 0.7rem;     // Region headers in table
-  --font-size-location: 0.8rem;   // Location names in table
+  --font-size-region: 0.7rem; // Region headers in table
+  --font-size-location: 0.8rem; // Location names in table
 
   // Line Heights
   --line-height-tight: 1.25;
@@ -113,14 +110,14 @@
   // ==========================================
 
   --space-0: 0;
-  --space-1: 0.25rem;  // 4px  - Minimal gap
-  --space-2: 0.5rem;   // 8px  - Tight spacing
-  --space-3: 0.75rem;  // 12px - Compact padding
-  --space-4: 1rem;     // 16px - Standard spacing
-  --space-5: 1.5rem;   // 24px - Medium spacing
-  --space-6: 2rem;     // 32px - Large spacing
-  --space-8: 3rem;     // 48px - Section spacing
-  --space-10: 4rem;    // 64px - Page spacing
+  --space-1: 0.25rem; // 4px  - Minimal gap
+  --space-2: 0.5rem; // 8px  - Tight spacing
+  --space-3: 0.75rem; // 12px - Compact padding
+  --space-4: 1rem; // 16px - Standard spacing
+  --space-5: 1.5rem; // 24px - Medium spacing
+  --space-6: 2rem; // 32px - Large spacing
+  --space-8: 3rem; // 48px - Section spacing
+  --space-10: 4rem; // 64px - Page spacing
 
   // ==========================================
   // BORDER RADIUS
@@ -132,7 +129,7 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 24px;
-  --radius-pill: 9999px;
+  --radius-pill: 999px;
 
   // ==========================================
   // SHADOWS
@@ -170,21 +167,21 @@
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
   // Common Transitions
-  --transition-fast: var(--duration-fast) var(--ease-out);
-  --transition-normal: var(--duration-normal) var(--ease-in-out);
-  --transition-slow: var(--duration-slow) var(--ease-out);
+  --transition-fast: 150ms ease-out;
+  --transition-normal: 250ms ease-out;
+  --transition-slow: 400ms ease-out;
 
   // ==========================================
   // Z-INDEX LAYERS
   // ==========================================
 
   --z-base: 0;
-  --z-dropdown: 10;
-  --z-sticky: 20;
+  --z-dropdown: 20;
+  --z-sticky: 10;
   --z-sticky-column: 21;
   --z-fixed: 30;
   --z-modal-backdrop: 40;
-  --z-modal: 50;
+  --z-modal: 30;
   --z-popover: 60;
   --z-tooltip: 70;
   --z-notification: 80;
@@ -193,12 +190,12 @@
   // ICON SIZES
   // ==========================================
 
-  --icon-size-xs: 0.875rem;  // 14px
-  --icon-size-sm: 1rem;      // 16px
-  --icon-size-md: 1.25rem;   // 20px
-  --icon-size-lg: 1.5rem;    // 24px
-  --icon-size-xl: 2rem;      // 32px
-  --icon-size-2xl: 3rem;     // 48px
+  --icon-size-xs: 0.875rem; // 14px
+  --icon-size-sm: 1rem; // 16px
+  --icon-size-md: 1.25rem; // 20px
+  --icon-size-lg: 1.5rem; // 24px
+  --icon-size-xl: 2rem; // 32px
+  --icon-size-2xl: 3rem; // 48px
 
   // ==========================================
   // BREAKPOINTS (for reference in JS)
@@ -209,6 +206,29 @@
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
+
+  // Grid and day tables: weekend, dense spacing, wind, UV, hike
+  --color-weekend-accent: #ff9800;
+  --color-weekend-glow: rgba(255, 152, 0, 0.6);
+  --color-weekend: rgba(255, 152, 0, 0.55);
+  --spacing-xs: 2px;
+  --spacing-sm: 4px;
+  --spacing-md: 6px;
+  --spacing-lg: 8px;
+  --spacing-xl: 12px;
+  --touch-target-min: 32px;
+  --app-header-height: 44px;
+  --color-precip: #60a5fa;
+  --color-wind-low: #9ca3af;
+  --color-wind-med: #fbbf24;
+  --color-wind-high: #f59e0b;
+  --color-uv-low: #22c55e;
+  --color-uv-moderate: #eab308;
+  --color-uv-high: #f59e0b;
+  --color-uv-extreme: #ef4444;
+  --color-hike-great: #22c55e;
+  --color-hike-fair: #eab308;
+  --color-hike-poor: #ef4444;
 }
 
 // ============================================
@@ -219,10 +239,10 @@
   --color-bg-app: #f5f5f5;
   --color-bg-primary: #ffffff;
   --color-bg-surface: #ffffff;
-  --color-bg-elevated: #f9f9f9;
+  --color-bg-elevated: #f9d6a7;
   --color-bg-hover: #f0f0f0;
 
-  --color-text-primary: #1a1a1a;
+  --color-text-primary: #000000;
   --color-text-secondary: #4a4a4a;
   --color-text-tertiary: #6a6a6a;
   --color-text-dimmed: #888888;
@@ -232,11 +252,24 @@
   --color-primary-active: #0d47a1;
   --color-primary-glow: rgba(25, 118, 210, 0.3);
 
-  --color-border-subtle: rgba(0, 0, 0, 0.08);
-  --color-border-medium: rgba(0, 0, 0, 0.12);
-  --color-border-strong: rgba(0, 0, 0, 0.18);
+  --color-border-subtle: rgba(0, 0, 0, 0.1);
+  --color-border-medium: rgba(0, 0, 0, 0.15);
+  --color-border-strong: #cccccc;
 
   --shadow-sticky: 4px 0 12px rgba(0, 0, 0, 0.08);
+
+  // Grid and day tables: weekend, dense spacing, wind, UV, hike
+  --color-accent-primary: #1976d2;
+  --color-accent-glow: rgba(25, 118, 210, 0.2);
+  --color-rain-heavy: rgb(25, 151, 245);
+  --color-sun: #ffb412;
+  --color-clouds: blue;
+  --color-alert-advisory: #17bcff;
+  --color-alert-watch: #ffd52e;
+  --color-alert-warning: #ff4227;
+  --color-temp-high: #d97706;
+  --color-temp-low: #2563eb;
+  --color-weekend: rgba(255, 152, 0, 0.22);
 }
 
 // ============================================

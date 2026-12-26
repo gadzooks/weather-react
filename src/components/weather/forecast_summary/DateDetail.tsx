@@ -22,7 +22,7 @@ import { AlertMark } from '../alerts/AlertMark';
 import { placeAlertsId, type PlaceWithAlerts } from '../alerts/PlaceAlerts';
 import DayNavHeader from '../common/DayNavHeader';
 import DayStrip from '../common/DayStrip';
-import WeatherIcon from '../main_page/WeatherIcon';
+import WeatherIcon from '../common/WeatherIcon';
 import { WindIndicator, AQIBadge } from './DetailedWeatherComponents';
 import {
   alertDayFlags,

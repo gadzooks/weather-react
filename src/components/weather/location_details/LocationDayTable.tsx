@@ -10,7 +10,7 @@ import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import { AlertMark } from '../alerts/AlertMark';
 import { PAGE_ALERTS_ID } from '../alerts/AlertDetail';
 import { alertsForDate } from '../../../utils/alertDays';
-import WeatherIcon from '../main_page/WeatherIcon';
+import WeatherIcon from '../common/WeatherIcon';
 import classify from '../../../utils/dayCondition';
 import { moonPhaseIcon } from '../../../utils/icon';
 import { FAIR_SCORE, type HikeScoreResult } from '../../../utils/hikeScore';

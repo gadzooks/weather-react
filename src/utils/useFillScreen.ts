@@ -22,7 +22,7 @@ export function documentTop(el: HTMLElement): number {
 
 export function useFillScreen<
   T extends HTMLElement = HTMLDivElement,
->(): RefObject<T> {
+>(): RefObject<T | null> {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {
     const el = ref.current;

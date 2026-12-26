@@ -347,9 +347,11 @@ only, no liability); the avalanche forecast, the avalanche reasons and
 
 **Dark mode mobile-first design** (optimized for iPhone):
 
-- SCSS/SASS for component styles
-- CSS custom properties in `SummaryTable.scss` for theming
-- Styled-components and Emotion for some components
+- SCSS per component (no CSS-in-JS)
+- Design tokens (CSS custom properties, dark and light) only in
+  `src/styles/design-system.scss`; components use `var(--…)` and never
+  define `:root` tokens themselves
+- Weather icons: the weather-icons font, woff2 only (`src/css/weather-icons.css`)
 - Weekend highlighting with cyan glow + 3px left border
 - Weather icons with drop-shadow glow effects
 - Sticky headers and columns for scrolling

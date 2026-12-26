@@ -4,7 +4,7 @@
 
 import './DayCell.scss';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
-import WeatherIcon from '../main_page/WeatherIcon';
+import WeatherIcon from '../common/WeatherIcon';
 import { SNOW_AMOUNT } from '../../../utils/dayCondition';
 
 /** Show the precip chance only when it is worth reading */

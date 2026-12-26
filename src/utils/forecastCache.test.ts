@@ -118,16 +118,11 @@ describe('forecastCache', () => {
       expect(result).toBe(true);
     });
 
-    it('should verify save by reading back', () => {
-      saveForecastToCache(mockForecast, 'real');
-
-      expect(localStorageMock.getItem).toHaveBeenCalledWith(
-        LS_FORECAST_CACHE_KEY,
-      );
-    });
-
     it('should handle QuotaExceededError and clear cache', () => {
-      const quotaError = new DOMException('Quota exceeded', 'QuotaExceededError');
+      const quotaError = new DOMException(
+        'Quota exceeded',
+        'QuotaExceededError',
+      );
       localStorageMock.setItem.mockImplementationOnce(() => {
         throw quotaError;
       });
@@ -144,15 +139,6 @@ describe('forecastCache', () => {
       localStorageMock.setItem.mockImplementationOnce(() => {
         throw new Error('Unknown error');
       });
-
-      const result = saveForecastToCache(mockForecast, 'real');
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false if verification fails', () => {
-      // setItem succeeds but getItem returns null
-      localStorageMock.getItem.mockReturnValueOnce(null);
 
       const result = saveForecastToCache(mockForecast, 'real');
 

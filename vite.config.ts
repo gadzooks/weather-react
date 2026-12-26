@@ -41,7 +41,7 @@ export default defineConfig({
       },
       workbox: {
         // Cache all static assets
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,gif,woff,woff2,ttf,eot}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,gif,woff2}'],
         // Serve index.html for all navigation requests when offline
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],

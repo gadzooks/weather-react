@@ -6,7 +6,6 @@ import {
   type ForecastResponseStatus,
   type ForecastResponse,
 } from '../../interfaces/ForecastResponseInterface';
-import type { DailyForecastInterface } from '../../interfaces/DailyForecastInterface';
 import type { PointStatus } from '../../interfaces/ForecastResponseInterface';
 import { injectPointForecast, type PointForecast } from './pointForecast';
 import { injectPassAlerts } from './passAlerts';
@@ -68,19 +67,6 @@ export const forecastSlice = createSlice({
         dataSource: action.payload.dataSource,
       };
     },
-    updateLocationForecast(
-      state,
-      action: PayloadAction<{
-        locationName: string;
-        forecast: DailyForecastInterface[];
-      }>,
-    ) {
-      // Only update if forecast exists
-      if (state.forecast?.forecasts?.byId) {
-        state.forecast.forecasts.byId[action.payload.locationName] =
-          action.payload.forecast;
-      }
-    },
     setRefreshing(state, action: PayloadAction<boolean>) {
       state.isRefreshing = action.payload;
       if (action.payload === true) {
@@ -131,7 +117,6 @@ export const forecastSlice = createSlice({
 export const {
   mergeForecast,
   loadCachedForecast,
-  updateLocationForecast,
   setRefreshing,
   setRefreshError,
   setPointEnabled,

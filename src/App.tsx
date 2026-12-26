@@ -71,8 +71,6 @@ export function App() {
   // Pages that need no forecast: Near me, and the avalanche explanation
   const standsAlone = isNearMe || pathname === AVALANCHE_HELP_PATH;
 
-  // Alert days flash in step on every page
-
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);
 
@@ -169,7 +167,3 @@ export function App() {
     </div>
   );
 }
-
-export default {
-  title: 'Controls/Nav/Sidebar',
-};

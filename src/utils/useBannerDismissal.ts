@@ -29,14 +29,11 @@ export function useBannerDismissal(cacheTimestamp?: number) {
       const stored = localStorage.getItem(dismissalKey);
       const wasDismissed = stored === 'true';
       setIsDismissed(wasDismissed);
-
-      if (wasDismissed) {
-        console.log(
-          `[useBannerDismissal] Banner was dismissed for cache timestamp ${cacheTimestamp}`,
-        );
-      }
     } catch (error) {
-      console.error('[useBannerDismissal] Failed to load dismissal state:', error);
+      console.error(
+        '[useBannerDismissal] Failed to load dismissal state:',
+        error,
+      );
       setIsDismissed(false);
     }
 
@@ -53,11 +50,11 @@ export function useBannerDismissal(cacheTimestamp?: number) {
     try {
       localStorage.setItem(dismissalKey, 'true');
       setIsDismissed(true);
-      console.log(
-        `[useBannerDismissal] Banner dismissed for cache timestamp ${cacheTimestamp}`,
-      );
     } catch (error) {
-      console.error('[useBannerDismissal] Failed to save dismissal state:', error);
+      console.error(
+        '[useBannerDismissal] Failed to save dismissal state:',
+        error,
+      );
     }
   };
 
@@ -70,9 +67,11 @@ export function useBannerDismissal(cacheTimestamp?: number) {
     try {
       localStorage.removeItem(dismissalKey);
       setIsDismissed(false);
-      console.log('[useBannerDismissal] Dismissal state cleared');
     } catch (error) {
-      console.error('[useBannerDismissal] Failed to clear dismissal state:', error);
+      console.error(
+        '[useBannerDismissal] Failed to clear dismissal state:',
+        error,
+      );
     }
   };
 
@@ -102,12 +101,6 @@ function cleanupOldDismissalKeys(currentKey: string | null) {
     keysToRemove.forEach((key) => {
       localStorage.removeItem(key);
     });
-
-    if (keysToRemove.length > 0) {
-      console.log(
-        `[useBannerDismissal] Cleaned up ${keysToRemove.length} old dismissal keys`,
-      );
-    }
   } catch (error) {
     console.error('[useBannerDismissal] Failed to cleanup old keys:', error);
   }
