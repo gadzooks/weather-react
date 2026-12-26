@@ -330,6 +330,7 @@ the cached body, so it doesn't reset on a cache hit).
 - Design tokens (CSS custom properties, dark and light) only in
   `src/styles/design-system.scss`; components use `var(--…)` and never
   define `:root` tokens themselves
+- The system font, no web fonts (no Google Fonts request, works offline)
 - Weather icons: the weather-icons font, woff2 only (`src/css/weather-icons.css`)
 - Weekend highlighting with cyan glow + 3px left border
 - Weather icons with drop-shadow glow effects
@@ -587,12 +588,11 @@ load. `autoUpdate` then installs it and reloads the page.
 
 ### Caching Strategies
 
-| Resource                      | Strategy        | Reason                           |
-| ----------------------------- | --------------- | -------------------------------- |
-| Static assets (JS, CSS, HTML) | **Precache**    | Cached at SW install time        |
-| Images, fonts                 | **Precache**    | Part of app shell                |
-| Google Fonts                  | **CacheFirst**  | Rarely changes, cache for 1 year |
-| API `/forecasts/*`            | **NetworkOnly** | App handles via localStorage     |
+| Resource                      | Strategy        | Reason                       |
+| ----------------------------- | --------------- | ---------------------------- |
+| Static assets (JS, CSS, HTML) | **Precache**    | Cached at SW install time    |
+| Images, fonts                 | **Precache**    | Part of app shell            |
+| API `/forecasts/*`            | **NetworkOnly** | App handles via localStorage |
 
 ### Workbox Strategies Explained
 

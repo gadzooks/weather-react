@@ -36,9 +36,11 @@ html {
 body {
   margin: 0;
   padding: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  /* The system font (SF Pro on an iPhone): made for small text on screens,
+     nothing to download. No web fonts: UX-DESIGN.md "Type". */
+  font-family: var(--font-sans);
+  /* Every digit the same width, so numbers line up in columns */
+  font-variant-numeric: tabular-nums;
   /* Inherit font size from html (set by settings) */
   font-size: inherit;
   -webkit-font-smoothing: antialiased;
@@ -193,7 +195,6 @@ body,
 table,
 td,
 th,
-.button-2,
 .app-header {
   transition:
     background-color 0.3s ease,
@@ -207,7 +208,6 @@ th,
   table,
   td,
   th,
-  .button-2,
   .app-header {
     transition: none;
   }

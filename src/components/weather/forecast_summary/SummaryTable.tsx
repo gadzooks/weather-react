@@ -129,6 +129,7 @@ function SummaryTable({
   const startIndex = firstUpcomingIndex(allParsedDates);
   const parsedDates = allParsedDates.slice(startIndex);
   const weekends = calculateWeekends(parsedDates);
+  const todayKey = format(new Date(), 'YYYY-MM-DD');
 
   const regions = matchedAreas.regions || [];
   const locationsByRegion = matchedAreas.locationsByRegion || {};
@@ -273,6 +274,7 @@ function SummaryTable({
                     const classes = [
                       'date-head',
                       isWeekendDate ? 'weekend-header' : '',
+                      dateKey === todayKey ? 'date-head--today' : '',
                       dimmed ? 'no-match-day' : '',
                     ]
                       .filter(Boolean)
@@ -280,13 +282,19 @@ function SummaryTable({
 
                     return (
                       <td key={dateKey} align='center' className={classes}>
-                        <div className='day-of-week'>{format(date, 'ddd')}</div>
+                        {/* Weekday over date, plain; the whole cell opens it */}
                         <button
                           type='button'
-                          className={`button-2${isWeekendDate ? ' weekend' : ''}`}
+                          className='date-head__button'
                           onClick={() => navigate(`/${dateKey}`, fromHome)}
+                          aria-label={format(date, 'dddd, MMMM D')}
                         >
-                          {format(date, 'DD')}
+                          <span className='date-head__dow'>
+                            {format(date, 'ddd')}
+                          </span>
+                          <span className='date-head__day'>
+                            {format(date, 'D')}
+                          </span>
                         </button>
                       </td>
                     );

@@ -131,12 +131,6 @@ td.weekend {
 thead td.weekend-header {
   color: var(--color-weekend-accent, #ff9800);
   border-bottom: 2px solid var(--color-weekend-accent, #ff9800);
-
-  .day-of-week {
-    font-weight: 600;
-    margin-bottom: 4px;
-    color: inherit;
-  }
 }
 
 // ============================================

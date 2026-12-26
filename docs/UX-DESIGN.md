@@ -88,11 +88,14 @@ Dark theme first; every colour has a light-theme counterpart.
 | Conditions          | `styles/conditions.scss` (`.wi.cond-*`)         | same file                        | Weather icons                                   |
 
 Surfaces: app `#16181f`, page `#1a1d26`, tables and cards `#242831`, table
-headers `#2d323d`. Tokens live in `src/styles/design-system.scss`.
+headers `#2d323d`. Light: white, with neutral grey (`#f0f1f4`) headers and
+region rows; orange belongs to weekends only. Tokens live in `src/styles/design-system.scss`.
 
 ## Type
 
-- System sans for text; numbers always tabular.
+- The system font (SF Pro on an iPhone) for all text: it is made for small
+  sizes on screens and needs no download. No web fonts, no monospace except a
+  commit hash. Numbers are tabular everywhere (`body` sets it).
 - Page title 1.2rem bold (wraps, never truncated); subtitle 0.95rem muted.
 - Table body 1rem; main values 1.05rem semibold; second values 0.9rem;
   column headers 0.85rem semibold in words ("Rain", "Wind", "Hike").
@@ -268,7 +271,8 @@ phone: high temperature and names 1rem, rain chance 0.8rem, about five days
 on screen with the rest a sideways scroll away (phone sizes live in one block
 at the end of `DayCell.scss`). Each cell is one answer: condition icon, high temperature, and rain chance or snow only
 when it matters. Lows live on the day pages and in the filter. Weekends
-tinted. The bottom bar's Filter opens a sheet; non-matching cells fade, and
+tinted. Date headers are plain text, weekday over date (weekends orange,
+today in the accent colour), and the whole header cell opens the date. The bottom bar's Filter opens a sheet; non-matching cells fade, and
 a one-line summary of the active filter (tap to edit, ✕ to clear) sits above
 the grid. With no filter on, nothing sits above the grid but the one-time
 "📍 My location" button. Tap a cell for that location's day; a date header

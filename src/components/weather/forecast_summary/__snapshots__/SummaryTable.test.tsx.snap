@@ -38,242 +38,317 @@ exports[`renders a snapshot 1`] = `
             </td>
             <td
               align="center"
-              class="date-head weekend-header"
+              class="date-head weekend-header date-head--today"
             >
-              <div
-                class="day-of-week"
-              >
-                Sat
-              </div>
               <button
-                class="button-2 weekend"
+                aria-label="Saturday, April 17"
+                class="date-head__button"
                 type="button"
               >
-                17
+                <span
+                  class="date-head__dow"
+                >
+                  Sat
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  17
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head weekend-header"
             >
-              <div
-                class="day-of-week"
-              >
-                Sun
-              </div>
               <button
-                class="button-2 weekend"
+                aria-label="Sunday, April 18"
+                class="date-head__button"
                 type="button"
               >
-                18
+                <span
+                  class="date-head__dow"
+                >
+                  Sun
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  18
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Mon
-              </div>
               <button
-                class="button-2"
+                aria-label="Monday, April 19"
+                class="date-head__button"
                 type="button"
               >
-                19
+                <span
+                  class="date-head__dow"
+                >
+                  Mon
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  19
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Tue
-              </div>
               <button
-                class="button-2"
+                aria-label="Tuesday, April 20"
+                class="date-head__button"
                 type="button"
               >
-                20
+                <span
+                  class="date-head__dow"
+                >
+                  Tue
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  20
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Wed
-              </div>
               <button
-                class="button-2"
+                aria-label="Wednesday, April 21"
+                class="date-head__button"
                 type="button"
               >
-                21
+                <span
+                  class="date-head__dow"
+                >
+                  Wed
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  21
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Thu
-              </div>
               <button
-                class="button-2"
+                aria-label="Thursday, April 22"
+                class="date-head__button"
                 type="button"
               >
-                22
+                <span
+                  class="date-head__dow"
+                >
+                  Thu
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  22
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Fri
-              </div>
               <button
-                class="button-2"
+                aria-label="Friday, April 23"
+                class="date-head__button"
                 type="button"
               >
-                23
+                <span
+                  class="date-head__dow"
+                >
+                  Fri
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  23
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head weekend-header"
             >
-              <div
-                class="day-of-week"
-              >
-                Sat
-              </div>
               <button
-                class="button-2 weekend"
+                aria-label="Saturday, April 24"
+                class="date-head__button"
                 type="button"
               >
-                24
+                <span
+                  class="date-head__dow"
+                >
+                  Sat
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  24
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head weekend-header"
             >
-              <div
-                class="day-of-week"
-              >
-                Sun
-              </div>
               <button
-                class="button-2 weekend"
+                aria-label="Sunday, April 25"
+                class="date-head__button"
                 type="button"
               >
-                25
+                <span
+                  class="date-head__dow"
+                >
+                  Sun
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  25
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Mon
-              </div>
               <button
-                class="button-2"
+                aria-label="Monday, April 26"
+                class="date-head__button"
                 type="button"
               >
-                26
+                <span
+                  class="date-head__dow"
+                >
+                  Mon
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  26
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Tue
-              </div>
               <button
-                class="button-2"
+                aria-label="Tuesday, April 27"
+                class="date-head__button"
                 type="button"
               >
-                27
+                <span
+                  class="date-head__dow"
+                >
+                  Tue
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  27
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Wed
-              </div>
               <button
-                class="button-2"
+                aria-label="Wednesday, April 28"
+                class="date-head__button"
                 type="button"
               >
-                28
+                <span
+                  class="date-head__dow"
+                >
+                  Wed
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  28
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Thu
-              </div>
               <button
-                class="button-2"
+                aria-label="Thursday, April 29"
+                class="date-head__button"
                 type="button"
               >
-                29
+                <span
+                  class="date-head__dow"
+                >
+                  Thu
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  29
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head"
             >
-              <div
-                class="day-of-week"
-              >
-                Fri
-              </div>
               <button
-                class="button-2"
+                aria-label="Friday, April 30"
+                class="date-head__button"
                 type="button"
               >
-                30
+                <span
+                  class="date-head__dow"
+                >
+                  Fri
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  30
+                </span>
               </button>
             </td>
             <td
               align="center"
               class="date-head weekend-header"
             >
-              <div
-                class="day-of-week"
-              >
-                Sat
-              </div>
               <button
-                class="button-2 weekend"
+                aria-label="Saturday, May 1"
+                class="date-head__button"
                 type="button"
               >
-                01
+                <span
+                  class="date-head__dow"
+                >
+                  Sat
+                </span>
+                <span
+                  class="date-head__day"
+                >
+                  1
+                </span>
               </button>
             </td>
           </tr>

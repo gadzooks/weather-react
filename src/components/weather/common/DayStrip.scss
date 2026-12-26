@@ -76,8 +76,13 @@
       color: #00838f;
     }
 
+    // White on the blue fill, weekend or not (teal on blue was unreadable)
     &--current {
       background: #1976d2;
+      color: #ffffff;
+    }
+
+    &--current .day-chip__dow {
       color: #ffffff;
     }
   }

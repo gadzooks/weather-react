@@ -87,23 +87,6 @@
   .weather-icon {
     font-size: 1.1em; // Slightly larger for Pro Max visibility
   }
-
-  .button-2 {
-    padding: 8px 4px; // iOS 4pt grid for touch targets
-    font-size: 11px;
-    min-height: 32px; // Improved touch target
-    margin: 1px 0; // Remove horizontal margin
-
-    &.left-arrow,
-    &.right-arrow {
-      padding: 8px 4px; // iOS 4pt grid
-      min-width: 32px;
-    }
-
-    &.forecast-date {
-      min-width: 36px;
-    }
-  }
 }
 
 // Extra small devices (iPhone SE, small phones) - Compact but still iOS-aligned
@@ -138,13 +121,6 @@
       padding-right: 2px;
     }
   }
-
-  .button-2 {
-    font-size: 10px;
-    padding: 4px 2px; // Smaller but iOS-aligned
-    min-height: 28px;
-    margin: 1px 0;
-  }
 }
 
 // Tablet (landscape, iPad)
@@ -167,11 +143,6 @@
 
   .weather-icon {
     font-size: 1.5em;
-  }
-
-  .button-2 {
-    padding: 6px 10px;
-    font-size: 13px;
   }
 }
 
@@ -202,10 +173,18 @@
     // Location columns - ultra compact
     td.location-name,
     thead tr td.location-header {
-      min-width: 100px; // Reduced from 130px
-      width: 100px; // Reduced from 130px
-      max-width: 120px; // Reduced from 150px
+      min-width: 140px;
+      width: 160px;
+      max-width: 180px;
       padding: 4px 2px; // Minimal horizontal padding
+      // Long names wrap, as on phones (no-wrap ran them into the days)
+      white-space: normal;
+      text-align: left;
+
+      * {
+        white-space: normal;
+        text-align: left;
+      }
       border-left: none;
       border-right: 1px solid var(--color-border-medium);
     }
@@ -229,20 +208,6 @@
 
   .weather-icon {
     font-size: 1.1em; // Reduced from 1.3em
-  }
-
-  .button-2 {
-    padding: 3px 1px; // Minimal horizontal padding
-    font-size: 11px; // Reduced from 12px
-    min-height: 26px; // Reduced from 28px
-    min-width: 24px; // Reduced from 26px
-    margin: 1px 0; // Remove horizontal margin
-
-    &.left-arrow,
-    &.right-arrow {
-      padding: 3px 1px; // Minimal horizontal padding
-      min-width: 20px; // Reduced from 22px
-    }
   }
 }
 
