@@ -141,41 +141,6 @@ td.weekend {
 }
 
 // ============================================
-// Alert Styles for Location Detail
-// ============================================
-
-.alert-icon {
-  margin-right: 4px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 150ms;
-  display: inline-block;
-  color: #ffc107;
-
-  &:hover {
-    color: #ffd54f;
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-}
-
-// ============================================
-// Light Theme - Alert Overrides
-// ============================================
-
-[data-theme='light'] {
-  .alert-icon {
-    color: #e65100;
-
-    &:hover {
-      color: #ff6d00;
-    }
-  }
-}
-
-// ============================================
 // Pull-to-Refresh & Refresh Button
 // ============================================
 

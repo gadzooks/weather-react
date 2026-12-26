@@ -22,7 +22,11 @@ import { regionWebcams } from '../../../model/webcams';
 import PassConditions from '../passes/PassConditions';
 import { PASS_BY_LOCATION, PASSES_BY_REGION } from '../../../model/passes';
 import AlertDetail from '../alerts/AlertDetail';
-import { alertDayFlags, useAlertClock } from '../../../utils/alertDays';
+import {
+  activeAlerts,
+  alertDayFlags,
+  useAlertClock,
+} from '../../../utils/alertDays';
 import LocationDayTable from './LocationDayTable';
 import { hikeScore } from '../../../utils/hikeScore';
 import { usePageSwipe } from '../../../utils/useDayNavigation';
@@ -163,8 +167,7 @@ function LocationDetail(props: LocationDetailProps) {
       >
         {/* Alerts first, in one line; tap for each, and for its full text */}
         <AlertDetail
-          alertsById={alertsById}
-          allAlertIds={alertIds}
+          alerts={activeAlerts(alertIds, alertsById, now)}
           letterIds={allAlertIds}
           now={now}
           place={location.name}

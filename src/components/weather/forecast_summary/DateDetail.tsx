@@ -139,11 +139,9 @@ function DateDetail() {
     .map(forecastFor)
     .find(Boolean);
 
-  // Alerts in effect on each day, anywhere (ended ones don't flash)
+  // Alerts in effect on each day, anywhere (ended ones don't count)
   const alertDays = alertDayFlags(allAlertIds, alertsById, allDates, now);
-  const todaysAlertIds = alertsForDate(allAlertIds, alertsById, date, now).map(
-    (a) => a.id,
-  );
+  const todaysAlerts = alertsForDate(allAlertIds, alertsById, date, now);
   // Each region's places with a forecast this day; with a filter on, only
   // those that match it (and only regions with one left)
   const filterActive = isCriteriaActive(criteria);
@@ -219,8 +217,7 @@ function DateDetail() {
           style={dragStyle}
         >
           <AlertDetail
-            alertsById={alertsById}
-            allAlertIds={todaysAlertIds}
+            alerts={todaysAlerts}
             letterIds={allAlertIds}
             now={now}
             groupAbove={1}
@@ -384,7 +381,6 @@ function DateRow({
                   alert={alert}
                   allAlertIds={allAlertIds}
                   now={now}
-                  className='alert-letter'
                 />
               ))}
             </span>

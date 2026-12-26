@@ -12,7 +12,7 @@ import type {
   NearbyHour,
 } from '../../../features/nearby/nearbyForecast';
 import classify from '../../../utils/dayCondition';
-import { getAlertIconFromAllAlerts } from '../../../model/alert';
+import { alertLetter } from '../../../model/alert';
 import {
   type AlertSpan,
   alertUntil,
@@ -89,7 +89,7 @@ function AlertStart({
   letterIds: string[];
 }) {
   const { alert } = span;
-  const letter = getAlertIconFromAllAlerts(letterIds, alert.id);
+  const letter = alertLetter(letterIds, alert.id);
   const until = alertUntil(alert);
   return (
     <tr className='nearby-hours__alert'>

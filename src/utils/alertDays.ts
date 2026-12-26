@@ -2,8 +2,8 @@
 // Which days a location's weather alerts cover: every day from today through
 // the day it ends. An alert reads as "until Wed 6pm", so it marks today too,
 // even when it takes effect later (its onset is not used for the days).
-// Used by every view that marks (blinks) alert days. An alert that has
-// ended no longer flashes; views show its letter or summary as expired.
+// Used by every view that tints alert days. An alert that has ended is
+// left out everywhere (`activeAlerts`, and `now` in the others).
 
 import { useEffect, useState } from 'react';
 import { format } from 'fecha';
@@ -52,6 +52,17 @@ export function alertsForDate(
     });
 }
 
+/** The alerts with these ids that are still in effect at `now` (ms), in order */
+export function activeAlerts(
+  alertIds: string[] | undefined,
+  alertsById: AlertsById | null | undefined,
+  now: number,
+): AlertInterface[] {
+  return (alertIds ?? [])
+    .map((id) => alertsById?.[id])
+    .filter((a): a is AlertInterface => !!a && !isAlertExpired(a, now));
+}
+
 /** Whether the alert has ended (by `now`, in ms) */
 export function isAlertExpired(
   alert: AlertInterface | undefined,
@@ -62,7 +73,7 @@ export function isAlertExpired(
 
 /**
  * For each date, whether any of the location's alerts that are still in
- * effect covers it: these days flash. Ended alerts don't.
+ * effect covers it: these days are tinted. Ended alerts don't count.
  */
 export function alertDayFlags(
   alertIds: string[] | undefined,
@@ -76,8 +87,8 @@ export function alertDayFlags(
 }
 
 /**
- * The current time, updated when the next alert ends, so a view stops
- * flashing an alert (and shows it as expired) at that moment.
+ * The current time, updated when the next alert ends, so a view drops an
+ * alert (tint, letter, bolt, summary) at that moment.
  */
 export function useAlertClock(
   alertsById: AlertsById | null | undefined,

@@ -5,7 +5,7 @@ import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { DailyForecastInterface } from '../../../interfaces/DailyForecastInterface';
 import type { AlertProps } from '../../../interfaces/AlertProps';
 import { useFromHomeState } from '../../../utils/useDayNavigation';
-import { alertDayFlags } from '../../../utils/alertDays';
+import { activeAlerts, alertDayFlags } from '../../../utils/alertDays';
 import { toSlug } from '../../../utils/slug';
 import { useAppSelector } from '../../../app/hooks';
 import { nearPlaceShort } from '../../../api/nwsPlace';
@@ -13,7 +13,6 @@ import { POINT_LOCATION } from '../../../features/forecast/pointForecast';
 import DayCell from './DayCell';
 import { AlertMark } from '../alerts/AlertLetter';
 import { placeAlertsId } from '../alerts/GridAlerts';
-import type { AlertInterface } from '../../../interfaces/AlertInterface';
 
 /** "My location" names the nearest town once it is known ("Near North Bend") */
 function PointName({ fallback }: { fallback: string }) {
@@ -44,7 +43,7 @@ function Location({
   const fromHome = useFromHomeState();
   const { alertIds } = location;
   const now = alertProps.now ?? Date.now();
-  // Only alerts still in effect flash; ended ones keep a muted letter
+  // Only alerts still in effect tint their days
   const alertDays = alertDayFlags(
     alertIds,
     alertProps.alertsById,
@@ -58,10 +57,7 @@ function Location({
       {alertProps.foundAlerts && (
         <td className='alerts-cell'>
           <AlertMark
-            alerts={(alertIds || [])
-              .map((id) => alertProps.alertsById?.[id])
-              .filter((a): a is AlertInterface => !!a)}
-            now={now}
+            alerts={activeAlerts(alertIds, alertProps.alertsById, now)}
             target={placeAlertsId(location.name)}
           />
         </td>

@@ -18,7 +18,6 @@ import { regionWebcams } from '../../../model/webcams';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import './HourlyForecastPage.scss';
 import type { HourlyForecastInterface } from '../../../interfaces/HourlyForecastInterface';
-import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import DayHours, { calculateDayStats } from './DayHours';
 import ForecastDetail from '../nearby/ForecastDetail';
 import { PullToRefresh } from '../../ui/PullToRefresh';
@@ -156,9 +155,6 @@ function HourlyForecastPage() {
     );
     return isToday ? mergeAlerts(ours, live) : ours;
   }, [date, alertIds, alertsById, isToday, detail.forecast, now]);
-  const dayAlertsById = Object.fromEntries(
-    dayAlerts.map((a) => [a.id, a]),
-  ) as AlertsById;
   const letterIds = [
     ...new Set([
       ...(appState.forecast?.allAlertIds ?? []),
@@ -338,8 +334,7 @@ function HourlyForecastPage() {
           full text at the bottom */}
           {!(showDetail && tab === 'forecast') && (
             <AlertDetail
-              alertsById={dayAlertsById}
-              allAlertIds={dayAlerts.map((a) => a.id)}
+              alerts={dayAlerts}
               letterIds={letterIds}
               now={now}
               place={location?.name}

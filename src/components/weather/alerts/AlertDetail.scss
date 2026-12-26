@@ -1,4 +1,6 @@
 /* AlertDetail.scss */
+// Alert lists: AlertDetail, GridAlerts and their pieces (AlertsBox,
+// AlertItem, AlertBody). Imported once, by AlertsBox.
 
 div.alert {
   max-width: 1000px;
@@ -8,11 +10,6 @@ div.alert {
   color: var(--color-text-primary, #d6d9e3);
   margin-bottom: 10px;
   overflow: hidden;
-
-  &.expired {
-    opacity: 0.55;
-    filter: saturate(0.3);
-  }
 }
 
 // One-line summary: the whole row is the tap target
@@ -33,9 +30,25 @@ button.alert-summary {
   touch-action: manipulation;
 }
 
+// The letter or bolt that starts a summary line
 .alert-summary .alert-icon {
+  display: inline-block;
+  margin-right: 4px;
   color: var(--color-alert-warning, #d97869);
   font-weight: 700;
+  text-decoration: none;
+  text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
+  transition: transform 150ms;
+
+  &:hover {
+    transform: scale(1.15);
+    color: #ffd54f;
+    text-shadow: 0 0 12px rgba(255, 193, 7, 0.7);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .alert-text {
@@ -214,6 +227,14 @@ table.alert-sections {
   .alert-summary .alert-icon,
   .alert-summary .alert-chevron::before {
     color: #e65100;
+  }
+
+  .alert-summary .alert-icon {
+    text-shadow: none;
+
+    &:hover {
+      color: #ff6d00;
+    }
   }
 
   .alert-link,

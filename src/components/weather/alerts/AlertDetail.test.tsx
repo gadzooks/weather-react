@@ -1,9 +1,28 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import AlertDetail, { AlertItem } from './AlertDetail';
+import AlertDetail, { type AlertDetailProps } from './AlertDetail';
+import { AlertItem } from './AlertItem';
 import { jumpToAlert } from '../../../utils/alertLink';
 import { alertUntil } from '../../../utils/alertDays';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
+
+/** The list as a page gives it: the alerts with these ids, in order */
+function Alerts({
+  alertsById: byId,
+  allAlertIds: ids,
+  ...rest
+}: { alertsById: AlertsById; allAlertIds: string[] } & Omit<
+  AlertDetailProps,
+  'alerts' | 'now'
+>) {
+  return (
+    <AlertDetail
+      alerts={ids.map((id) => byId[id])}
+      now={Date.now()}
+      {...rest}
+    />
+  );
+}
 
 const alertsById: AlertsById = {
   a1: {
@@ -19,7 +38,7 @@ const alertsById: AlertsById = {
 
 it('shows a one-line summary and opens the details on tap', () => {
   const { container } = render(
-    <AlertDetail alertsById={alertsById} allAlertIds={['a1']} />,
+    <Alerts alertsById={alertsById} allAlertIds={['a1']} />,
   );
   const toggle = screen.getByRole('button', {
     name: /Winter Weather Advisory/,
@@ -40,14 +59,14 @@ it('shows a one-line summary and opens the details on tap', () => {
 
 it('renders nothing without alerts', () => {
   const { container } = render(
-    <AlertDetail alertsById={alertsById} allAlertIds={[]} />,
+    <Alerts alertsById={alertsById} allAlertIds={[]} />,
   );
   expect(container.firstChild).toBeNull();
 });
 
 it('opens an alert when its letter is followed', () => {
   const { container } = render(
-    <AlertDetail alertsById={alertsById} allAlertIds={['a1']} />,
+    <Alerts alertsById={alertsById} allAlertIds={['a1']} />,
   );
   expect(container.querySelector('.alert-body')).toBeNull();
   act(() => jumpToAlert('a1'));
@@ -61,7 +80,7 @@ it('opens a closed group when a letter points inside it', () => {
     a2: { ...alertsById.a1, id: 'a2', event: 'Wind Advisory' },
   };
   const { container } = render(
-    <AlertDetail alertsById={many} allAlertIds={['a1', 'a2']} groupAbove={1} />,
+    <Alerts alertsById={many} allAlertIds={['a1', 'a2']} groupAbove={1} />,
   );
   expect(screen.queryByText('Wind Advisory')).toBeNull();
   act(() => jumpToAlert('a2'));
@@ -83,7 +102,7 @@ it('names the area when the list has the same event twice, ending at different t
     endsEpoch: ends + hours * 3600,
   });
   render(
-    <AlertDetail
+    <Alerts
       alertsById={{
         ...alertsById,
         w1: wind(
@@ -146,7 +165,7 @@ const grouped: AlertsById = {
 
 it('shows one alert for several areas: their names, then a section for each', () => {
   const { container } = render(
-    <AlertDetail alertsById={grouped} allAlertIds={['w1']} />,
+    <Alerts alertsById={grouped} allAlertIds={['w1']} />,
   );
   const toggle = screen.getByRole('button', { name: /High Wind Watch/ });
   expect(toggle.textContent).toMatch(
@@ -184,11 +203,7 @@ it('shows one alert for several areas: their names, then a section for each', ()
 
 it("on a place's page, names the place's own area and opens with it", () => {
   const { container } = render(
-    <AlertDetail
-      alertsById={grouped}
-      allAlertIds={['w1']}
-      place='north_bend'
-    />,
+    <Alerts alertsById={grouped} allAlertIds={['w1']} place='north_bend' />,
   );
   const toggle = screen.getByRole('button', { name: /High Wind Watch/ });
   expect(toggle.textContent).toMatch(/Watch.*until .*Central King County$/);
@@ -204,8 +219,6 @@ it("on the home grid's one place, opens with only that place's own area", () => 
     <AlertItem
       alert={grouped.w1}
       icon={null}
-      now={Date.now()}
-      showBackToTop={false}
       showArea={false}
       place='north_bend'
       startOpen
@@ -223,7 +236,7 @@ it("on the home grid's one place, opens with only that place's own area", () => 
 
 it('puts impacts and precautions behind "More" on a single alert', () => {
   const { container } = render(
-    <AlertDetail
+    <Alerts
       alertsById={{
         k: { ...grouped.w1, id: 'k', description: KING, areas: undefined },
       }}
@@ -249,7 +262,7 @@ it("on a place's page, puts its alerts in one box that says what and until when"
     endsEpoch: end + hours * 3600,
   });
   const { container } = render(
-    <AlertDetail
+    <Alerts
       alertsById={{
         s: a('s', 'Winter Storm Warning', 1),
         f: a('f', 'Coastal Flood Watch', 4),
@@ -284,7 +297,7 @@ it('hides alerts that have ended', () => {
     endsEpoch: Date.now() / 1000 - 60,
   };
   render(
-    <AlertDetail
+    <Alerts
       alertsById={{ ...alertsById, old: ended }}
       allAlertIds={['old', 'a1']}
       groupAbove={1}
@@ -300,7 +313,7 @@ it('hides alerts that have ended', () => {
 
 it('renders nothing when every alert has ended', () => {
   const { container } = render(
-    <AlertDetail
+    <Alerts
       alertsById={{
         a1: { ...alertsById.a1, endsEpoch: Date.now() / 1000 - 60 },
       }}

@@ -5,6 +5,8 @@
 // seconds on a phone. Instead: put the #id in the address with replaceState
 // (no popstate, no router), tell the alert lists to open it, and scroll.
 
+import { useEffect, useRef } from 'react';
+
 const ALERT_LINK_EVENT = 'alert-link';
 
 /** Whether the address points at this alert (#id) */
@@ -37,4 +39,16 @@ export function onAlertLink(onLink: (id: string) => void): () => void {
   const listener = (e: Event) => onLink((e as CustomEvent<string>).detail);
   window.addEventListener(ALERT_LINK_EVENT, listener);
   return () => window.removeEventListener(ALERT_LINK_EVENT, listener);
+}
+
+/** Call `onLink(id)` whenever an alert letter (or a grid bolt) is followed,
+ * for as long as the component is on the page */
+export function useAlertLink(onLink: (id: string) => void) {
+  // The latest handler, so it sees this render's alerts without
+  // resubscribing (React 19's useEffectEvent, once @types/react has it)
+  const latest = useRef(onLink);
+  useEffect(() => {
+    latest.current = onLink;
+  });
+  useEffect(() => onAlertLink((id) => latest.current(id)), []);
 }

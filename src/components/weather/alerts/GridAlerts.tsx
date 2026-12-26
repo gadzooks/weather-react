@@ -5,20 +5,15 @@
 // only its own alerts, in full, with a way back to all of them.
 
 import { useEffect, useState } from 'react';
-import type { AlertInterface } from '../../../interfaces/AlertInterface';
 import type { AlertsById } from '../../../interfaces/ForecastResponseInterface';
 import type { LocationInterface } from '../../../interfaces/LocationInterface';
 import type { RegionInterface } from '../../../interfaces/RegionInterface';
-import { isAlertExpired } from '../../../utils/alertDays';
-import { onAlertLink } from '../../../utils/alertLink';
+import { activeAlerts } from '../../../utils/alertDays';
+import { useAlertLink } from '../../../utils/alertLink';
 import { toSlug } from '../../../utils/slug';
-import {
-  AlertItem,
-  AlertsBox,
-  BackToTop,
-  hazardNames,
-  untilLatest,
-} from './AlertDetail';
+import { AlertItem } from './AlertItem';
+import { AlertLine, AlertsBox, BackToTop, Bolt } from './AlertsBox';
+import { hazardNames, untilWithCount } from './alertText';
 
 export interface GridAlertsProps {
   /** The regions and places the grid shows, in its order */
@@ -34,14 +29,8 @@ export const placeAlertsId = (locationName: string) =>
   `alerts-for-${toSlug(locationName)}`;
 
 function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
-  const listed = new Set(alertIds);
-  const get = (ids: string[] | undefined) =>
-    [...new Set(ids || [])]
-      .filter((id) => listed.has(id))
-      .map((id) => alertsById?.[id])
-      // Ended alerts go (useAlertClock re-renders the grid when one ends)
-      .filter((a): a is AlertInterface => !!a && !isAlertExpired(a, now));
-  const alerts = get(alertIds);
+  // Ended alerts go (useAlertClock re-renders the grid when one ends)
+  const alerts = activeAlerts([...new Set(alertIds)], alertsById, now);
   // Each place once, in the grid's order, with its alerts in list order
   const seen = new Set<string>();
   const places = regions
@@ -49,14 +38,13 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
     .filter((l) => !seen.has(l.name) && seen.add(l.name))
     .map((location) => ({
       location,
-      alerts: get(alertIds.filter((id) => location.alertIds?.includes(id))),
+      alerts: alerts.filter((a) => location.alertIds?.includes(a.id)),
     }))
     .filter((p) => p.alerts.length > 0);
 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<string | null>(null);
-  const placesKey = places.map((p) => p.location.name).join('\n');
 
   const show = (name: string) => {
     setSelected(name);
@@ -64,14 +52,10 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
   };
 
   // A place's bolt: just that place's alerts
-  useEffect(
-    () =>
-      onAlertLink((id) => {
-        const name = placesKey.split('\n').find((n) => placeAlertsId(n) === id);
-        if (name) show(name);
-      }),
-    [placesKey],
-  );
+  useAlertLink((id) => {
+    const place = places.find((p) => placeAlertsId(p.location.name) === id);
+    if (place) show(place.location.name);
+  });
   useEffect(() => {
     if (!scrollTo) return;
     document.getElementById(scrollTo)?.scrollIntoView?.({ block: 'start' });
@@ -87,30 +71,20 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
       <div className='alert-details alert-warning'>
         <div id={placeAlertsId(location.name)} className='alert alert-group'>
           {/* Tapping the place's line closes it */}
-          <button
-            type='button'
-            className='alert-summary'
-            aria-expanded
+          <AlertLine
+            icon={<Bolt />}
+            title={location.description}
+            expanded
             onClick={() => setSelected(null)}
           >
-            <i className='wi wi-lightning alert-icon' aria-hidden='true' />
-            <span className='alert-text'>
-              <span className='alert-event'>{location.description}</span>
-              <span className='till'>
-                {untilLatest(own)}
-                {own.length > 1 && ` · ${own.length} alerts`}
-              </span>
-            </span>
-            <span className='alert-chevron' aria-hidden='true' />
-          </button>
+            <span className='till'>{untilWithCount(own)}</span>
+          </AlertLine>
           <div className='alert-group__list'>
             {own.map((alert) => (
               <AlertItem
                 key={alert.id}
                 alert={alert}
                 icon={null}
-                now={now}
-                showBackToTop={false}
                 showArea={false}
                 place={location.name}
                 startOpen
@@ -146,27 +120,17 @@ function GridAlerts({ regions, alertsById, alertIds, now }: GridAlertsProps) {
         named={false}
         showBackToTop
       >
-        {places.map(({ location, alerts: own }) => {
-          return (
-            <div key={location.name} className='alert grid-alerts__place'>
-              <button
-                type='button'
-                className='alert-summary'
-                onClick={() => show(location.name)}
-              >
-                <span className='alert-text'>
-                  <span className='alert-event'>{location.description}</span>
-                  <span className='grid-alerts__names'>{hazardNames(own)}</span>
-                  <span className='till'>
-                    {untilLatest(own)}
-                    {own.length > 1 && ` · ${own.length} alerts`}
-                  </span>
-                </span>
-                <span className='alert-chevron' aria-hidden='true' />
-              </button>
-            </div>
-          );
-        })}
+        {places.map(({ location, alerts: own }) => (
+          <div key={location.name} className='alert grid-alerts__place'>
+            <AlertLine
+              title={location.description}
+              onClick={() => show(location.name)}
+            >
+              <span className='grid-alerts__names'>{hazardNames(own)}</span>
+              <span className='till'>{untilWithCount(own)}</span>
+            </AlertLine>
+          </div>
+        ))}
       </AlertsBox>
     </div>
   );

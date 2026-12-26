@@ -3,9 +3,8 @@
 // edge along the top: the whole cell (home grid, location table) or chip (day
 // strip). It is there to be seen, not to pull the eye, so it doesn't move.
 // Apply `.alert-for-this-day`; see utils/alertDays.ts for which days qualify
-// (alerts that have ended don't). The date page marks alert rows with their
-// letters instead (`.alert-letter`). An ended alert's letter is muted and
-// struck through, and still links to the alert.
+// (alerts that have ended don't). The date and location pages also mark
+// alert rows with their letters (`.alert-letter`); an ended alert has none.
 
 :root {
   --alert-tint: rgba(255, 69, 58, 0.16);
