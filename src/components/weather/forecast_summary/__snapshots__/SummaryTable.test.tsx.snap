@@ -43,7 +43,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                SAT
+                Sat
               </div>
               <button
                 class="button-2 weekend"
@@ -59,7 +59,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                SUN
+                Sun
               </div>
               <button
                 class="button-2 weekend"
@@ -75,7 +75,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                MON
+                Mon
               </div>
               <button
                 class="button-2"
@@ -91,7 +91,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                TUE
+                Tue
               </div>
               <button
                 class="button-2"
@@ -107,7 +107,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                WED
+                Wed
               </div>
               <button
                 class="button-2"
@@ -123,7 +123,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                THU
+                Thu
               </div>
               <button
                 class="button-2"
@@ -139,7 +139,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                FRI
+                Fri
               </div>
               <button
                 class="button-2"
@@ -155,7 +155,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                SAT
+                Sat
               </div>
               <button
                 class="button-2 weekend"
@@ -171,7 +171,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                SUN
+                Sun
               </div>
               <button
                 class="button-2 weekend"
@@ -187,7 +187,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                MON
+                Mon
               </div>
               <button
                 class="button-2"
@@ -203,7 +203,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                TUE
+                Tue
               </div>
               <button
                 class="button-2"
@@ -219,7 +219,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                WED
+                Wed
               </div>
               <button
                 class="button-2"
@@ -235,7 +235,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                THU
+                Thu
               </div>
               <button
                 class="button-2"
@@ -251,7 +251,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                FRI
+                Fri
               </div>
               <button
                 class="button-2"
@@ -267,7 +267,7 @@ exports[`renders a snapshot 1`] = `
               <div
                 class="day-of-week"
               >
-                SAT
+                Sat
               </div>
               <button
                 class="button-2 weekend"

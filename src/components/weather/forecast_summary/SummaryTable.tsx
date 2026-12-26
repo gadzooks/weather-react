@@ -280,9 +280,7 @@ function SummaryTable({
 
                     return (
                       <td key={dateKey} align='center' className={classes}>
-                        <div className='day-of-week'>
-                          {format(date, 'ddd').toUpperCase()}
-                        </div>
+                        <div className='day-of-week'>{format(date, 'ddd')}</div>
                         <button
                           type='button'
                           className={`button-2${isWeekendDate ? ' weekend' : ''}`}

@@ -112,12 +112,10 @@
 
 .setting-label {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-text-secondary, #9fa5b8);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #b4b9c9);
   margin-bottom: var(--spacing-sm, 8px);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .forecast-info {
@@ -264,7 +262,6 @@
   gap: var(--spacing-sm, 8px);
   cursor: pointer;
   padding: var(--spacing-sm, 8px) 0;
-  text-transform: none;
   font-weight: normal;
   font-size: 0.85rem;
   color: var(--color-text-primary, #d6d9e3);
