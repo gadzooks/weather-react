@@ -1,26 +1,32 @@
 // apiFetch.ts
 // Shared client for weather API calls: fetchWithRetries plus auth.
 //
-// - With session auth enabled (VITE_TURNSTILE_SITE_KEY), sends the session
-//   token and, on a 401, gets a new session and retries once.
-// - Otherwise sends the legacy VITE_WEATHER_JWT_TOKEN if set (Lambda ignores
-//   it), or no Authorization header at all.
+// - With session auth enabled (VITE_TURNSTILE_SITE_KEY) or a signed-in user,
+//   sends the session token and, on a 401, gets a new session and retries
+//   once.
+// - Otherwise sends no Authorization header.
 
 import fetchWithRetries from './retry';
 import { sessionManager, type SessionManager } from './session';
-
-const LEGACY_JWT = import.meta.env.VITE_WEATHER_JWT_TOKEN as string | undefined;
 
 export interface ApiFetchOptions {
   timeout?: number;
   maxRetries?: number;
   headers?: Record<string, string>;
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  body?: string;
 }
 
+/** What apiFetch needs of the session manager */
+export type ApiSessions = Pick<
+  SessionManager,
+  'enabled' | 'getSession' | 'clearSession'
+> &
+  Partial<Pick<SessionManager, 'getUser'>>;
+
 export function createApiFetch(
-  sessions: SessionManager,
+  sessions: ApiSessions,
   fetcher: typeof fetchWithRetries = fetchWithRetries,
-  legacyToken: string | undefined = LEGACY_JWT,
 ) {
   const withAuth = (options: ApiFetchOptions, token: string | undefined) => ({
     ...options,
@@ -45,8 +51,9 @@ export function createApiFetch(
     url: string,
     options: ApiFetchOptions = {},
   ): Promise<Response> {
-    if (!sessions.enabled) {
-      return fetcher(url, withAuth(options, legacyToken));
+    // A signed-in user has a session even where Turnstile is off
+    if (!sessions.enabled && !sessions.getUser?.()) {
+      return fetcher(url, withAuth(options, undefined));
     }
 
     const token = await sessionToken();
@@ -73,7 +80,7 @@ export default apiFetch;
  * localStorage cache, so nothing else would start it. Failures are ignored:
  * the next request tries again.
  */
-export function warmUpApiSession(sessions: SessionManager = sessionManager) {
+export function warmUpApiSession(sessions: ApiSessions = sessionManager) {
   if (!sessions.enabled) return;
   sessions.getSession().catch(() => {});
 }

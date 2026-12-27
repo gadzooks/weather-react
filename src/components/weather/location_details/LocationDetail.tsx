@@ -17,6 +17,8 @@ import LocationDetailChart, {
 } from './LocationDetailChart';
 import TripReports from './TripReports';
 import AvalancheForecast from '../avalanche/AvalancheForecast';
+import SignInPrompt from '../account/SignInPrompt';
+import { useAccount } from '../../../utils/useAccount';
 import CamsWithPasses from '../webcams/CamsWithPasses';
 import { regionWebcams } from '../../../model/webcams';
 import PassConditions from '../passes/PassConditions';
@@ -73,6 +75,8 @@ export interface LocationDetailProps {
 }
 
 function LocationDetail(props: LocationDetailProps) {
+  // Trip reports and avalanche danger are for members (utils/useAccount.ts)
+  const { isMember } = useAccount();
   const {
     forecastDetailsForLocation,
     onDayClick,
@@ -206,7 +210,10 @@ function LocationDetail(props: LocationDetailProps) {
           </>
         )}
 
-        {tab === 'tripreports' && (
+        {tab === 'tripreports' && !isMember && (
+          <SignInPrompt what='Trip reports' />
+        )}
+        {tab === 'tripreports' && isMember && (
           <>
             <AvalancheForecast points={[location]} />
             <TripReports

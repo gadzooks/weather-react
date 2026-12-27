@@ -109,9 +109,9 @@ live services are configured in the Render dashboard, not from it. Its
 
 - `VITE_WEATHER_API` – the API base URL (the Cloudflare Worker from
   weather-expressjs; staging is https://staging-weather-api.weekendwanderings.com)
-- `VITE_TURNSTILE_SITE_KEY` – set when the API is the Worker (session auth,
-  `src/api/session.ts`)
-- `VITE_WEATHER_JWT_TOKEN` – only for the old Lambda API
+- `VITE_TURNSTILE_SITE_KEY` – the Worker's session auth (`src/api/session.ts`)
+- `VITE_GOOGLE_CLIENT_ID` – Google sign-in for members (`src/api/googleSignIn.ts`);
+  without it no sign-in shows
 - `VITE_DATA_SOURCE` – `real` (or `mock`)
 
 Vite bakes these into the build: after changing one, trigger a new deploy

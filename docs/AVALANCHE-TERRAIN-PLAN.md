@@ -1,8 +1,10 @@
 # Slope direction and avalanche terrain for each hike
 
-Plan, written 2026-12-24. T1–T5 are built (T1–T4 on weather-expressjs
-master; T5 on Worker branch `terrain-t5` and app branch
-`avalanche-terrain`); T6 is not started. The prototype and a matching check are done (below).
+Plan, written 2026-12-24. **Status (2026-12-26): T1–T5 built and live on
+production** (Worker 98e12c1, app 8c9affc, PR #142); the job runs nightly on
+staging and prod. Production's KV started empty on 2026-12-26 and fills as
+trip reports there name hikes. Still open: T5's look at real reports
+before the line itself uses terrain (below), and T6, not started. The prototype and a matching check are done (below).
 
 ## Goal
 
@@ -230,7 +232,7 @@ Unclassed hikes with big start zones: Colchuck Lake (153 ha), Lake Ingalls
 - Per hike: under 1 s of CPU and 1–3 MB of tiles (35 hikes: 391 tiles,
   42 MB); the 15 staging hikes took 2 min, mostly Overpass.
 
-### T4. The job and KV — built (staging)
+### T4. The job and KV — built (staging and prod)
 
 `scripts/terrain/run.ts` (weather-expressjs), run nightly by
 `.github/workflows/terrain.yml` (10:23 UTC, or by hand with a limit and a
@@ -245,19 +247,19 @@ First run, 2026-12-24 on staging's 15 hikes: 11 good, 2 winter, 2
 unconfirmed, the same as the tests; 2 min 15 s. A second run had nothing to
 do.
 
-- It runs in the qa environment with `deployment: false`, so it doesn't
-  count as a staging deploy for the prod gate, and needs that
-  environment's `CLOUDFLARE_KV_TOKEN` (the deploy token has no KV access;
-  the first GitHub run failed on it). Until the secret is added (TODO.md),
-  it skips with a notice. On master since 2026-12-24.
-- It runs only once on `master` (GitHub runs schedules from the default
-  branch).
-- Prod: once the Worker with the WTA binding is deployed there (its KV
-  namespace doesn't exist before), add a prod step. The production
-  environment has required reviewers, so the job can't use it nightly; the
-  KV-only token as a repository or new environment secret avoids that.
+- It runs nightly on staging, then prod (weather-expressjs
+  `.github/workflows/terrain.yml`, in the qa and production environments
+  with `deployment: false`, so it never counts as a deploy for the prod
+  gate). Each uses its `CLOUDFLARE_KV_TOKEN` if set, else its deploy token;
+  both deploy tokens have KV Edit since 2026-12-26. One with no KV access
+  skips with a notice (weather-expressjs docs/CI-CD.md).
+- It runs only on `master` (GitHub runs schedules from the default branch).
+- Prod since 2026-12-26: the Worker with the WTA binding is deployed there,
+  and the production environment no longer has a required reviewer (it
+  accepts only `master`). Its KV started empty: the job works out hikes as
+  trip reports there name them.
 
-### T5. Worker and app — built
+### T5. Worker and app — built, live 2026-12-26
 
 - **Worker** (`src/worker/wtaTrails.ts`): both `/api/wta/reports` and
   `/api/wta/trails` add `terrain` to each trail as the response is built,

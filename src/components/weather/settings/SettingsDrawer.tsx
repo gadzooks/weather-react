@@ -9,6 +9,8 @@ import { getCacheAge } from '../../../utils/forecastCache';
 import { MyLocationSetting } from '../my_location/MyLocation';
 import AboutSection from './AboutSection';
 import { AvalancheConsentSetting } from '../avalanche/AvalancheConsent';
+import AccountSetting from '../account/AccountSetting';
+import { useAccount } from '../../../utils/useAccount';
 import './SettingsDrawer.scss';
 import RefreshButton from '../../ui/RefreshButton';
 import ShareButton from '../common/ShareButton';
@@ -53,6 +55,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
   const drawerRef = useRef<HTMLDivElement>(null);
   useModal(isOpen, drawerRef, onClose);
+  const { isMember } = useAccount();
 
   return (
     <div
@@ -167,8 +170,15 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           </div>
 
           <div className='setting-group'>
-            <AvalancheConsentSetting />
+            <AccountSetting onNavigate={onClose} />
           </div>
+
+          {/* Avalanche danger shows only to members (Trip Reports tab) */}
+          {isMember && (
+            <div className='setting-group'>
+              <AvalancheConsentSetting />
+            </div>
+          )}
 
           {/* AQI Legend */}
           {showAqi && (

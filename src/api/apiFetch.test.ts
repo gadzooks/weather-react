@@ -1,5 +1,4 @@
-import { createApiFetch, warmUpApiSession } from './apiFetch';
-import type { SessionManager } from './session';
+import { createApiFetch, warmUpApiSession, type ApiSessions } from './apiFetch';
 
 const ok = () => new Response('{}', { status: 200 });
 const unauthorized = () => new Response('{}', { status: 401 });
@@ -9,12 +8,14 @@ function sessions(tokens: string[], enabled = true) {
   return {
     enabled,
     getSession: vi.fn(async () =>
-      enabled ? { token: tokens[Math.min(i, tokens.length - 1)], expiresAt: 0 } : null,
+      enabled
+        ? { token: tokens[Math.min(i, tokens.length - 1)], expiresAt: 0 }
+        : null,
     ),
     clearSession: vi.fn(() => {
       i++;
     }),
-  } satisfies SessionManager;
+  } satisfies ApiSessions;
 }
 
 const authOf = (call: unknown[]) =>
@@ -94,19 +95,25 @@ describe('createApiFetch', () => {
     expect(disabled.getSession).not.toHaveBeenCalled();
   });
 
-  it('uses the legacy token when session auth is disabled', async () => {
+  it('sends no token and no session retry when session auth is off', async () => {
     const fetcher = vi.fn(async () => unauthorized());
     const manager = sessions([], false);
-    await createApiFetch(manager, fetcher, 'legacy-jwt')('/geo');
+    await createApiFetch(manager, fetcher)('/geo');
 
-    expect(authOf(fetcher.mock.calls[0])).toBe('Bearer legacy-jwt');
+    expect(authOf(fetcher.mock.calls[0])).toBeUndefined();
     expect(fetcher).toHaveBeenCalledTimes(1); // no session retry
     expect(manager.getSession).not.toHaveBeenCalled();
   });
 
-  it('sends no Authorization header when there is no token at all', async () => {
+  it("sends a signed-in user's session even when Turnstile is off", async () => {
     const fetcher = vi.fn(async () => ok());
-    await createApiFetch(sessions([], false), fetcher, '')('/geo');
-    expect(authOf(fetcher.mock.calls[0])).toBeUndefined();
+    const manager = {
+      enabled: false,
+      getSession: vi.fn(async () => ({ token: 'signed-in', expiresAt: 0 })),
+      clearSession: vi.fn(),
+      getUser: () => ({ email: 'a@example.com', role: 'user' as const }),
+    };
+    await createApiFetch(manager, fetcher)('/api/wta/reports');
+    expect(authOf(fetcher.mock.calls[0])).toBe('Bearer signed-in');
   });
 });

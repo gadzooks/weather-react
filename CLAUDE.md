@@ -57,17 +57,19 @@ yarn prettier:fix        # Auto-format code
 
 ## Environment Setup
 
-**Required environment variables** (create `.env` file):
+**Environment variables** (`.env.example`; put your own in
+`.env.development.local`):
 
 ```
-VITE_WEATHER_API=https://weather-expressjs-api.onrender.com
-VITE_WEATHER_JWT_TOKEN=<your-jwt-token>
+VITE_WEATHER_API=https://staging-weather-api.weekendwanderings.com
+# Session auth (Turnstile); without it the Worker answers 401 unless you sign in
+VITE_TURNSTILE_SITE_KEY=<site-key>
+# Optional: Google sign-in (members); without it no sign-in shows
+VITE_GOOGLE_CLIENT_ID=<oauth-client-id>.apps.googleusercontent.com
 ```
 
-**Alternative API endpoints:**
-
-- AWS Lambda: `https://4gpn105y9k.execute-api.us-west-1.amazonaws.com/latest`
-- Local dev: `http://localhost:4000`
+**Other API endpoints:** production `https://weather-api.weekendwanderings.com`;
+local Worker (weather-expressjs) `http://localhost:4000`.
 
 **Node version:** 24.x required
 
@@ -77,7 +79,7 @@ VITE_WEATHER_JWT_TOKEN=<your-jwt-token>
 
 ```
 API (VITE_WEATHER_API)
-  ↓ apiFetch → fetchWithRetries (6 retries, 10s timeout)
+  ↓ apiFetch → fetchWithRetries (default 3 retries, 50 s timeout)
 App → useForecastLoader (src/app/useForecastLoader.ts)
   ↓ mergeForecast action
 Redux Store (forecastSlice: raw inputs)
@@ -255,6 +257,25 @@ Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 app only if the last load is that old. Reload shows "Reloading…" until the
 first new image settles; automatic reloads are quiet. They are not cached for offline use.
 
+Accounts (members only): the Trip Reports tab, with the avalanche forecast
+and the danger on each report, is for members. "Sign in with Google"
+(`api/googleSignIn.ts`: Google Identity Services, loaded only when a button
+shows; `VITE_GOOGLE_CLIENT_ID`) gives an ID token, and
+`sessionManager.signInWithGoogle` (`api/session.ts`) swaps it at the
+Worker's `/auth/google` for the usual API session plus the user (`email`,
+`role`: `admin`, `user` on the allow-list, or `none`) and a refresh token,
+all kept in the same localStorage entry. An expired session renews at
+`/auth/refresh` (no Turnstile; the role is read again), so a removed member
+loses access within the session's life (1 h on prod). `utils/useAccount.ts`
+(`isMember`, `isAdmin`) is the one place a view asks; without it the tab
+shows `account/SignInPrompt` and renders no `TripReports` or
+`AvalancheForecast`, so nothing is fetched, and Settings hides the
+avalanche agreement. Settings → Account (`account/AccountSetting`): sign in,
+or who and what, Sign out, and for admins "Members ›" to `/members`
+(`account/MembersPage`, lazy, standalone like Near me): add or remove
+allow-listed emails (`api/members.ts`, Worker `/admin/users`). The Worker
+enforces the roles (`TRIP_REPORTS_ROLE`); the app only decides what to draw.
+
 Avalanche forecast: the Trip Reports tab (location page, one-region grid)
 starts with NWAC's forecast (`avalanche/AvalancheForecast`).
 `api/avalanche.ts` calls avalanche.org's public API **directly from the
@@ -330,8 +351,10 @@ The Cams tab goes by the region that lists the location in `regions.byId`
 **Endpoint:** `{VITE_WEATHER_API}/forecasts/{dataSource}`
 
 - `dataSource`: 'mock' or 'real'
-- **Auth:** Bearer token from `VITE_WEATHER_JWT_TOKEN`
-- **Retry logic:** 6 retries with 10-second timeout per request
+- **Auth:** a session token (Turnstile at `/auth/session`, or Google
+  sign-in) sent as a Bearer token (`api/session.ts`, `api/apiFetch.ts`)
+- **Retry logic:** `fetchWithRetries` defaults to 3 retries and a 50 s
+  timeout; most calls pass their own `timeout` and `maxRetries`
 - **Implementation:** `src/api/retry.ts` - Promise.race pattern for timeout
 
 **Settings** has a share icon beside ✕ (`common/ShareButton`,
@@ -371,8 +394,8 @@ only, no liability); the avalanche forecast, the avalanche reasons and
   define `:root` tokens themselves
 - The system font, no web fonts (no Google Fonts request, works offline)
 - Weather icons: the weather-icons font, woff2 only (`src/css/weather-icons.css`)
-- Weekend highlighting with cyan glow + 3px left border
-- Weather icons with drop-shadow glow effects
+- Weekends tinted: orange on the grid, cyan on the day pages
+- Weather icons without glow or drop shadows (`styles/conditions.scss`)
 - Sticky headers and columns for scrolling
 - Touch targets meet iOS 44x44px minimum
 
@@ -409,13 +432,13 @@ docs/UX-DESIGN.md, imported here:
 
 ### Retry Logic Pattern
 
-API calls use custom retry wrapper with timeout:
+API calls go through `apiFetch` (auth) and `fetchWithRetries` (timeout and
+retries); pass values that fit the call:
 
 ```typescript
-fetchWithRetries(url, {
-  timeout: 10000, // 10 seconds
-  maxRetries: 6,
-  ...fetchOptions,
+apiFetch(url, {
+  timeout: 10000, // default 50000
+  maxRetries: 1, // default 3
 });
 ```
 
@@ -528,13 +551,14 @@ docker run --rm \
 docker build -t react-app-production -f Dockerfile .
 docker run -it --rm \
   -p 80:80 \
-  -e VITE_WEATHER_API=https://weather-expressjs-api.onrender.com \
+  -e VITE_WEATHER_API=https://weather-api.weekendwanderings.com \
   react-app-production
 ```
 
 ## Code Quality
 
-**ESLint:** Airbnb config with TypeScript, React hooks, and accessibility plugins
+**ESLint:** flat config (`eslint.config.js`) with the TypeScript, React,
+React hooks, jsx-a11y and import plugins
 
 - Single quotes required
 - JSX prop spreading allowed
@@ -560,12 +584,16 @@ Full guide: [DEPLOYMENT.md](DEPLOYMENT.md).
   branch and the manual "Deploy to Production" workflow (it pushes `prod`,
   which nothing builds). CI's prod jobs are skipped (`ENABLE_PROD_DEPLOY`
   unset).
-- Backend API: the Cloudflare Worker in weather-expressjs.
+- Backend API: the Cloudflare Worker in weather-expressjs. The zone's WAF
+  rules, edge rate limit, Bot Fight Mode and Turnstile widgets are Terraform
+  in weather-expressjs `infra/cloudflare`; change them there, not in the
+  dashboard.
 
 **Render build settings:** `./build.sh` (`corepack yarn install && corepack
 yarn build`), publish directory **`build`** (Vite `outDir`), Node 24.x. Env
 vars per service: `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY` (Worker
-API), `VITE_DATA_SOURCE`; Vite bakes them in at build time.
+API), `VITE_GOOGLE_CLIENT_ID` (sign-in), `VITE_DATA_SOURCE`; Vite bakes
+them in at build time.
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 
@@ -685,16 +713,3 @@ In Chrome DevTools:
 - [vite-plugin-pwa docs](https://vite-pwa-org.netlify.app/)
 - [Workbox docs](https://developer.chrome.com/docs/workbox/)
 - [Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
-
-## Recent Development Focus
-
-- Mobile simplification: condition model from forecast numbers, readable
-  grid cells, weather filter, calmer one-location/one-day page
-- One forecast loader in `App` (deep links work), shared hiking score
-- PWA offline support with vite-plugin-pwa
-- Charts in plain SVG with the chosen day or hour read out above them
-  (Recharts removed)
-- Mobile-first dark mode redesign
-- API retry logic implementation (6 retries, 10s timeout)
-- Location details table optimization
-- Migration to Yarn package manager

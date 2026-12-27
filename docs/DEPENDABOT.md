@@ -392,12 +392,10 @@ schedule:
 
 ## Cost Impact
 
-**Minimal AWS costs:**
+**Render static sites:**
 
 - Dev deployments happen on every PR (including Dependabot)
 - QA deployments happen on merge to master
-- Lambda is pay-per-request, so idle deployments cost nothing
-- Estimated cost increase: < $0.10/month
 
 **GitHub Actions minutes:**
 
