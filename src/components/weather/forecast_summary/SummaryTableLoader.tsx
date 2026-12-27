@@ -22,7 +22,6 @@ import { regionWebcams } from '../../../model/webcams';
 import { PASSES_BY_REGION } from '../../../model/passes';
 import { TAB_LABEL, usePageTab } from '../../../utils/usePageTab';
 import { usePageTitle } from '../../../utils/usePageTitle';
-import SignInPrompt from '../account/SignInPrompt';
 import { useAccount } from '../../../utils/useAccount';
 import './SummaryTableLoader.scss';
 
@@ -34,7 +33,8 @@ const AvalancheForecast = lazy(() => import('../avalanche/AvalancheForecast'));
 
 export function SummaryTableLoader() {
   const navigate = useNavigate();
-  // Trip reports and avalanche danger are for members (utils/useAccount.ts)
+  // Trip reports and avalanche danger are for members: no tab for anyone
+  // else (utils/useAccount.ts)
   const { isMember } = useAccount();
   const {
     showAqi,
@@ -90,7 +90,7 @@ export function SummaryTableLoader() {
 
   // Tabs belong to a one-region grid, Cams only where it has cameras;
   // a new region opens on its forecast (the link drops ?tab=)
-  const hasTripReports = !!currentRegionData?.search_key;
+  const hasTripReports = isMember && !!currentRegionData?.search_key;
   const activeRegionTab = regionFilter
     ? shownTab(pageTab, { hasCams: cams.length > 0, hasTripReports })
     : 'forecast';
@@ -173,10 +173,7 @@ export function SummaryTableLoader() {
           </div>
         )}
         {/* Trip Reports tab (only when filtered) */}
-        {regionFilter && activeRegionTab === 'tripreports' && !isMember && (
-          <SignInPrompt what='Trip reports' />
-        )}
-        {regionFilter && activeRegionTab === 'tripreports' && isMember && (
+        {regionFilter && activeRegionTab === 'tripreports' && (
           <>
             <AvalancheForecast points={currentRegionData?.locations || []} />
             <TripReports

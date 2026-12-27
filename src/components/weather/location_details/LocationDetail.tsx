@@ -17,7 +17,6 @@ import LocationDetailChart, {
 } from './LocationDetailChart';
 import TripReports from './TripReports';
 import AvalancheForecast from '../avalanche/AvalancheForecast';
-import SignInPrompt from '../account/SignInPrompt';
 import { useAccount } from '../../../utils/useAccount';
 import CamsWithPasses from '../webcams/CamsWithPasses';
 import { regionWebcams } from '../../../model/webcams';
@@ -75,7 +74,8 @@ export interface LocationDetailProps {
 }
 
 function LocationDetail(props: LocationDetailProps) {
-  // Trip reports and avalanche danger are for members (utils/useAccount.ts)
+  // Trip reports and avalanche danger are for members: no tab for anyone
+  // else (utils/useAccount.ts)
   const { isMember } = useAccount();
   const {
     forecastDetailsForLocation,
@@ -127,9 +127,10 @@ function LocationDetail(props: LocationDetailProps) {
   );
   // Stepped to a location with no cameras (or trip reports) while on that
   // tab: show its forecast
+  const hasTripReports = isMember && !!location.wtaRegionKey;
   const tab = shownTab(activeTab, {
     hasCams: cams.length > 0,
-    hasTripReports: !!location.wtaRegionKey,
+    hasTripReports,
   });
   const locProps: LocationDetailChartProps = {
     forecast,
@@ -183,7 +184,7 @@ function LocationDetail(props: LocationDetailProps) {
           active={tab}
           onChange={setActiveTab}
           hasCams={cams.length > 0}
-          hasTripReports={!!location.wtaRegionKey}
+          hasTripReports={hasTripReports}
         />
 
         {tab === 'forecast' && (
@@ -210,10 +211,7 @@ function LocationDetail(props: LocationDetailProps) {
           </>
         )}
 
-        {tab === 'tripreports' && !isMember && (
-          <SignInPrompt what='Trip reports' />
-        )}
-        {tab === 'tripreports' && isMember && (
+        {tab === 'tripreports' && (
           <>
             <AvalancheForecast points={[location]} />
             <TripReports

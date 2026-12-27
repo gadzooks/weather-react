@@ -242,8 +242,8 @@ Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
 (keyed by region name). `webcams/Webcams` shows them on `/cams/:regionSlug`
 and in the Cams tab of the location page, the location-day page and the
 one-region page. The tabs are `common/PageTabs` everywhere: Cams only where the
-region has cameras, Trip Reports only where there is a WTA region
-(`wtaRegionKey`, region `search_key`; the day page has none), and no tab bar
+region has cameras, Trip Reports only for members and where there is a WTA
+region (`wtaRegionKey`, region `search_key`; the day page has none), and no tab bar
 at all when only Forecast is left (`shownTab` falls back to it). Cameras with the same `carousel` title (Snoqualmie,
 Stevens) show as one `WebcamCarousel`, west to east, opening at the `start`
 one; it loads only the current camera and its neighbours. Round ‹ › on the
@@ -267,10 +267,10 @@ Worker's `/auth/google` for the usual API session plus the user (`email`,
 all kept in the same localStorage entry. An expired session renews at
 `/auth/refresh` (no Turnstile; the role is read again), so a removed member
 loses access within the session's life (1 h on prod). `utils/useAccount.ts`
-(`isMember`, `isAdmin`) is the one place a view asks; without it the tab
-shows `account/SignInPrompt` and renders no `TripReports` or
-`AvalancheForecast`, so nothing is fetched, and Settings hides the
-avalanche agreement. Settings → Account (`account/AccountSetting`): sign in,
+(`isMember`, `isAdmin`) is the one place a view asks; without it there is
+no Trip Reports tab (a `?tab=trip-reports` link opens the forecast), so no
+`TripReports` or `AvalancheForecast` renders and nothing is fetched, and
+Settings hides the avalanche agreement. Sign-in is only in Settings. Settings → Account (`account/AccountSetting`): sign in,
 or who and what, Sign out, and for admins "Members ›" to `/members`
 (`account/MembersPage`, lazy, standalone like Near me): add or remove
 allow-listed emails (`api/members.ts`, Worker `/admin/users`). The Worker
