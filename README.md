@@ -11,7 +11,7 @@
 - **Node Version:** `24.x`
 - **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
 - **Publish Directory:** `build`
-- **Environment Variables:** `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY`, `VITE_GOOGLE_CLIENT_ID`, `VITE_DATA_SOURCE`
+- **Environment Variables:** `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY`, `VITE_DATA_SOURCE` (`VITE_GOOGLE_CLIENT_ID` is in `.env.production`)
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 
