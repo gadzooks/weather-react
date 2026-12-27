@@ -62,6 +62,8 @@ yarn prettier:fix        # Auto-format code
 ```
 VITE_WEATHER_API=https://weather-expressjs-api.onrender.com
 VITE_WEATHER_JWT_TOKEN=<your-jwt-token>
+# Optional: Google sign-in (members); without it no sign-in shows
+VITE_GOOGLE_CLIENT_ID=<oauth-client-id>.apps.googleusercontent.com
 ```
 
 **Alternative API endpoints:**
@@ -254,6 +256,25 @@ Images are plain `<img>`s with a `?t=` stamp, loaded lazily; ones over ~1 MB
 `WEBCAM_REFRESH_MS` (5 min) while visible, and on a revisit or return to the
 app only if the last load is that old. Reload shows "Reloading…" until the
 first new image settles; automatic reloads are quiet. They are not cached for offline use.
+
+Accounts (members only): the Trip Reports tab, with the avalanche forecast
+and the danger on each report, is for members. "Sign in with Google"
+(`api/googleSignIn.ts`: Google Identity Services, loaded only when a button
+shows; `VITE_GOOGLE_CLIENT_ID`) gives an ID token, and
+`sessionManager.signInWithGoogle` (`api/session.ts`) swaps it at the
+Worker's `/auth/google` for the usual API session plus the user (`email`,
+`role`: `admin`, `user` on the allow-list, or `none`) and a refresh token,
+all kept in the same localStorage entry. An expired session renews at
+`/auth/refresh` (no Turnstile; the role is read again), so a removed member
+loses access within the session's life (1 h on prod). `utils/useAccount.ts`
+(`isMember`, `isAdmin`) is the one place a view asks; without it the tab
+shows `account/SignInPrompt` and renders no `TripReports` or
+`AvalancheForecast`, so nothing is fetched, and Settings hides the
+avalanche agreement. Settings → Account (`account/AccountSetting`): sign in,
+or who and what, Sign out, and for admins "Members ›" to `/members`
+(`account/MembersPage`, lazy, standalone like Near me): add or remove
+allow-listed emails (`api/members.ts`, Worker `/admin/users`). The Worker
+enforces the roles (`TRIP_REPORTS_ROLE`); the app only decides what to draw.
 
 Avalanche forecast: the Trip Reports tab (location page, one-region grid)
 starts with NWAC's forecast (`avalanche/AvalancheForecast`).
@@ -560,12 +581,16 @@ Full guide: [DEPLOYMENT.md](DEPLOYMENT.md).
   branch and the manual "Deploy to Production" workflow (it pushes `prod`,
   which nothing builds). CI's prod jobs are skipped (`ENABLE_PROD_DEPLOY`
   unset).
-- Backend API: the Cloudflare Worker in weather-expressjs.
+- Backend API: the Cloudflare Worker in weather-expressjs. The zone's WAF
+  rules, edge rate limit, Bot Fight Mode and Turnstile widgets are Terraform
+  in weather-expressjs `infra/cloudflare`; change them there, not in the
+  dashboard.
 
 **Render build settings:** `./build.sh` (`corepack yarn install && corepack
 yarn build`), publish directory **`build`** (Vite `outDir`), Node 24.x. Env
 vars per service: `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY` (Worker
-API), `VITE_DATA_SOURCE`; Vite bakes them in at build time.
+API), `VITE_GOOGLE_CLIENT_ID` (sign-in), `VITE_DATA_SOURCE`; Vite bakes
+them in at build time.
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 

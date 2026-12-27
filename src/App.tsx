@@ -13,6 +13,7 @@ import { useForecastLoader } from './app/useForecastLoader';
 import { useNearbyUpdates } from './app/useNearby';
 import { NEAR_ME_PATH } from './utils/launch';
 import { AVALANCHE_HELP_PATH } from './components/weather/avalanche/AvalancheHelp';
+import { MEMBERS_PATH } from './components/weather/account/membersPath';
 import { ErrorState } from './components/ui/ErrorState';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
 import LoadingSkeleton from './components/ui/LoadingSkeleton';
@@ -72,8 +73,12 @@ export function App() {
   // or failing: it shows without the big one, and without its banners
   const { pathname } = useLocation();
   const isNearMe = pathname === NEAR_ME_PATH;
-  // Pages that need no forecast: Near me, and the avalanche explanation
-  const standsAlone = isNearMe || pathname === AVALANCHE_HELP_PATH;
+  // Pages that need no forecast: Near me, the avalanche explanation and the
+  // members list
+  const standsAlone =
+    isNearMe ||
+    pathname === AVALANCHE_HELP_PATH ||
+    pathname === MEMBERS_PATH;
 
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);

@@ -45,9 +45,14 @@ const router = createBrowserRouter([
         element: <NearbyPage />,
       },
       {
-        // Before ':date', which would take any one-part path
+        // Before ':date', which would take any one-part path (so is members)
         path: 'avalanche-danger',
         element: <AvalancheHelp />,
+      },
+      {
+        // Admins: the members list (lazy: few ever open it)
+        path: 'members',
+        lazy: page(() => import('./components/weather/account/MembersPage')),
       },
       {
         path: ':date',

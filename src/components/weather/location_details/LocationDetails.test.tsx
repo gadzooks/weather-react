@@ -13,6 +13,19 @@ import type {
 import { calculateWeekends } from '../../../utils/date';
 import { hikeScore } from '../../../utils/hikeScore';
 import LocationDetail, { type LocationDetailProps } from './LocationDetail';
+import { accountOf, type Account } from '../../../utils/useAccount';
+import type { AccountUser } from '../../../api/session';
+
+// Signed out unless a test signs in
+const signedIn = vi.hoisted(() => ({ user: null as AccountUser | null }));
+vi.mock('../../../utils/useAccount', async (importOriginal) => {
+  const real =
+    await importOriginal<typeof import('../../../utils/useAccount')>();
+  return {
+    ...real,
+    useAccount: (): Account => real.accountOf(signedIn.user),
+  };
+});
 
 interface RenderOptions {
   /** The location's own region field */
@@ -151,5 +164,54 @@ describe('tab in the URL', () => {
     const { getByRole } = renderDetail();
     fireEvent.click(getByRole('button', { name: 'Trip Reports' }));
     expect(document.title).toBe('Cle Elum Area1 · Trip Reports · Weather');
+  });
+});
+
+describe('Trip Reports tab: members only', () => {
+  afterEach(() => {
+    signedIn.user = null;
+  });
+
+  it('asks a signed-out visitor to sign in, and loads nothing', () => {
+    const { getByRole, container } = renderDetail(0, {
+      url: '/?tab=trip-reports',
+    });
+    expect(
+      getByRole('heading', { name: 'Trip reports · for members' }),
+    ).toBeTruthy();
+    expect(container.querySelector('.avy')).toBeNull();
+    expect(container.querySelector('.trip-reports')).toBeNull();
+  });
+
+  it('tells a signed-in non-member how to get access', () => {
+    signedIn.user = { email: 'x@example.com', role: 'none' };
+    const { getByText } = renderDetail(0, { url: '/?tab=trip-reports' });
+    expect(getByText(/isn’t on the members list/)).toBeTruthy();
+  });
+
+  it('shows the tab to members and admins', () => {
+    for (const role of ['user', 'admin'] as const) {
+      signedIn.user = { email: 'x@example.com', role };
+      const { queryByRole, unmount } = renderDetail(0, {
+        url: '/?tab=trip-reports',
+      });
+      expect(
+        queryByRole('heading', { name: 'Trip reports · for members' }),
+      ).toBeNull();
+      unmount();
+    }
+  });
+});
+
+it('accountOf: only user and admin are members', () => {
+  expect(accountOf(null)).toMatchObject({ isMember: false, isAdmin: false });
+  expect(accountOf({ email: 'a', role: 'none' }).isMember).toBe(false);
+  expect(accountOf({ email: 'a', role: 'user' })).toMatchObject({
+    isMember: true,
+    isAdmin: false,
+  });
+  expect(accountOf({ email: 'a', role: 'admin' })).toMatchObject({
+    isMember: true,
+    isAdmin: true,
   });
 });

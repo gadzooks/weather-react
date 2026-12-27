@@ -439,6 +439,19 @@ view stays, under one line that says so with Try again. Where the region has
 cameras, Forecast · Cams tabs sit under the alerts; the tab stays as you step
 through days.
 
+**Members**: the Trip Reports tab (WTA's reports, the avalanche forecast and
+the danger on each report) is for members: allow-listed Google accounts and
+admins. The tab stays; for anyone else it holds one prompt, like the
+avalanche agreement: "Trip reports · for members", a line, and Google's own
+"Sign in with Google" button (its look is Google's to set: pill, full
+width up to 400px, dark or outline by theme). Signed in but not on the list,
+the line says so, and how to get on it. Settings → Account: the same button,
+or "Signed in as …", what that gives them in muted text, Sign out (outlined)
+and, for admins, "Members ›". `/members` is a page of plain rows: email, and
+"Added Dec 20, 2026 by …" muted under it; Remove asks once more in place
+(Cancel · Remove), never a pop-up. No red anywhere here: errors are words
+in the text colour.
+
 **Disclaimer**: Settings → About ends with "For information and fun only…
 We accept no liability for any loss, damage or injury from using this app."
 Avalanche views repeat it briefly where they are (forecast, reasons, help
