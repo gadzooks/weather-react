@@ -95,12 +95,12 @@ describe('createApiFetch', () => {
     expect(disabled.getSession).not.toHaveBeenCalled();
   });
 
-  it('uses the legacy token when session auth is disabled', async () => {
+  it('sends no token and no session retry when session auth is off', async () => {
     const fetcher = vi.fn(async () => unauthorized());
     const manager = sessions([], false);
-    await createApiFetch(manager, fetcher, 'legacy-jwt')('/geo');
+    await createApiFetch(manager, fetcher)('/geo');
 
-    expect(authOf(fetcher.mock.calls[0])).toBe('Bearer legacy-jwt');
+    expect(authOf(fetcher.mock.calls[0])).toBeUndefined();
     expect(fetcher).toHaveBeenCalledTimes(1); // no session retry
     expect(manager.getSession).not.toHaveBeenCalled();
   });
@@ -113,13 +113,7 @@ describe('createApiFetch', () => {
       clearSession: vi.fn(),
       getUser: () => ({ email: 'a@example.com', role: 'user' as const }),
     };
-    await createApiFetch(manager, fetcher, 'legacy-jwt')('/api/wta/reports');
+    await createApiFetch(manager, fetcher)('/api/wta/reports');
     expect(authOf(fetcher.mock.calls[0])).toBe('Bearer signed-in');
-  });
-
-  it('sends no Authorization header when there is no token at all', async () => {
-    const fetcher = vi.fn(async () => ok());
-    await createApiFetch(sessions([], false), fetcher, '')('/geo');
-    expect(authOf(fetcher.mock.calls[0])).toBeUndefined();
   });
 });

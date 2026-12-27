@@ -11,23 +11,9 @@
 - **Node Version:** `24.x`
 - **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
 - **Publish Directory:** `build`
-- **Environment Variables:** `VITE_WEATHER_API`, `VITE_WEATHER_JWT_TOKEN`
+- **Environment Variables:** `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY`, `VITE_GOOGLE_CLIENT_ID`, `VITE_DATA_SOURCE`
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
-
-## Deploy to S3 🚀
-```sh
-# select the correct AWS Profile
-export AWS_PROFILE=saa
-
-# specify which backend endpoint to hit. This will be set in the build command
-export VITE_WEATHER_API=https://4gpn105y9k.execute-api.us-west-1.amazonaws.com/latest
-
-yarn build
-
-# push changes to s3
-aws s3 sync build s3://weather-react-static-site
-```
 
 # Study these more :
 ## Performance

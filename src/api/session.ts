@@ -11,8 +11,8 @@
 // challenge each time it opened. Any script on the page could read either.
 //
 // Enabled only when VITE_TURNSTILE_SITE_KEY is set. Without it getSession()
-// resolves to null and requests behave as before (e.g. against Lambda),
-// unless the user has signed in.
+// resolves to null and requests go without a token (the Worker then answers
+// 401), unless the user has signed in.
 //
 // Signed in with Google (signInWithGoogle, components/weather/account), the
 // session also carries the user and a refresh token: an expired session is

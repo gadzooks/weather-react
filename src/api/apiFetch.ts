@@ -4,13 +4,10 @@
 // - With session auth enabled (VITE_TURNSTILE_SITE_KEY) or a signed-in user,
 //   sends the session token and, on a 401, gets a new session and retries
 //   once.
-// - Otherwise sends the legacy VITE_WEATHER_JWT_TOKEN if set (Lambda ignores
-//   it), or no Authorization header at all.
+// - Otherwise sends no Authorization header.
 
 import fetchWithRetries from './retry';
 import { sessionManager, type SessionManager } from './session';
-
-const LEGACY_JWT = import.meta.env.VITE_WEATHER_JWT_TOKEN as string | undefined;
 
 export interface ApiFetchOptions {
   timeout?: number;
@@ -30,7 +27,6 @@ export type ApiSessions = Pick<
 export function createApiFetch(
   sessions: ApiSessions,
   fetcher: typeof fetchWithRetries = fetchWithRetries,
-  legacyToken: string | undefined = LEGACY_JWT,
 ) {
   const withAuth = (options: ApiFetchOptions, token: string | undefined) => ({
     ...options,
@@ -57,7 +53,7 @@ export function createApiFetch(
   ): Promise<Response> {
     // A signed-in user has a session even where Turnstile is off
     if (!sessions.enabled && !sessions.getUser?.()) {
-      return fetcher(url, withAuth(options, legacyToken));
+      return fetcher(url, withAuth(options, undefined));
     }
 
     const token = await sessionToken();
