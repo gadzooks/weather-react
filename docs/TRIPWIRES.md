@@ -60,8 +60,8 @@ hidden`**, which is what a `visibility` transition gives on its first
   frame. The sheets' backdrops show at once on open and hide only after the
   fade (`visibility 0s 250ms`), so `useModal` can move focus in.
 
-- **Members-only views need a signed-in user.** The Trip Reports tab shows
-  the sign-in prompt in a headless browser. To see it as a member, seed
+- **Members-only views need a signed-in user.** In a headless browser there
+  is no Trip Reports tab. To see it as a member, seed
   localStorage `weather-api-session` with `{ token, expiresAt, refreshToken,
   user: { email, role: 'user' } }` before loading; API calls still 401
   (the token is fake), but the tab draws. Google's button renders with any

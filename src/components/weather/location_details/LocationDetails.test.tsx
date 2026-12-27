@@ -150,6 +150,8 @@ describe('tab in the URL', () => {
   });
 
   it('shows the forecast for ?tab=cams where there are no cameras', () => {
+    // A member, so Trip Reports keeps the tab bar
+    signedIn.user = { email: 'x@example.com', role: 'user' };
     const { getByRole } = renderDetail(0, {
       region: 'cities',
       url: '/?tab=cams',
@@ -158,12 +160,15 @@ describe('tab in the URL', () => {
       'active',
     );
     expect(document.title).toBe('Cle Elum Area1 · Weather');
+    signedIn.user = null;
   });
 
   it('names a tab picked on the page in the title', () => {
+    signedIn.user = { email: 'x@example.com', role: 'user' };
     const { getByRole } = renderDetail();
     fireEvent.click(getByRole('button', { name: 'Trip Reports' }));
     expect(document.title).toBe('Cle Elum Area1 · Trip Reports · Weather');
+    signedIn.user = null;
   });
 });
 
@@ -172,32 +177,33 @@ describe('Trip Reports tab: members only', () => {
     signedIn.user = null;
   });
 
-  it('asks a signed-out visitor to sign in, and loads nothing', () => {
-    const { getByRole, container } = renderDetail(0, {
+  it('has no tab for a signed-out visitor, even from a ?tab= link', () => {
+    const { getByRole, queryByRole, container } = renderDetail(0, {
       url: '/?tab=trip-reports',
     });
-    expect(
-      getByRole('heading', { name: 'Trip reports · for members' }),
-    ).toBeTruthy();
+    expect(queryByRole('button', { name: 'Trip Reports' })).toBeNull();
+    expect(getByRole('button', { name: 'Forecast' }).className).toContain(
+      'active',
+    );
     expect(container.querySelector('.avy')).toBeNull();
-    expect(container.querySelector('.trip-reports')).toBeNull();
+    expect(container.querySelector('.trip-reports-container')).toBeNull();
   });
 
-  it('tells a signed-in non-member how to get access', () => {
+  it('has no tab for a signed-in non-member', () => {
     signedIn.user = { email: 'x@example.com', role: 'none' };
-    const { getByText } = renderDetail(0, { url: '/?tab=trip-reports' });
-    expect(getByText(/isn’t on the members list/)).toBeTruthy();
+    const { queryByRole } = renderDetail(0, { url: '/?tab=trip-reports' });
+    expect(queryByRole('button', { name: 'Trip Reports' })).toBeNull();
   });
 
   it('shows the tab to members and admins', () => {
     for (const role of ['user', 'admin'] as const) {
       signedIn.user = { email: 'x@example.com', role };
-      const { queryByRole, unmount } = renderDetail(0, {
+      const { getByRole, unmount } = renderDetail(0, {
         url: '/?tab=trip-reports',
       });
-      expect(
-        queryByRole('heading', { name: 'Trip reports · for members' }),
-      ).toBeNull();
+      expect(getByRole('button', { name: 'Trip Reports' }).className).toContain(
+        'active',
+      );
       unmount();
     }
   });

@@ -1,5 +1,5 @@
-// Account.scss — sign-in and members: the Trip Reports tab's prompt, the
-// Settings group and the /members page. Plain text, one solid button per
+// Account.scss — sign-in and members: the Settings group and the /members
+// page. Plain text, one solid button per
 // view. No red: that colour is for weather alerts only (UX-DESIGN.md), so an
 // error is said in words, in the text colour.
 
@@ -24,18 +24,6 @@
   }
 }
 
-.members-prompt {
-  padding: 0.75rem;
-}
-
-.members-prompt__title {
-  margin: 0 0 0.25rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #e8eaf0);
-}
-
-.members-prompt__text,
 .account-setting__text {
   margin: 0 0 0.25rem;
   font-size: 1rem;
@@ -44,7 +32,6 @@
   overflow-wrap: anywhere;
 }
 
-.members-prompt__muted,
 .account-setting__muted {
   margin: 0 0 0.25rem;
   font-size: 0.9rem;
@@ -209,14 +196,11 @@
 }
 
 [data-theme='light'] {
-  .members-prompt__title,
-  .members-prompt__text,
   .account-setting__text,
   .members {
     color: #1a1a1a;
   }
 
-  .members-prompt__muted,
   .account-setting__muted,
   .google-sign-in__status,
   .members__lead,

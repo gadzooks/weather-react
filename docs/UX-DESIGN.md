@@ -348,7 +348,7 @@ match these conditions on Thursday" and Clear filter.
 **Location page** (`/location/:slug`): header with ‹ › between locations,
 alerts first, then Forecast / Cams / Trip Reports tabs (`common/PageTabs`;
 a tab shows only where it has something: Cams where the region has cameras,
-Trip Reports where there is a WTA region; no tab bar when only Forecast is left). Forecast: the chart
+Trip Reports for members where there is a WTA region; no tab bar when only Forecast is left). Forecast: the chart
 (`LocationDetailChart`, plain SVG: one column per day, a high-low bar coloured
 by temperature, rain and snow in a panel of their own below, never a second
 axis; the chosen day in words above it, not in a floating tooltip; tap, drag
@@ -441,12 +441,10 @@ through days.
 
 **Members**: the Trip Reports tab (WTA's reports, the avalanche forecast and
 the danger on each report) is for members: allow-listed Google accounts and
-admins. The tab stays; for anyone else it holds one prompt, like the
-avalanche agreement: "Trip reports · for members", a line, and Google's own
-"Sign in with Google" button (its look is Google's to set: pill, full
-width up to 400px, dark or outline by theme). Signed in but not on the list,
-the line says so, and how to get on it. Settings → Account: the same button,
-or "Signed in as …", what that gives them in muted text, Sign out (outlined)
+admins. Anyone else sees no Trip Reports tab at all, and nothing says it
+exists. Sign-in lives only in Settings → Account: Google's own "Sign in with
+Google" button (its look is Google's to set: pill, full width up to 400px,
+dark or outline by theme), or "Signed in as …", what that gives them in muted text, Sign out (outlined)
 and, for admins, "Members ›". `/members` is a page of plain rows: email, and
 "Added Dec 20, 2026 by …" muted under it; Remove asks once more in place
 (Cancel · Remove), never a pop-up. No red anywhere here: errors are words
