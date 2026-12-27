@@ -64,7 +64,7 @@ yarn prettier:fix        # Auto-format code
 VITE_WEATHER_API=https://staging-weather-api.weekendwanderings.com
 # Session auth (Turnstile); without it the Worker answers 401 unless you sign in
 VITE_TURNSTILE_SITE_KEY=<site-key>
-# Optional: Google sign-in (members); without it no sign-in shows
+# Google sign-in (members); already in .env.development and .env.production
 VITE_GOOGLE_CLIENT_ID=<oauth-client-id>.apps.googleusercontent.com
 ```
 
@@ -592,8 +592,10 @@ Full guide: [DEPLOYMENT.md](DEPLOYMENT.md).
 **Render build settings:** `./build.sh` (`corepack yarn install && corepack
 yarn build`), publish directory **`build`** (Vite `outDir`), Node 24.x. Env
 vars per service: `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY` (Worker
-API), `VITE_GOOGLE_CLIENT_ID` (sign-in), `VITE_DATA_SOURCE`; Vite bakes
-them in at build time.
+API), `VITE_DATA_SOURCE`; Vite bakes them in at build time.
+`VITE_GOOGLE_CLIENT_ID` (sign-in; Google Cloud project
+`weekend-wanderings-weather`) is in the committed `.env.production`, which
+every Render build reads (`vite build` is production mode).
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 
