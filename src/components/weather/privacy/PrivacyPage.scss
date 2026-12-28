@@ -1,0 +1,54 @@
+// PrivacyPage.scss — /privacy, a page of plain text like /avalanche-danger:
+// paragraph type (1rem, line height 1.5), headings in words, nothing boxed.
+
+.privacy {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(var(--safe-top, 0px) + 0.25rem) 0.75rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text-primary, #e8eaf0);
+
+  h1 {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  h2 {
+    margin: 1rem 0 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  // reset.css takes list markers away; this page wants them
+  ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  a {
+    color: var(--color-accent-primary, #6b9bd1);
+    font-weight: 600;
+  }
+}
+
+.privacy__lead {
+  font-size: 1.05rem;
+}
+
+.privacy__muted {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #b4b9c9);
+}
+
+[data-theme='light'] .privacy a {
+  color: #1976d2;
+}

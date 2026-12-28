@@ -235,7 +235,8 @@ App (loads forecast, banners, settings)
 ├── /location/:slug/:date      HourlyForecastPage (today: ForecastDetail; other
 │                              days: DayHours: summary card, HourChart, hour
 │                              cards)
-└── /cams/:regionSlug          RegionWebcamsPage (📷 in a grid region heading)
+├── /cams/:regionSlug          RegionWebcamsPage (📷 in a grid region heading)
+└── /privacy                   PrivacyPage (static; Google's sign-in setup links it)
 ```
 
 Webcams: `src/model/webcams.ts` lists live WSDOT/NPS camera images per region
@@ -274,7 +275,10 @@ reports), and visitors. Features go by role today (`FEATURE_ROLE`); when
 they are given one by one, `can` reads a per-user list and no view changes.
 Without access there is no Trip Reports tab (a `?tab=trip-reports` link opens the forecast), so no
 `TripReports` or `AvalancheForecast` renders and nothing is fetched, and
-Settings hides the avalanche agreement. Sign-in is only in Settings. Settings → Account (`account/AccountSetting`): sign in,
+Settings hides the avalanche agreement. Sign-in is only in Settings.
+`/privacy` (`privacy/PrivacyPage`, lazy, standalone) says what is kept and
+sent; Google's OAuth consent screen links it, which publishing the Google
+app requires. Change it in the same commit as anything new kept or sent. Settings → Account (`account/AccountSetting`): sign in,
 or who and what, Sign out, and for admins "Members ›" to `/members`
 (`account/MembersPage`, lazy, standalone like Near me): add or remove
 allow-listed emails (`api/members.ts`, Worker `/admin/users`). The Worker

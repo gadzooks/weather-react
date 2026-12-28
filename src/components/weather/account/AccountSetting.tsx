@@ -12,6 +12,7 @@ import {
 import { useAccount } from '../../../utils/useAccount';
 import GoogleSignInButton from './GoogleSignInButton';
 import { MEMBERS_PATH } from './membersPath';
+import { PRIVACY_PATH } from '../privacy/privacyPath';
 import './Account.scss';
 
 // What signing in gives. Anyone else signed in gets no line: nothing says
@@ -39,6 +40,17 @@ export default function AccountSetting({
     await sessionManager.signOut();
     setSigningOut(false);
   };
+
+  // What signing in keeps (Google's sign-in setup links the same page)
+  const privacyLink = (
+    <Link
+      to={PRIVACY_PATH}
+      className='account-setting__link'
+      onClick={onNavigate}
+    >
+      Privacy ›
+    </Link>
+  );
 
   return (
     <div className='account-setting'>
@@ -69,11 +81,13 @@ export default function AccountSetting({
             >
               {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
+            {privacyLink}
           </div>
         </>
       ) : (
         <>
           <GoogleSignInButton />
+          {privacyLink}
         </>
       )}
     </div>
