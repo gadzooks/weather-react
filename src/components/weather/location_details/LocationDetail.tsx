@@ -74,9 +74,9 @@ export interface LocationDetailProps {
 }
 
 function LocationDetail(props: LocationDetailProps) {
-  // Trip reports and avalanche danger are for members: no tab for anyone
-  // else (utils/useAccount.ts)
-  const { isMember } = useAccount();
+  // Trip reports and avalanche danger only for those given them: no tab
+  // for anyone else (utils/useAccount.ts)
+  const { can } = useAccount();
   const {
     forecastDetailsForLocation,
     onDayClick,
@@ -127,7 +127,7 @@ function LocationDetail(props: LocationDetailProps) {
   );
   // Stepped to a location with no cameras (or trip reports) while on that
   // tab: show its forecast
-  const hasTripReports = isMember && !!location.wtaRegionKey;
+  const hasTripReports = can('tripReports') && !!location.wtaRegionKey;
   const tab = shownTab(activeTab, {
     hasCams: cams.length > 0,
     hasTripReports,

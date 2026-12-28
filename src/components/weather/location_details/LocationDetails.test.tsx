@@ -209,15 +209,14 @@ describe('Trip Reports tab: members only', () => {
   });
 });
 
-it('accountOf: only user and admin are members', () => {
-  expect(accountOf(null)).toMatchObject({ isMember: false, isAdmin: false });
-  expect(accountOf({ email: 'a', role: 'none' }).isMember).toBe(false);
-  expect(accountOf({ email: 'a', role: 'user' })).toMatchObject({
-    isMember: true,
-    isAdmin: false,
-  });
-  expect(accountOf({ email: 'a', role: 'admin' })).toMatchObject({
-    isMember: true,
-    isAdmin: true,
-  });
+it('accountOf: trip reports only for user and admin', () => {
+  expect(accountOf(null).can('tripReports')).toBe(false);
+  expect(accountOf(null).isAdmin).toBe(false);
+  expect(accountOf({ email: 'a', role: 'none' }).can('tripReports')).toBe(
+    false,
+  );
+  const user = accountOf({ email: 'a', role: 'user' });
+  expect([user.can('tripReports'), user.isAdmin]).toEqual([true, false]);
+  const admin = accountOf({ email: 'a', role: 'admin' });
+  expect([admin.can('tripReports'), admin.isAdmin]).toEqual([true, true]);
 });

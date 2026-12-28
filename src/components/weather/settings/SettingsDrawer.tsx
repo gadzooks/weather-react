@@ -55,7 +55,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
   const drawerRef = useRef<HTMLDivElement>(null);
   useModal(isOpen, drawerRef, onClose);
-  const { isMember } = useAccount();
+  const { can } = useAccount();
 
   return (
     <div
@@ -174,7 +174,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           </div>
 
           {/* Avalanche danger shows only to members (Trip Reports tab) */}
-          {isMember && (
+          {can('tripReports') && (
             <div className='setting-group'>
               <AvalancheConsentSetting />
             </div>
