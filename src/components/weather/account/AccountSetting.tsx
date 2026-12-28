@@ -1,6 +1,6 @@
 // AccountSetting.tsx
 // Settings → Account: sign in with Google, or who is signed in, what that
-// gives them, and Sign out. Admins get a link to the members page.
+// gives them (if anything beyond the rest of the app), and Sign out. Admins get a link to the members page.
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,10 +14,12 @@ import GoogleSignInButton from './GoogleSignInButton';
 import { MEMBERS_PATH } from './membersPath';
 import './Account.scss';
 
+// What signing in gives. Anyone else signed in gets no line: nothing says
+// trip reports exist (UX-DESIGN.md, Members)
 const ROLE_WORDS = {
-  admin: 'Admin: you see trip reports and can add members.',
-  user: 'Member: you see trip reports and avalanche danger.',
-  none: 'Not a member yet: ask the admin to add this address.',
+  admin: 'Admin: you see trip reports and can give others access.',
+  user: 'You see trip reports and avalanche danger.',
+  none: null,
 };
 
 export default function AccountSetting({
@@ -46,7 +48,9 @@ export default function AccountSetting({
           <p className='account-setting__text'>
             Signed in as <strong>{user.email}</strong>
           </p>
-          <p className='account-setting__muted'>{ROLE_WORDS[user.role]}</p>
+          {ROLE_WORDS[user.role] && (
+            <p className='account-setting__muted'>{ROLE_WORDS[user.role]}</p>
+          )}
           <div className='account-setting__actions'>
             {isAdmin && (
               <Link
@@ -69,10 +73,6 @@ export default function AccountSetting({
         </>
       ) : (
         <>
-          <p className='account-setting__muted'>
-            Members see trip reports and avalanche danger. Sign in with the
-            Google account the admin added.
-          </p>
           <GoogleSignInButton />
         </>
       )}

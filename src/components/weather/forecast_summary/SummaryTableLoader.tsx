@@ -33,9 +33,9 @@ const AvalancheForecast = lazy(() => import('../avalanche/AvalancheForecast'));
 
 export function SummaryTableLoader() {
   const navigate = useNavigate();
-  // Trip reports and avalanche danger are for members: no tab for anyone
-  // else (utils/useAccount.ts)
-  const { isMember } = useAccount();
+  // Trip reports and avalanche danger only for those given them: no tab
+  // for anyone else (utils/useAccount.ts)
+  const { can } = useAccount();
   const {
     showAqi,
     criteria,
@@ -90,7 +90,8 @@ export function SummaryTableLoader() {
 
   // Tabs belong to a one-region grid, Cams only where it has cameras;
   // a new region opens on its forecast (the link drops ?tab=)
-  const hasTripReports = isMember && !!currentRegionData?.search_key;
+  const hasTripReports =
+    can('tripReports') && !!currentRegionData?.search_key;
   const activeRegionTab = regionFilter
     ? shownTab(pageTab, { hasCams: cams.length > 0, hasTripReports })
     : 'forecast';

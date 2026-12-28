@@ -267,8 +267,12 @@ Worker's `/auth/google` for the usual API session plus the user (`email`,
 all kept in the same localStorage entry. An expired session renews at
 `/auth/refresh` (no Turnstile; the role is read again), so a removed member
 loses access within the session's life (1 h on prod). `utils/useAccount.ts`
-(`isMember`, `isAdmin`) is the one place a view asks; without it there is
-no Trip Reports tab (a `?tab=trip-reports` link opens the forecast), so no
+(`can('tripReports')`, `isAdmin`) is the one place a view asks. Four kinds
+of people: admins, people an admin added (they get the features), anyone
+else signed in with Google (the rest of the app; nothing hints at trip
+reports), and visitors. Features go by role today (`FEATURE_ROLE`); when
+they are given one by one, `can` reads a per-user list and no view changes.
+Without access there is no Trip Reports tab (a `?tab=trip-reports` link opens the forecast), so no
 `TripReports` or `AvalancheForecast` renders and nothing is fetched, and
 Settings hides the avalanche agreement. Sign-in is only in Settings. Settings → Account (`account/AccountSetting`): sign in,
 or who and what, Sign out, and for admins "Members ›" to `/members`

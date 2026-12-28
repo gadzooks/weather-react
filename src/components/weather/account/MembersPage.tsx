@@ -1,6 +1,6 @@
 // MembersPage.tsx
-// /members (admins): who may see trip reports and avalanche danger. Add a
-// Google email, or remove one (a second tap confirms). Admins themselves
+// /members (admins): who may see trip reports and avalanche danger (anyone
+// else may sign in, and sees the rest of the app). Add a Google email, or remove one (a second tap confirms). Admins themselves
 // are set in the Worker (ADMIN_EMAILS) and only listed here. The Worker
 // checks the role too; this page only decides what to draw.
 
@@ -93,7 +93,7 @@ function MemberManager() {
     <>
       <form className='members__add' onSubmit={add}>
         <label htmlFor='member-email' className='members__label'>
-          Add a member by their Google email
+          Give access by Google email
         </label>
         <div className='members__add-row'>
           <input
@@ -134,11 +134,11 @@ function MemberManager() {
       {list && (
         <>
           <h2>
-            Members{' '}
+            Trip reports and avalanche{' '}
             <span className='members__muted'>· {list.members.length}</span>
           </h2>
           {list.members.length === 0 ? (
-            <p className='members__muted'>No members yet.</p>
+            <p className='members__muted'>No one yet.</p>
           ) : (
             <ul className='members__list'>
               {list.members.map((m) => (
@@ -192,7 +192,7 @@ function MemberManager() {
             ))}
           </ul>
           <p className='members__muted'>
-            Admins are set in the API’s settings, not here. A removed member
+            Admins are set in the API’s settings, not here. Someone removed
             loses access within an hour.
           </p>
         </>
@@ -210,7 +210,8 @@ export function MembersPage() {
       <Breadcrumbs compact items={[placesCrumb(goHome)]} />
       <h1>Members</h1>
       <p className='members__lead'>
-        Members see trip reports and avalanche danger.
+        People listed here see trip reports and avalanche danger. Anyone
+        can sign in; signing in alone shows neither.
       </p>
       {isAdmin && <MemberManager />}
       {!isAdmin && user && (

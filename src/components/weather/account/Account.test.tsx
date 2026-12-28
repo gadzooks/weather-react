@@ -45,7 +45,7 @@ describe('AccountSetting', () => {
   it('offers Google sign-in when signed out', () => {
     inRouter(<AccountSetting />);
     expect(screen.getByText('Account')).toBeTruthy();
-    expect(screen.getByText(/Members see trip reports/)).toBeTruthy();
+    expect(screen.queryByText(/trip reports/i)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   });
 
@@ -53,7 +53,7 @@ describe('AccountSetting', () => {
     signedIn.user = { email: 'member@example.com', role: 'user' };
     inRouter(<AccountSetting />);
     expect(screen.getByText('member@example.com')).toBeTruthy();
-    expect(screen.getByText(/^Member:/)).toBeTruthy();
+    expect(screen.getByText(/^You see trip reports/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Members ›' })).toBeNull();
   });
 
@@ -71,7 +71,8 @@ describe('AccountSetting', () => {
       .spyOn(sessionManager, 'signOut')
       .mockResolvedValue(undefined);
     inRouter(<AccountSetting />);
-    expect(screen.getByText(/Not a member yet/)).toBeTruthy();
+    // Signed in without access: nothing says trip reports exist
+    expect(screen.queryByText(/trip reports/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(signOut).toHaveBeenCalled());
   });
@@ -112,7 +113,7 @@ describe('MembersPage', () => {
       screen.getByText(/Added Dec 20, 2026 by admin@example.com/),
     ).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText(/Add a member/), {
+    fireEvent.change(screen.getByLabelText(/Give access/), {
       target: { value: ' New@Example.com ' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
