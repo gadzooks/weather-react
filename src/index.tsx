@@ -50,6 +50,11 @@ const router = createBrowserRouter([
         element: <AvalancheHelp />,
       },
       {
+        // Linked from Google's sign-in setup: keep the path (privacyPath.ts)
+        path: 'privacy',
+        lazy: page(() => import('./components/weather/privacy/PrivacyPage')),
+      },
+      {
         // Admins: the members list (lazy: few ever open it)
         path: 'members',
         lazy: page(() => import('./components/weather/account/MembersPage')),

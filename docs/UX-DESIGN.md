@@ -443,7 +443,10 @@ through days.
 the danger on each report) is for admins and the Google accounts an admin
 listed on `/members`. Anyone may sign in with Google; signed in or not,
 anyone else sees no Trip Reports tab at all, and nothing says it exists
-(Settings shows only "Signed in as …" and Sign out). Sign-in lives only in Settings → Account: Google's own "Sign in with
+(Settings shows only "Signed in as …" and Sign out). Account ends with
+"Privacy ›": `/privacy`, a page of plain text like `/avalanche-danger`
+(what stays on the device, location, what signing in keeps, which
+services see requests). Sign-in lives only in Settings → Account: Google's own "Sign in with
 Google" button (its look is Google's to set: pill, full width up to 400px,
 dark or outline by theme), or "Signed in as …", what that gives them in muted text, Sign out (outlined)
 and, for admins, "Members ›". `/members` is a page of plain rows: email, and

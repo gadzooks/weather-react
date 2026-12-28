@@ -47,6 +47,9 @@ describe('AccountSetting', () => {
     expect(screen.getByText('Account')).toBeTruthy();
     expect(screen.queryByText(/trip reports/i)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Privacy ›' }).getAttribute('href'),
+    ).toBe('/privacy');
   });
 
   it('shows who is signed in and what that gives them', () => {
