@@ -14,11 +14,11 @@ import LoadingSkeleton from './components/ui/LoadingSkeleton';
 import NearbyPage from './components/weather/nearby/NearbyPage';
 import AvalancheHelp from './components/weather/avalanche/AvalancheHelp';
 import { store } from './app/store';
-import { openOnNearMe } from './utils/launch';
+import { openLaunchPage } from './utils/launch';
 import { healViewportOnIos } from './utils/viewportHeal';
 import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
 
-openOnNearMe();
+openLaunchPage();
 
 // The app opens on the grid or Near me, so only those are in the main
 // bundle. Other pages load their code when first opened (the service worker
@@ -53,6 +53,11 @@ const router = createBrowserRouter([
         // Linked from Google's sign-in setup: keep the path (privacyPath.ts)
         path: 'privacy',
         lazy: page(() => import('./components/weather/privacy/PrivacyPage')),
+      },
+      {
+        // The landing page, once for a first visit (utils/launch.ts)
+        path: 'welcome',
+        lazy: page(() => import('./components/weather/welcome/WelcomePage')),
       },
       {
         // Admins: the members list (lazy: few ever open it)

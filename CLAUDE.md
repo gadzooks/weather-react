@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **[Trip wires](docs/TRIPWIRES.md)** - Things that have cost time, and what to do instead (read it)
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
+- **[Landing page](docs/LANDING-PAGE.md)** - `/welcome` for first visits; update it with every major UI change
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
@@ -46,6 +47,7 @@ yarn test                # Run tests once
 yarn test:watch          # Watch mode for tests
 yarn test:coverage       # Generate coverage report
 yarn test:iphone         # Layout on an iPhone 16 Pro Max home-screen app (Playwright, WebKit)
+yarn landing:shots       # Retake the landing page's screenshots (docs/LANDING-PAGE.md)
 
 # Code Quality
 yarn typecheck           # TypeScript (neither tests nor the build check types)
@@ -109,6 +111,15 @@ also confirms success (`UpdateToast`, "Forecast updated").
 
 Past days: the API returns a day or two of history. Every view slices dates
 and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
+
+### Landing page (`/welcome`)
+
+A first visit to `/` opens `welcome/WelcomePage` once (`utils/launch.ts`
+`openLaunchPage`: no `welcomeSeen` flag and no cached forecast); Settings →
+About links it after that. Lazy, and standalone in `App` like `/privacy`.
+Real screenshots (`welcome/shots/*.webp`) come from `yarn landing:shots`.
+Nothing members-only on it. **A major UI change updates it in the same
+commit** (words and screenshots): [docs/LANDING-PAGE.md](docs/LANDING-PAGE.md).
 
 ### My location (current position)
 
@@ -231,6 +242,7 @@ App (loads forecast, banners, settings)
 │       │   └── Location       (row: alert bolt + name, one DayCell per day)
 │       └── GridAlerts         (inside the grid's scroll box, after the rows)
 ├── /near-me                   NearbyPage (next 48 h where the user is)
+├── /welcome                   WelcomePage (landing page: first visit, once)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
 ├── /location/:slug/:date      HourlyForecastPage (today: ForecastDetail; other

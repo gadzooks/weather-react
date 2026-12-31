@@ -205,7 +205,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             </div>
           )}
 
-          <AboutSection isOpen={isOpen} />
+          <AboutSection isOpen={isOpen} onNavigate={onClose} />
         </div>
       </div>
     </div>

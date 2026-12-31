@@ -1,0 +1,267 @@
+// WelcomePage.scss — /welcome, the landing page. Mobile first: one column
+// of text then screenshot; from 48rem each feature sits beside its
+// screenshot, alternating sides. Tokens from styles/design-system.scss.
+
+.welcome {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: calc(var(--safe-top, 0px) + 1.5rem) 1rem 1.5rem;
+  color: var(--color-text-primary, #e8eaf0);
+  font-size: 1rem;
+  line-height: 1.5;
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--color-accent-primary, #6b9bd1);
+    font-weight: 600;
+  }
+}
+
+// ---- Hero -------------------------------------------------------------
+
+.welcome-hero {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+  text-align: center;
+
+  h1 {
+    font-size: clamp(2rem, 8vw, 3.25rem);
+  }
+}
+
+.welcome-eyebrow {
+  margin-bottom: 0.75rem !important;
+  color: var(--color-accent-primary, #6b9bd1);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.welcome-lead {
+  margin: 1rem auto 1.5rem !important;
+  max-width: 34rem;
+  color: var(--color-text-secondary, #b4b9c9);
+  font-size: 1.125rem;
+}
+
+// ---- Buttons ----------------------------------------------------------
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.welcome .welcome-button {
+  display: inline-flex;
+  flex: 1 1 13rem;
+  max-width: 18rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary, #6b9bd1);
+    outline-offset: 3px;
+  }
+}
+
+// Dark text on the accent: 7:1
+.welcome .welcome-button--primary {
+  background: var(--color-accent-primary, #6b9bd1);
+  color: #0f1218;
+}
+
+.welcome .welcome-button--secondary {
+  border: 1.5px solid var(--color-accent-primary, #6b9bd1);
+  color: var(--color-accent-primary, #6b9bd1);
+}
+
+// ---- Features ---------------------------------------------------------
+
+.welcome-feature {
+  display: grid;
+  gap: 1.25rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.08));
+}
+
+.welcome-feature__text {
+  h2 {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+  }
+
+  > p {
+    margin-top: 0.5rem;
+    color: var(--color-text-secondary, #b4b9c9);
+    font-size: 1.05rem;
+  }
+}
+
+.welcome-points {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: 1.75rem;
+
+    & + li {
+      margin-top: 0.5rem;
+    }
+
+    &::before {
+      content: '✓';
+      position: absolute;
+      left: 0.25rem;
+      color: var(--color-accent-primary, #6b9bd1);
+      font-weight: 700;
+    }
+  }
+}
+
+// A phone-shaped frame; the screenshots are dark in both themes
+.welcome-shot {
+  display: block;
+  width: min(100%, 18.5rem);
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--color-border-strong, #353b48);
+  border-radius: 1.75rem;
+  background: #16181f;
+}
+
+@media (min-width: 48rem) {
+  .welcome-feature {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: 3rem 0;
+  }
+
+  .welcome-feature--flip .welcome-feature__text {
+    order: 2;
+  }
+
+  .welcome-shot {
+    width: 20rem;
+  }
+}
+
+// ---- And the little things -------------------------------------------
+
+.welcome-more {
+  padding: 2rem 0;
+  border-top: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.08));
+
+  > h2 {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    text-align: center;
+  }
+}
+
+.welcome-more__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 1rem;
+    border-radius: var(--radius-lg, 12px);
+    background: var(--color-bg-surface, #242831);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin-top: 0.25rem;
+    color: var(--color-text-secondary, #b4b9c9);
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 36rem) {
+  .welcome-more__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 60rem) {
+  .welcome-more__list {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+// ---- End --------------------------------------------------------------
+
+.welcome-end {
+  padding: 2rem 0;
+  border-top: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.08));
+  text-align: center;
+
+  h2 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+  }
+}
+
+.welcome-footer {
+  padding: 1.5rem 0 0.5rem;
+  border-top: 1px solid var(--color-border-medium, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-secondary, #b4b9c9);
+  font-size: 0.9rem;
+  text-align: center;
+
+  p + p {
+    margin-top: 0.5rem;
+  }
+}
+
+// ---- Light theme ------------------------------------------------------
+
+[data-theme='light'] {
+  .welcome a,
+  .welcome-eyebrow,
+  .welcome-points li::before {
+    color: #1976d2;
+  }
+
+  // White on the darker blue: 4.6:1
+  .welcome .welcome-button--primary {
+    background: #1976d2;
+    color: #fff;
+  }
+
+  .welcome .welcome-button--secondary {
+    border-color: #1976d2;
+  }
+
+  // The surface token is white on white here
+  .welcome-more__list li {
+    background: #f0f1f4;
+  }
+}

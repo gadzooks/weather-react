@@ -25,6 +25,7 @@
     "test:watch": "vitest watch",
     "test:iphone": "playwright test -c playwright.iphone.config.ts",
     "test:coverage": "vitest run --coverage",
+    "landing:shots": "node scripts/landingScreenshots.mjs",
     "heroku-prebuild": "npm config set ignore-scripts true",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ./src --fix",

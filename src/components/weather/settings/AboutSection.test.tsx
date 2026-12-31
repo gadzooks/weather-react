@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import { expect, it, vi } from 'vitest';
 import forecastReducer, {
@@ -34,7 +35,9 @@ function renderAbout(fetchedAt?: number) {
   );
   return render(
     <Provider store={store}>
-      <AboutSection isOpen />
+      <MemoryRouter>
+        <AboutSection isOpen />
+      </MemoryRouter>
     </Provider>,
   );
 }
@@ -73,4 +76,11 @@ it('counts hours, then days, then months', () => {
   expect(ago(31)).toBe('1 month ago');
   expect(ago(200)).toBe('6 months ago');
   expect(deployedAgo(null)).toBeNull();
+});
+
+it('links the landing page, which opens by itself only once', () => {
+  renderAbout();
+  expect(
+    screen.getByRole('link', { name: 'What this app does ›' }),
+  ).toHaveAttribute('href', '/welcome');
 });

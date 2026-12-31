@@ -8,11 +8,13 @@
 // its weather provider).
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { format } from 'fecha';
 import type { BuildInfo } from '../../../interfaces/BuildInfo';
 import { fetchServiceHealth } from '../../../api/health';
 import { useAppSelector } from '../../../app/hooks';
 import { getCacheAge } from '../../../utils/forecastCache';
+import { WELCOME_PATH } from '../welcome/welcomePath';
 
 const shortDate = (iso: string | null | undefined) => {
   const date = iso ? new Date(iso) : null;
@@ -94,7 +96,14 @@ type ServiceState =
   | { status: 'ok'; build: BuildInfo | undefined }
   | { status: 'error' };
 
-export function AboutSection({ isOpen }: { isOpen: boolean }) {
+export function AboutSection({
+  isOpen,
+  onNavigate,
+}: {
+  isOpen: boolean;
+  /** Closes Settings when a link leaves it */
+  onNavigate?: () => void;
+}) {
   const [service, setService] = useState<ServiceState>({ status: 'loading' });
 
   useEffect(() => {
@@ -131,6 +140,10 @@ export function AboutSection({ isOpen }: { isOpen: boolean }) {
         )}
         <DataAge />
       </div>
+      {/* The landing page, which opens by itself only once */}
+      <Link to={WELCOME_PATH} className='about__link' onClick={onNavigate}>
+        What this app does ›
+      </Link>
       <p className='about__disclaimer'>{DISCLAIMER}</p>
     </div>
   );

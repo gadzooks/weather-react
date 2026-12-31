@@ -37,6 +37,8 @@ this week?**
   per region.
 - **Trip reports and avalanche danger** (members): WTA trip reports, each
   with NWAC's avalanche danger for the hike's elevations.
+- **Landing page**: first-time visitors see what the app does, with real
+  screenshots, before the grid.
 - **Works offline**: an installable PWA. The app shell is precached and the
   last forecast is kept on the device.
 
@@ -111,6 +113,7 @@ Open http://localhost:3000.
 | `yarn test:watch`       | Unit tests in watch mode                              |
 | `yarn test:coverage`    | Unit tests with a V8 coverage report                  |
 | `yarn test:iphone`      | iPhone layout tests (Playwright, WebKit)              |
+| `yarn landing:shots`    | Retake the landing page's screenshots                 |
 | `yarn typecheck`        | TypeScript check (tests and the build don't check types) |
 | `yarn lint`             | ESLint with auto-fix                                  |
 | `yarn prettier`         | Check formatting                                      |
@@ -185,6 +188,7 @@ build pass. Every other update waits for review. See
 | [CLAUDE.md](CLAUDE.md)                       | Architecture, data flow and conventions             |
 | [docs/UX-DESIGN.md](docs/UX-DESIGN.md)       | Design rules every UI change follows                |
 | [docs/TRIPWIRES.md](docs/TRIPWIRES.md)       | Known pitfalls and what to do instead               |
+| [docs/LANDING-PAGE.md](docs/LANDING-PAGE.md) | The first-visit landing page and keeping it current |
 | [DEPLOYMENT.md](DEPLOYMENT.md)               | Environments, CI/CD, releasing and rollback         |
 | [docs/DEPENDABOT.md](docs/DEPENDABOT.md)     | Dependency updates and security auto-merge          |
 
