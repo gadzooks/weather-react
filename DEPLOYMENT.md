@@ -75,10 +75,13 @@ Manual (`workflow_dispatch`, type `deploy`). It force-pushes `master` to a
 deploy anything; production already follows `master`. The `prod` branch is a
 leftover and may lag behind `master`.
 
-### Dependabot (`.github/workflows/dependabot-auto-merge.yml`)
+### Dependabot (`ci.yml` job `dependabot-security-merge`)
 
-Auto-approves and merges passing Dependabot PRs into `master`, which
-deploys production like any other push. See [docs/DEPENDABOT.md](docs/DEPENDABOT.md).
+Squash-merges a Dependabot PR into `master` only when it fixes a high or
+critical advisory and lint, tests and the build passed; that deploys
+production like any other push. Other Dependabot PRs wait for a person. The
+merge doesn't start CI on `master`, so `qa` picks it up on the next push.
+See [docs/DEPENDABOT.md](docs/DEPENDABOT.md).
 
 ### Repository variables
 
@@ -110,12 +113,13 @@ live services are configured in the Render dashboard, not from it. Its
 - `VITE_WEATHER_API` – the API base URL (the Cloudflare Worker from
   weather-expressjs; staging is https://staging-weather-api.weekendwanderings.com)
 - `VITE_TURNSTILE_SITE_KEY` – the Worker's session auth (`src/api/session.ts`)
-- `VITE_GOOGLE_CLIENT_ID` – Google sign-in for members (`src/api/googleSignIn.ts`).
-  Already in the committed `.env.production`; set it here only to override.
+- `VITE_GOOGLE_CLIENT_ID` – Google sign-in for members (`src/api/googleSignIn.ts`);
+  without it no sign-in shows. The public client id is in `.env.example`.
 - `VITE_DATA_SOURCE` – `real` (or `mock`)
 
-Vite bakes these into the build: after changing one, trigger a new deploy
-(Render → Manual Deploy).
+No `.env*` file except `.env.example` is in git, so these come only from
+the dashboard. Vite bakes them into the build: after changing one, trigger
+a new deploy (Render → Manual Deploy).
 
 Features that need the API side: pass conditions need the
 `WSDOT_ACCESS_CODE` secret on the Worker for that environment (until it is

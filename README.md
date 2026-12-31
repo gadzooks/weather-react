@@ -1,142 +1,203 @@
-# Basics
-- Production: https://weather.weekendwanderings.com, the Render static site
-  `prod-weather-react-static`, which auto-deploys every push to `master`.
-  See [DEPLOYMENT.md](DEPLOYMENT.md).
-- The API is the Cloudflare Worker in weather-expressjs.
+# Weekend Wanderings Weather
 
-## Render.com Deployment Configuration
+[![CI](https://github.com/gadzooks/weather-react/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/gadzooks/weather-react/actions/workflows/ci.yml)
 
-**Important:** This project uses Yarn 4.12.0 (specified in `package.json` via `packageManager` field). Render.com must enable Corepack before running Yarn commands.
+A mobile-first weather app for planning time outdoors in the Pacific
+Northwest. It answers one question: **where and when should I go outside
+this week?**
 
-- **Node Version:** `24.x`
-- **Build Command:** `corepack yarn install && corepack yarn build` (or `./build.sh`)
-- **Publish Directory:** `build`
-- **Environment Variables:** `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY`, `VITE_DATA_SOURCE` (`VITE_GOOGLE_CLIENT_ID` is in `.env.production`)
+**Live:** https://weather.weekendwanderings.com
 
-**Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
+## Contents
 
-# Study these more :
-## Performance
-- Look into performance aspects like rerender : https://levelup.gitconnected.com/14-tips-for-effortlessly-improving-your-weak-ass-react-code-4aea5500559c
-- https://webpack.js.org/guides/asset-modules/#resource-assets
-## ExpressJs
-- https://www.toptal.com/express-js/routes-js-promises-error-handling
-- https://javascript.info/async-await
-## CSS
-- https://css-tricks.com/snippets/css/a-guide-to-flexbox/
-- https://styled-components.com/docs/basics
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Testing](#testing)
+- [Project structure](#project-structure)
+- [Deployment](#deployment)
+- [Dependency updates](#dependency-updates)
+- [Documentation](#documentation)
+- [Data sources](#data-sources)
 
-## Useful tools : 
-- https://jshint.com/install/
-- https://axios-http.com/docs/example
-- https://lodash.com/docs/4.17.15
+## Features
 
-## docs : 
-- https://www.typescriptlang.org/docs/
-- https://www.typescripttutorial.net/typescript-tutorial/typescript-extend-interface/
-- https://www.becomebetterprogrammer.com/typescript-organizing-and-storing-types-and-interfaces/
-- https://v5.reactrouter.com/web/guides/quick-start
-- https://create-react-app.dev/docs/adding-images-fonts-and-files/
-- fonts - https://fonts.google.com/specimen/Roboto+Mono#styles
+- **Forecast grid**: every place, grouped by region, across the coming days.
+  Each cell shows one answer: condition, high, and rain or snow when it
+  matters. Weekends are tinted, and a filter (temperature, rain) highlights
+  the days that fit.
+- **Near me**: the next 48 hours where you are, in 15-minute steps, with a
+  plain-language headline ("Rain in about 40 min").
+- **Day and place pages**: hour-by-hour charts, a 0–100 hiking score with
+  its reasons, sunrise, sunset and moon. Swipe between days and places.
+- **Weather alerts**: NWS alerts merged into one entry per event, marked
+  steadily on every view.
+- **Mountain passes and webcams**: WSDOT pass conditions and live cameras
+  per region.
+- **Trip reports and avalanche danger** (members): WTA trip reports, each
+  with NWAC's avalanche danger for the hike's elevations.
+- **Works offline**: an installable PWA. The app shell is precached and the
+  last forecast is kept on the device.
 
-# things I need to google regularly
+## Tech stack
 
-```typescript
-// define a dictionary with key/value as strings
-export interface IHash {
-    [details: string] : string;
-} 
+| Area           | Choice                                                   |
+| -------------- | -------------------------------------------------------- |
+| UI             | React 19, TypeScript 5, SCSS (no CSS-in-JS)              |
+| State          | Redux Toolkit, normalized (`byId` / `allIds`)            |
+| Routing        | React Router 7, with lazy-loaded pages                   |
+| Charts         | Plain SVG, no chart library                              |
+| Build          | Vite, with `vite-plugin-pwa` (Workbox)                   |
+| Tests          | Vitest, React Testing Library, Playwright (iPhone layout) |
+| Code quality   | ESLint (flat config), Prettier, Husky pre-commit hook    |
+| API            | Cloudflare Worker (the weather-expressjs repo)           |
+| Hosting        | Render static site                                       |
+
+## Getting started
+
+### Prerequisites
+
+- **Node.js 24.x**
+- **Yarn 4.12** through Corepack, which ships with Node. The version is
+  pinned by `packageManager` in `package.json`.
+
+### Install
+
+```bash
+git clone https://github.com/gadzooks/weather-react.git
+cd weather-react
+corepack enable
+yarn install
 ```
 
-# Learnings : 
-- Normalize state to make it easier to update it : 
-- https://alexsidorenko.com/blog/react-update-nested-state/
-- https://redux.js.org/usage/structuring-reducers/normalizing-state-shape
+### Configure
 
-
-# Docker commands : 
-https://collabnix.com/creating-your-first-react-app-using-docker/
-```sh
-# build image
-docker build -t sample:react-app -f Dockerfile.dev .
-# build prod
-docker build -t mytag-production -f Dockerfile .
-
+```bash
+cp .env.example .env.development.local
 ```
 
-```sh
-# run image in development
-docker run
-    --rm \
-    -v ${PWD}:/app \
-    -v /app/node_modules \
-    -p 3000:3000 \
-    -e VITE_WEATHER_API=http://localhost:4000 \
-    sample:react-app
+| Variable                  | Required | Purpose                                                               |
+| ------------------------- | -------- | --------------------------------------------------------------------- |
+| `VITE_WEATHER_API`        | Yes      | API base URL: staging, production, or `http://localhost:4000` (local) |
+| `VITE_DATA_SOURCE`        | No       | `real` (default) or `mock`                                            |
+| `VITE_TURNSTILE_SITE_KEY` | Yes\*    | Cloudflare Turnstile site key for API sessions                        |
+| `VITE_GOOGLE_CLIENT_ID`   | No       | Google sign-in for members; without it, no sign-in shows              |
+
+\* Without a Turnstile key the API answers 401 unless you sign in with
+Google. For local work, the test key `1x00000000000000000000AA` always passes.
+
+`.env.example` is the only env file in git. The others are ignored, so keep
+your values in `.env.development.local` or `.env.local`. Vite bakes `VITE_*`
+values into the build at build time.
+
+### Run
+
+```bash
+yarn dev
 ```
 
-```sh
-# run image in production
-docker run \
-    -it \
-    --rm \
-    -v ${PWD}:/app \
-    -v /app/node_modules \
-    -p 80:80 \    
-    -e VITE_WEATHER_API=https://weather-expressjs-api.onrender.com \
-    react-app-production
+Open http://localhost:3000.
+
+## Scripts
+
+| Command                 | Description                                           |
+| ----------------------- | ----------------------------------------------------- |
+| `yarn dev`              | Dev server on port 3000                               |
+| `yarn build`            | Production build to `build/`                          |
+| `yarn build:qa`         | Build in QA mode                                      |
+| `yarn preview`          | Serve the production build on port 8080               |
+| `yarn test`             | Run unit tests once                                   |
+| `yarn test:watch`       | Unit tests in watch mode                              |
+| `yarn test:coverage`    | Unit tests with a V8 coverage report                  |
+| `yarn test:iphone`      | iPhone layout tests (Playwright, WebKit)              |
+| `yarn typecheck`        | TypeScript check (tests and the build don't check types) |
+| `yarn lint`             | ESLint with auto-fix                                  |
+| `yarn prettier`         | Check formatting                                      |
+| `yarn prettier:fix`     | Format the code                                       |
+
+## Testing
+
+- **Unit and component tests**: Vitest with jsdom and React Testing Library,
+  next to the code they test (`*.test.ts(x)`).
+- **iPhone layout**: `yarn test:iphone` runs WebKit at iPhone 16 Pro Max
+  size, with its safe-area insets, in portrait and landscape. It uses a
+  seeded forecast, not the API.
+- **Pre-commit**: Husky runs `yarn typecheck`, `yarn lint` and `yarn test`,
+  and CI runs the same. Production deploys from `master` without waiting for
+  CI, so treat the hook as the gate.
+
+To check offline support, run `yarn build && yarn preview`. Load the page
+once, then switch DevTools → Network to Offline and reload. The service
+worker runs only in production builds.
+
+## Project structure
 
 ```
+src/
+├── api/          API clients: fetch with retries, session, Open-Meteo, NWS, avalanche
+├── app/          Store, typed hooks, data loaders
+├── components/   Views, grouped by feature
+├── features/     Redux slices and selectors
+├── interfaces/   TypeScript types for the normalized forecast
+├── model/        Static data: regions, passes, webcams, alerts
+├── styles/       Design tokens (design-system.scss) and shared styles
+└── utils/        Conditions, hiking score, alert days, dates, hooks
+e2e/iphone/       Playwright layout tests
+scripts/          Build info and test-forecast helpers
+docs/             Design rules, plans and runbooks
+```
 
-# Getting Started
+The architecture, data flow and conventions are described in
+[CLAUDE.md](CLAUDE.md).
 
-This project uses **Vite** as the build tool and **Yarn** as the package manager.
+## Deployment
 
-## Prerequisites
+| Environment | Branch   | URL                                     |
+| ----------- | -------- | --------------------------------------- |
+| Production  | `master` | https://weather.weekendwanderings.com   |
+| QA          | `qa`     | https://qa-weather-react.onrender.com   |
+| Dev         | `dev`    | https://dev-weather-react.onrender.com  |
 
-- **Node.js:** Version 24.x required
-- **Package Manager:** Yarn (installed automatically via Corepack)
+Each environment is a Render static site that builds its branch on every
+push. Pushing to `master` releases to production. CI merges `master` into
+`qa`, and open pull requests into `dev`.
 
-## Available Scripts
+Render build settings: build command `./build.sh`, publish directory
+`build`, Node 24.x, and the `VITE_*` variables above set per service. Render
+calls Yarn as `corepack yarn`, because `corepack enable` fails on its
+read-only Node install.
 
-In the project directory, you can run:
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the full pipeline, rollback and
+troubleshooting.
 
-### `yarn dev`
+## Dependency updates
 
-Runs the app in development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Dependabot opens weekly update pull requests and security fixes. A fix for a
+**high or critical** advisory merges itself once lint, types, tests and the
+build pass. Every other update waits for review. See
+[docs/DEPENDABOT.md](docs/DEPENDABOT.md).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Documentation
 
-### `yarn test`
+| Document                                     | About                                               |
+| -------------------------------------------- | --------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)                       | Architecture, data flow and conventions             |
+| [docs/UX-DESIGN.md](docs/UX-DESIGN.md)       | Design rules every UI change follows                |
+| [docs/TRIPWIRES.md](docs/TRIPWIRES.md)       | Known pitfalls and what to do instead               |
+| [DEPLOYMENT.md](DEPLOYMENT.md)               | Environments, CI/CD, releasing and rollback         |
+| [docs/DEPENDABOT.md](docs/DEPENDABOT.md)     | Dependency updates and security auto-merge          |
 
-Launches the test runner (Vitest) in interactive watch mode.\
-Use `yarn test:coverage` to generate a coverage report.
+## Data sources
 
-### `yarn build`
+Forecasts come from Visual Crossing, through the API, and from
+[Open-Meteo](https://open-meteo.com/) (Near me). Alerts and place names come
+from the [National Weather Service](https://www.weather.gov/). Pass reports
+and cameras come from [WSDOT](https://wsdot.wa.gov/). Avalanche forecasts
+come from the [Northwest Avalanche Center](https://nwac.us/) through
+avalanche.org. Trip reports come from the
+[Washington Trails Association](https://www.wta.org/). Trail terrain uses
+[OpenStreetMap](https://www.openstreetmap.org/copyright) and the USDA Forest
+Service.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-### `yarn preview`
-
-Preview the production build locally on [http://localhost:8080](http://localhost:8080).\
-Run this after `yarn build` to test the production bundle.
-
-### `yarn lint`
-
-Runs ESLint with auto-fix enabled to check code quality.
-
-### `yarn prettier:fix`
-
-Formats all code using Prettier according to the project's style guide.
-
-## Learn More
-
-- [Vite Documentation](https://vite.dev/)
-- [React Documentation](https://react.dev/)
-- [Vitest Testing Framework](https://vitest.dev/)
+The forecasts are for information only. They are not a safety tool.

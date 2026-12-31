@@ -10,8 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
 - **[Avalanche terrain per hike](docs/AVALANCHE-TERRAIN-PLAN.md)** - Plan: slope direction from OSM trails and elevation data, nightly job; matching check done
-- **[Dependabot](docs/DEPENDABOT.md)** - Automated dependency updates with auto-merge
-- **[Dependabot Setup](docs/DEPENDABOT-SETUP-CHECKLIST.md)** - Quick setup checklist
+- **[Dependabot](docs/DEPENDABOT.md)** - Dependency updates; high/critical security fixes merge themselves after CI
 
 ## Trip wires
 
@@ -57,14 +56,16 @@ yarn prettier:fix        # Auto-format code
 
 ## Environment Setup
 
-**Environment variables** (`.env.example`; put your own in
-`.env.development.local`):
+**Environment variables**: copy `.env.example` to `.env.development.local`.
+It is the only `.env*` file in git (the rest are ignored); Render sets them
+per service.
 
 ```
 VITE_WEATHER_API=https://staging-weather-api.weekendwanderings.com
+VITE_DATA_SOURCE=real
 # Session auth (Turnstile); without it the Worker answers 401 unless you sign in
 VITE_TURNSTILE_SITE_KEY=<site-key>
-# Google sign-in (members); already in .env.development and .env.production
+# Google sign-in (members); the public client id is in .env.example
 VITE_GOOGLE_CLIENT_ID=<oauth-client-id>.apps.googleusercontent.com
 ```
 
@@ -539,30 +540,6 @@ through the outlet context. Filter opens the sheet in place on those two
 (`pageHasFilter` in `utils/weatherFilter.ts`) and on the grid elsewhere. `<ScrollRestoration />` in `App` opens new
 pages at the top.
 
-## Docker Support
-
-**Development:**
-
-```bash
-docker build -t sample:react-app -f Dockerfile.dev .
-docker run --rm \
-  -v ${PWD}:/app \
-  -v /app/node_modules \
-  -p 3000:3000 \
-  -e VITE_WEATHER_API=http://localhost:4000 \
-  sample:react-app
-```
-
-**Production:**
-
-```bash
-docker build -t react-app-production -f Dockerfile .
-docker run -it --rm \
-  -p 80:80 \
-  -e VITE_WEATHER_API=https://weather-api.weekendwanderings.com \
-  react-app-production
-```
-
 ## Code Quality
 
 **ESLint:** flat config (`eslint.config.js`) with the TypeScript, React,
@@ -600,10 +577,10 @@ Full guide: [DEPLOYMENT.md](DEPLOYMENT.md).
 **Render build settings:** `./build.sh` (`corepack yarn install && corepack
 yarn build`), publish directory **`build`** (Vite `outDir`), Node 24.x. Env
 vars per service: `VITE_WEATHER_API`, `VITE_TURNSTILE_SITE_KEY` (Worker
-API), `VITE_DATA_SOURCE`; Vite bakes them in at build time.
-`VITE_GOOGLE_CLIENT_ID` (sign-in; Google Cloud project
-`weekend-wanderings-weather`) is in the committed `.env.production`, which
-every Render build reads (`vite build` is production mode).
+API), `VITE_DATA_SOURCE`, `VITE_GOOGLE_CLIENT_ID` (sign-in; Google Cloud
+project `weekend-wanderings-weather`; without it no sign-in shows). No
+`.env*` file but `.env.example` is in git, so Render's dashboard is the only
+source; Vite bakes them in at build time.
 
 **Why Corepack?** The `packageManager` field in `package.json` indicates this project requires Corepack (included with Node.js 16.9+). Corepack ensures the correct Yarn version (4.12.0) is used. Plain `yarn` on Render is the global Yarn 1.x, so call Yarn as `corepack yarn`. Don't use `corepack enable`: Render's Node install is read-only and it fails with `EROFS: read-only file system, unlink '/usr/bin/pnpm'`.
 
