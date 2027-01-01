@@ -307,7 +307,8 @@ week"), one line under it, and two buttons: "See the forecast" (filled) and
 heading, a sentence, three ✓ points and a real screenshot in a phone-shaped
 frame; beside each other from 48rem, alternating sides. Short "little things"
 in a grid of cards, the buttons again, then sources and the disclaimer. No
-members-only features. Large type is allowed here (title up to 3.25rem);
+members-only features. A round ✕ floats top right, always on screen (no
+bottom bar here): back to the page it was opened from, else the grid. Large type is allowed here (title up to 3.25rem);
 everything else follows the hard rules.
 
 **My location**: opt-in, never asked for before the user taps "📍 My

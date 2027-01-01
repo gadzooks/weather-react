@@ -26,6 +26,11 @@ offline too. Last updated 2026-12-31.
   from Render and the service worker; `openLaunchPage` sends it on to
   `/welcome/`.
 
+A floating ✕ (top right, always on screen) is the way out: an installed app
+has no back button and the page has no bottom bar. Opened from a page of the
+app it goes back there; from `/` (a first visit, or the grid) it opens the
+grid in its place.
+
 "See the forecast" and "Forecast where I am" replace the history entry (the
 page's one small script), so back from the grid leaves the app. A small
 script in the head sets the theme chosen in Settings (`themePreference`,

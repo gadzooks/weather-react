@@ -56,6 +56,38 @@ body {
   }
 }
 
+// ---- Close ----------------------------------------------------------
+
+// Fixed top right, clear of the notch; a solid disc so it reads over
+// whatever scrolls under it
+.welcome-close {
+  position: fixed;
+  z-index: 10;
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-strong, #353b48);
+  border-radius: 50%;
+  background: rgba(36, 40, 49, 0.92);
+  color: var(--color-text-primary, #e8eaf0);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: var(--color-bg-hover, #353b48);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary, #6b9bd1);
+    outline-offset: 3px;
+  }
+}
+
 // ---- Hero -------------------------------------------------------------
 
 .welcome-hero {
@@ -286,6 +318,16 @@ body {
 
   .welcome .welcome-button--secondary {
     border-color: #1976d2;
+  }
+
+  .welcome-close {
+    border-color: #d0d4dc;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1a1a1a;
+
+    &:active {
+      background: #f0f1f4;
+    }
   }
 
   // The surface token is white on white here

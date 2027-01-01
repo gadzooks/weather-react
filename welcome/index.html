@@ -51,6 +51,19 @@
     <link rel="stylesheet" href="/src/welcome/welcome.scss" />
   </head>
   <body>
+    <!-- Always on screen: the way out, since an installed app has no back
+         button and this page has no bottom bar. Back to the page it was
+         opened from (Settings → About), else the grid -->
+    <a href="/" class="welcome-close" aria-label="Close" data-close>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2.25"
+          stroke-linecap="round"
+        />
+      </svg>
+    </a>
     <main class="welcome">
       <section class="welcome-hero" aria-labelledby="welcome-title">
         <p class="welcome-eyebrow">Weekend Wanderings Weather</p>
@@ -271,6 +284,31 @@
           e.preventDefault();
           location.replace(a.href);
         });
+      });
+
+      // Close: opened from a page of the app (Settings → About, a pushed
+      // history entry), go back to it. From / (a first visit, or the grid)
+      // or from elsewhere, open the grid in this page's place.
+      var close = document.querySelector('a[data-close]');
+      close.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var from = null;
+        try {
+          from = new URL(document.referrer);
+        } catch (err) {
+          // No referrer
+        }
+        if (
+          from &&
+          from.origin === location.origin &&
+          from.pathname !== '/' &&
+          history.length > 1
+        ) {
+          history.back();
+        } else {
+          location.replace('/');
+        }
       });
     </script>
   </body>

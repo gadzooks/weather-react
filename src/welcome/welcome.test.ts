@@ -37,12 +37,19 @@ it('shows each main feature with a committed screenshot', () => {
 });
 
 it('starts on the forecast or Near me, and links the privacy page', () => {
-  const hrefs = [...doc.querySelectorAll('a')].map((a) =>
+  const starts = [...doc.querySelectorAll('.welcome-actions a')].map((a) =>
     a.getAttribute('href'),
   );
-  expect(hrefs.filter((h) => h === '/')).toHaveLength(2);
-  expect(hrefs.filter((h) => h === '/near-me')).toHaveLength(2);
-  expect(hrefs).toContain('/privacy');
+  expect(starts).toEqual(['/', '/near-me', '/', '/near-me']);
+  expect(doc.querySelector('.welcome-footer a')?.getAttribute('href')).toBe(
+    '/privacy',
+  );
+});
+
+it('has a way out on every screen', () => {
+  const close = doc.querySelector('a.welcome-close');
+  expect(close?.getAttribute('aria-label')).toBe('Close');
+  expect(close?.getAttribute('href')).toBe('/');
 });
 
 it('says nothing about members-only features', () => {
