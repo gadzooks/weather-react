@@ -1,15 +1,16 @@
 // landingScreenshots.mjs
-// Takes the screenshots on the landing page (/welcome) from the real app:
+// Takes the screenshots on the landing page (welcome/index.html, served at
+// /welcome/) from the real app:
 //   yarn landing:shots
 // Starts its own Vite dev server, seeds the forecast cache with
 // scripts/landingForecast.mjs (the API needs Turnstile, which a headless
 // browser can't pass; docs/TRIPWIRES.md), opens each page at 440 × 956 (an
 // iPhone 16 Pro Max, as yarn test:iphone) in
-// dark mode at 2× and writes WebP files next to the page:
-// src/components/weather/welcome/shots/. Today's detail (Open-Meteo) and
+// dark mode at 2× and writes WebP files into src/welcome/shots/, which are
+// committed: the page is static and never draws the live forecast. Today's detail (Open-Meteo) and
 // the webcams (WSDOT) load live, so those two need the network.
 //
-// To add a shot: add an entry to SHOTS and an <img> in WelcomePage.tsx.
+// To add a shot: add an entry to SHOTS and an <img> in welcome/index.html.
 // Look at every file before committing: a page that failed to load still
 // makes a picture. See docs/LANDING-PAGE.md.
 
@@ -21,10 +22,7 @@ import { isoDay, seedCache } from './testForecast.mjs';
 import { landingForecast } from './landingForecast.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const OUT = new URL(
-  '../src/components/weather/welcome/shots/',
-  import.meta.url,
-);
+const OUT = new URL('../src/welcome/shots/', import.meta.url);
 const PORT = 3179;
 const WIDTH = 440;
 const HEIGHT = 956;

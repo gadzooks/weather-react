@@ -1,0 +1,277 @@
+<!doctype html>
+<!--
+  welcome/index.html: the landing page, served at /welcome/. Plain HTML and
+  CSS, its own Vite entry (vite.config.ts): no React, no forecast, no API, so
+  it shows at once and the service worker keeps it (and its screenshots) for
+  offline. A first visit to / comes here once (utils/launch.ts); Settings →
+  About links it after that.
+
+  Only what everyone gets: nothing members-only (trip reports, avalanche
+  danger). After a major UI change, update the words here and run
+  `yarn landing:shots` for new screenshots (docs/LANDING-PAGE.md).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Welcome · Weather</title>
+    <meta
+      name="description"
+      content="Forecasts for trailheads, mountain passes and towns across Washington, side by side on one screen, with webcams and weather alerts."
+    />
+    <meta name="theme-color" content="#1a1d26" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <script>
+      // Before the first paint: the theme chosen in Settings (as utils/
+      // useTheme.ts stores it), else dark, the default. And mark the page seen,
+      // so the buttons' / doesn't send a first visitor straight back here
+      // (utils/launch.ts).
+      (function () {
+        var theme = 'dark';
+        try {
+          theme = JSON.parse(localStorage.getItem('themePreference')) || theme;
+          localStorage.setItem('welcomeSeen', '1');
+        } catch (e) {
+          // No storage: dark
+        }
+        if (theme !== 'light') theme = 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var page = theme === 'light' ? '#ffffff' : '#1a1d26';
+        document
+          .querySelectorAll('meta[name="theme-color"]')
+          .forEach(function (meta) {
+            meta.content = page;
+          });
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/welcome/welcome.scss" />
+  </head>
+  <body>
+    <main class="welcome">
+      <section class="welcome-hero" aria-labelledby="welcome-title">
+        <p class="welcome-eyebrow">Weekend Wanderings Weather</p>
+        <h1 id="welcome-title">Where and when to go outside this week</h1>
+        <p class="welcome-lead">
+          Forecasts for trailheads, mountain passes and towns across Washington,
+          side by side on one screen. Made for your phone.
+        </p>
+        <div class="welcome-actions">
+          <a
+            href="/"
+            data-replace
+            class="welcome-button welcome-button--primary"
+            >See the forecast</a
+          >
+          <a
+            href="/near-me"
+            data-replace
+            class="welcome-button welcome-button--secondary"
+            >Forecast where I am</a
+          >
+        </div>
+      </section>
+
+      <!-- Screenshots: 440 × 956 CSS px, taken at 2× from the app with a
+           saved sample forecast (scripts/landingScreenshots.mjs) -->
+      <section class="welcome-feature" aria-labelledby="welcome-grid">
+        <div class="welcome-feature__text">
+          <h2 id="welcome-grid">The whole week at a glance</h2>
+          <p>
+            Every place and every day in one grid. Each square gives one answer:
+            the sky, the high, and rain or snow when it matters.
+          </p>
+          <ul class="welcome-points">
+            <li>Weekends stand out, so Saturday is easy to plan on Monday</li>
+            <li>Filter for the days you want: dry, warm, or both</li>
+            <li>Tap any square for that day, hour by hour</li>
+          </ul>
+        </div>
+        <div class="welcome-feature__shot">
+          <!-- On screen at once: don't wait to load it -->
+          <img
+            class="welcome-shot"
+            src="/src/welcome/shots/grid.webp"
+            alt="The forecast grid: places grouped by region down the side, days across the top, each square with a weather icon, the high and the chance of rain."
+            width="440"
+            height="956"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+      </section>
+
+      <section
+        class="welcome-feature welcome-feature--flip"
+        aria-labelledby="welcome-today"
+      >
+        <div class="welcome-feature__text">
+          <h2 id="welcome-today">The next 24 hours, in detail</h2>
+          <p>
+            For where you are, or any place on the list: when rain starts and
+            stops, in plain words.
+          </p>
+          <ul class="welcome-points">
+            <li>Rain and snow in 15-minute steps for the next 24 hours</li>
+            <li>Hour by hour for two days, with sunrise and sunset</li>
+            <li>Tonight’s low, strongest gust and freezing level</li>
+          </ul>
+        </div>
+        <div class="welcome-feature__shot">
+          <img
+            class="welcome-shot"
+            src="/src/welcome/shots/today.webp"
+            alt="Today at North Bend: a headline saying when rain starts, a 24-hour rain chart in 15-minute steps, the weather now and tonight’s low, gusts and freezing level."
+            width="440"
+            height="956"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </section>
+
+      <section class="welcome-feature" aria-labelledby="welcome-cams">
+        <div class="welcome-feature__text">
+          <h2 id="welcome-cams">Live webcams and pass reports</h2>
+          <p>
+            See the road before you leave. Cameras from WSDOT and the National
+            Park Service refresh every five minutes.
+          </p>
+          <ul class="welcome-points">
+            <li>Snoqualmie and Stevens passes, west to east, in one swipe</li>
+            <li>Chain and closure reports for every mountain pass</li>
+            <li>When passes closed for winter usually reopen</li>
+          </ul>
+        </div>
+        <div class="welcome-feature__shot">
+          <img
+            class="welcome-shot"
+            src="/src/welcome/shots/cams.webp"
+            alt="Webcams for the Central Cascades: live WSDOT cameras at Stevens Pass on US 2, with arrows to step west and east, and at the Snoqualmie Pass summit on I-90."
+            width="440"
+            height="956"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </section>
+
+      <section
+        class="welcome-feature welcome-feature--flip"
+        aria-labelledby="welcome-alerts"
+      >
+        <div class="welcome-feature__text">
+          <h2 id="welcome-alerts">Weather alerts you won’t miss</h2>
+          <p>
+            National Weather Service warnings, watches and advisories, marked on
+            the days and places they cover.
+          </p>
+          <ul class="welcome-points">
+            <li>What, where and when, in plain sentences</li>
+            <li>Pass closures and chain requirements too</li>
+            <li>Gone the moment they end</li>
+          </ul>
+        </div>
+        <div class="welcome-feature__shot">
+          <img
+            class="welcome-shot"
+            src="/src/welcome/shots/alerts.webp"
+            alt="A Winter Storm Warning at Stevens West, open, with what to expect, where and until when, above the 10-day chart."
+            width="440"
+            height="956"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </section>
+
+      <section class="welcome-more" aria-labelledby="welcome-more">
+        <h2 id="welcome-more">And the little things</h2>
+        <ul class="welcome-more__list">
+          <li>
+            <h3>A hiking score for every day</h3>
+            <p>
+              Each day rated 0 to 100 for being outside, with the reasons one
+              tap away.
+            </p>
+          </li>
+          <li>
+            <h3>Works offline</h3>
+            <p>
+              The last forecast stays on your phone for when the signal drops at
+              the trailhead.
+            </p>
+          </li>
+          <li>
+            <h3>On your Home Screen</h3>
+            <p>
+              Install it like an app: in Safari, tap Share, then Add to Home
+              Screen.
+            </p>
+          </li>
+          <li>
+            <h3>Your location, only if you ask</h3>
+            <p>
+              Turn on My location for a row where you are. It is rounded, and
+              never required.
+            </p>
+          </li>
+          <li>
+            <h3>Easy to read outdoors</h3>
+            <p>
+              Large text and strong contrast for bright sun, in dark or light.
+            </p>
+          </li>
+          <li>
+            <h3>Free, no ads, no tracking</h3>
+            <p>Nothing to sign up for. Your settings stay on your device.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="welcome-end" aria-labelledby="welcome-end">
+        <h2 id="welcome-end">Pick your weekend</h2>
+        <div class="welcome-actions">
+          <a
+            href="/"
+            data-replace
+            class="welcome-button welcome-button--primary"
+            >See the forecast</a
+          >
+          <a
+            href="/near-me"
+            data-replace
+            class="welcome-button welcome-button--secondary"
+            >Forecast where I am</a
+          >
+        </div>
+      </section>
+
+      <footer class="welcome-footer">
+        <p>
+          Forecasts from Visual Crossing and Open-Meteo. Alerts from the
+          National Weather Service. Pass reports and cameras from WSDOT and the
+          National Park Service.
+        </p>
+        <p>
+          For information only: check official sources before you head out.
+          <a href="/privacy">Privacy</a>
+        </p>
+      </footer>
+    </main>
+    <script>
+      // The start buttons replace this page in history, so back from the
+      // forecast leaves the app instead of coming back here
+      document.querySelectorAll('a[data-replace]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          location.replace(a.href);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -9,6 +10,14 @@ export default defineConfig({
   define: { __BUILD_INFO__: JSON.stringify(buildInfo()) },
   build: {
     outDir: 'build',
+    // The app, and the landing page: static HTML of its own, served at
+    // /welcome/ (docs/LANDING-PAGE.md)
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        welcome: fileURLToPath(new URL('welcome/index.html', import.meta.url)),
+      },
+    },
   },
   server: {
     port: 3000,
@@ -42,11 +51,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Cache all static assets
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,gif,woff2}'],
-        // Serve index.html for all navigation requests when offline
+        // Cache all static assets. webp: the landing page's screenshots
+        // (~390 KB), so they show at once and offline, not after a download
+        // that races the forecast
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,gif,webp,woff2}'],
+        // Serve index.html for all navigation requests when offline. Not
+        // for the landing page: it is its own page (welcome/index.html,
+        // precached above)
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/welcome\//],
         // Runtime caching for API and external resources
         runtimeCaching: [
           {

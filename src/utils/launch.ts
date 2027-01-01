@@ -2,7 +2,9 @@
 // Where the app opens, from its plain / address, once per session (a reload
 // while on the grid stays on the grid; links to any other page are
 // untouched):
-// - Someone who has never been here: the landing page (/welcome), once.
+// - Someone who has never been here: the landing page, once. It is a static
+//   page (welcome/index.html), so the caller leaves for it.
+// - The old /welcome route's address: the static page too.
 // - With "My location" on: Near me.
 // - Otherwise the grid.
 
@@ -11,10 +13,7 @@ import {
   loadFlag,
 } from '../features/forecast/pointForecast';
 import { LS_FORECAST_CACHE_KEY } from './forecastCache';
-import {
-  WELCOME_PATH,
-  WELCOME_SEEN_KEY,
-} from '../components/weather/welcome/welcomePath';
+import { WELCOME_PATH, WELCOME_SEEN_KEY } from '../welcome/welcomePath';
 
 export const NEAR_ME_PATH = '/near-me';
 const LAUNCHED_KEY = 'launched';
@@ -33,8 +32,12 @@ function isFirstVisit(): boolean {
   }
 }
 
-/** Call once, before the router reads the address */
-export function openLaunchPage() {
+/** Call once, before the router reads the address. Returns the address to
+ * leave the app for (the landing page), or null to draw the app here. */
+export function openLaunchPage(): string | null {
+  // Without the slash, Render and the service worker give the app's own
+  // index.html; the router has no such page
+  if (window.location.pathname === '/welcome') return WELCOME_PATH;
   let launched = false;
   try {
     launched = sessionStorage.getItem(LAUNCHED_KEY) === '1';
@@ -43,14 +46,15 @@ export function openLaunchPage() {
     // No storage: "My location" can't have been saved either
   }
   const { pathname, search, hash } = window.location;
-  if (launched || pathname !== '/' || search || hash) return;
+  if (launched || pathname !== '/' || search || hash) return null;
   if (loadFlag(LS_POINT_ENABLED_KEY)) {
     window.history.replaceState(null, '', NEAR_ME_PATH);
   } else if (isFirstVisit()) {
-    // Once only, even if they leave it at once: Places is a tap away
+    // Once only, even if they leave it at once: the page has the way back
     localStorage.setItem(WELCOME_SEEN_KEY, '1');
-    window.history.replaceState(null, '', WELCOME_PATH);
+    return WELCOME_PATH;
   }
+  return null;
 }
 
 export default openLaunchPage;

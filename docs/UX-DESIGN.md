@@ -300,7 +300,7 @@ it already has) names it and jumps to its full text. Offline it keeps the last
 forecast, says so and how old it is, and drops "now" after 3 h. Before opting
 in it explains itself in a few lines with one button, and asks for nothing.
 
-**Landing page** (`/welcome`): the first visit to `/` only, once. The
+**Landing page** (`/welcome/`, static HTML): the first visit to `/` only, once. The
 question the app answers as the title ("Where and when to go outside this
 week"), one line under it, and two buttons: "See the forecast" (filled) and
 "Forecast where I am" (outlined). Then one section per main feature, each a

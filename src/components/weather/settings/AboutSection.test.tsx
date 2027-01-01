@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import { expect, it, vi } from 'vitest';
 import forecastReducer, {
@@ -35,9 +34,7 @@ function renderAbout(fetchedAt?: number) {
   );
   return render(
     <Provider store={store}>
-      <MemoryRouter>
-        <AboutSection isOpen />
-      </MemoryRouter>
+      <AboutSection isOpen />
     </Provider>,
   );
 }
@@ -82,5 +79,5 @@ it('links the landing page, which opens by itself only once', () => {
   renderAbout();
   expect(
     screen.getByRole('link', { name: 'What this app does ›' }),
-  ).toHaveAttribute('href', '/welcome');
+  ).toHaveAttribute('href', '/welcome/');
 });

@@ -1,11 +1,39 @@
-// WelcomePage.scss — /welcome, the landing page. Mobile first: one column
-// of text then screenshot; from 48rem each feature sits beside its
-// screenshot, alternating sides. Tokens from styles/design-system.scss.
+// welcome.scss: the landing page (welcome/index.html, a static page of its
+// own, so nothing of the app's CSS is here but the tokens). Mobile first:
+// one column of text then screenshot; from 48rem each feature sits beside
+// its screenshot, alternating sides.
+
+@use '../styles/design-system';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  // The system font, as the app (UX-DESIGN.md "Type")
+  font-family: var(--font-sans);
+  background: var(--color-bg-primary, #1a1d26);
+  color: var(--color-text-primary, #e8eaf0);
+  -webkit-tap-highlight-color: transparent;
+}
 
 .welcome {
   max-width: 68rem;
   margin: 0 auto;
-  padding: calc(var(--safe-top, 0px) + 1.5rem) 1rem 1.5rem;
+  // Clear the notch and home indicator (viewport-fit=cover)
+  padding: calc(env(safe-area-inset-top, 0px) + 1.5rem)
+    calc(env(safe-area-inset-right, 0px) + 1rem)
+    calc(env(safe-area-inset-bottom, 0px) + 1.5rem)
+    calc(env(safe-area-inset-left, 0px) + 1rem);
   color: var(--color-text-primary, #e8eaf0);
   font-size: 1rem;
   line-height: 1.5;

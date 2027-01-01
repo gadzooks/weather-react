@@ -6,16 +6,6 @@ import {
   THEME_LIGHT,
 } from '../components/weather/Constants';
 
-// Detect system theme preference
-const getSystemTheme = (): string => {
-  if (typeof window !== 'undefined') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? THEME_DARK
-      : THEME_LIGHT;
-  }
-  return THEME_DARK; // Default to dark if window is not available
-};
-
 // The page's background (--color-bg-primary in styles/design-system.scss)
 // per theme. Not read from the body: its background fades between themes.
 const PAGE_COLOUR: Record<string, string> = {
@@ -24,7 +14,9 @@ const PAGE_COLOUR: Record<string, string> = {
 };
 
 export const useTheme = () => {
-  const [theme, setTheme] = useLocalStorage(LS_THEME_KEY, getSystemTheme());
+  // Dark unless chosen otherwise in Settings, whatever the system's theme
+  // (index.html and welcome/index.html start the same way)
+  const [theme, setTheme] = useLocalStorage(LS_THEME_KEY, THEME_DARK);
 
   // Apply theme to document element whenever it changes, and colour the
   // browser's bar (and the status bar) like the page under it: the theme

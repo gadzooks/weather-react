@@ -18,7 +18,9 @@ import { openLaunchPage } from './utils/launch';
 import { healViewportOnIos } from './utils/viewportHeal';
 import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
 
-openLaunchPage();
+// A first visit goes to the static landing page: leave before drawing
+const leaveFor = openLaunchPage();
+if (leaveFor) window.location.replace(leaveFor);
 
 // The app opens on the grid or Near me, so only those are in the main
 // bundle. Other pages load their code when first opened (the service worker
@@ -53,11 +55,6 @@ const router = createBrowserRouter([
         // Linked from Google's sign-in setup: keep the path (privacyPath.ts)
         path: 'privacy',
         lazy: page(() => import('./components/weather/privacy/PrivacyPage')),
-      },
-      {
-        // The landing page, once for a first visit (utils/launch.ts)
-        path: 'welcome',
-        lazy: page(() => import('./components/weather/welcome/WelcomePage')),
       },
       {
         // Admins: the members list (lazy: few ever open it)
@@ -97,14 +94,17 @@ const rootElement = document.getElementById('root');
 // iOS home-screen app: keep the bottom bar on the bottom (see viewportHeal)
 healViewportOnIos(rootElement);
 
-const root = ReactDOM.createRoot(rootElement as Element);
-root.render(
-  <React.StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={router} />
-    </Provider>
-  </React.StrictMode>,
-);
+// Nothing to draw (or fetch) on the way to the landing page
+if (!leaveFor) {
+  const root = ReactDOM.createRoot(rootElement as Element);
+  root.render(
+    <React.StrictMode>
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>
+    </React.StrictMode>,
+  );
+}
 
 // Register service worker for offline support
 serviceWorkerRegistration.register({

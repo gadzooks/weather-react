@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **[Trip wires](docs/TRIPWIRES.md)** - Things that have cost time, and what to do instead (read it)
 - **[UX Design](docs/UX-DESIGN.md)** - Mobile-first, readable, dense design rules (imported below)
-- **[Landing page](docs/LANDING-PAGE.md)** - `/welcome` for first visits; update it with every major UI change
+- **[Landing page](docs/LANDING-PAGE.md)** - `/welcome/`, static HTML for first visits; update it with every major UI change
 - **[Deployment Guide](DEPLOYMENT.md)** - CI/CD pipeline and deployment workflows
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
@@ -112,13 +112,16 @@ also confirms success (`UpdateToast`, "Forecast updated").
 Past days: the API returns a day or two of history. Every view slices dates
 and forecasts at `firstUpcomingIndex()` (`src/utils/date.ts`).
 
-### Landing page (`/welcome`)
+### Landing page (`/welcome/`)
 
-A first visit to `/` opens `welcome/WelcomePage` once (`utils/launch.ts`
-`openLaunchPage`: no `welcomeSeen` flag and no cached forecast); Settings →
-About links it after that. Lazy, and standalone in `App` like `/privacy`.
-Real screenshots (`welcome/shots/*.webp`) come from `yarn landing:shots`.
-Nothing members-only on it. **A major UI change updates it in the same
+Static HTML, not a route: `welcome/index.html` is a second Vite entry
+(`src/welcome/welcome.scss`), with no React, forecast or API, precached with
+its screenshots. A first visit to `/` leaves for it once, before the app
+draws (`utils/launch.ts` `openLaunchPage` returns the address, `index.tsx`
+replaces the location; no `welcomeSeen` flag and no cached forecast);
+Settings → About links it after that. The screenshots are committed files
+(`src/welcome/shots/*.webp`) from `yarn landing:shots`, never the live
+forecast. Nothing members-only on it. **A major UI change updates it in the same
 commit** (words and screenshots): [docs/LANDING-PAGE.md](docs/LANDING-PAGE.md).
 
 ### My location (current position)
@@ -242,7 +245,6 @@ App (loads forecast, banners, settings)
 │       │   └── Location       (row: alert bolt + name, one DayCell per day)
 │       └── GridAlerts         (inside the grid's scroll box, after the rows)
 ├── /near-me                   NearbyPage (next 48 h where the user is)
-├── /welcome                   WelcomePage (landing page: first visit, once)
 ├── /:date                     DateDetail (all locations for one day)
 ├── /location/:slug            LocationDetailWrapper → LocationDetail (+ chart)
 ├── /location/:slug/:date      HourlyForecastPage (today: ForecastDetail; other
@@ -641,8 +643,11 @@ VitePWA({
 })
 ```
 
-The browser's bar and status bar take the page colour (`theme-color`:
-`#1a1d26` dark, `#ffffff` light, in `index.html` and the manifest);
+Dark is the default theme, whatever the system's; light only when chosen
+in Settings (`useTheme`, and the inline scripts in `index.html` and
+`welcome/index.html`). The browser's bar and status bar take the page
+colour (`theme-color`: `#1a1d26` dark, `#ffffff` light, in `index.html` and
+the manifest);
 `utils/useTheme.ts` keeps the meta tags on the theme chosen in Settings.
 
 ### App updates

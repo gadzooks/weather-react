@@ -3,7 +3,7 @@ import {
   saveFlag,
 } from '../features/forecast/pointForecast';
 import { LS_FORECAST_CACHE_KEY } from './forecastCache';
-import { WELCOME_SEEN_KEY } from '../components/weather/welcome/welcomePath';
+import { WELCOME_PATH, WELCOME_SEEN_KEY } from '../welcome/welcomePath';
 import { openLaunchPage } from './launch';
 
 beforeEach(() => {
@@ -15,21 +15,25 @@ beforeEach(() => {
 const relaunch = () => {
   sessionStorage.clear();
   window.history.replaceState(null, '', '/');
-  openLaunchPage();
+  return openLaunchPage();
 };
 
 describe('a first visit', () => {
-  it('opens the landing page, once', () => {
-    openLaunchPage();
-    expect(window.location.pathname).toBe('/welcome');
+  it('leaves for the landing page, once', () => {
+    expect(openLaunchPage()).toBe(WELCOME_PATH);
     expect(localStorage.getItem(WELCOME_SEEN_KEY)).toBe('1');
-    relaunch();
+    expect(relaunch()).toBeNull();
     expect(window.location.pathname).toBe('/');
+  });
+
+  it('sends the old /welcome address to the static page', () => {
+    window.history.replaceState(null, '', '/welcome');
+    expect(openLaunchPage()).toBe(WELCOME_PATH);
   });
 
   it('is not someone who used the app before the landing page', () => {
     localStorage.setItem(LS_FORECAST_CACHE_KEY, '{}');
-    openLaunchPage();
+    expect(openLaunchPage()).toBeNull();
     expect(window.location.pathname).toBe('/');
   });
 

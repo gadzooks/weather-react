@@ -11,18 +11,9 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <!-- The page colour (body, --color-bg-primary), so the browser's bar and
-         the status bar match it; useTheme keeps both in step with the theme
-         chosen in Settings -->
-    <meta
-      name="theme-color"
-      content="#1a1d26"
-      media="(prefers-color-scheme: dark)"
-    />
-    <meta
-      name="theme-color"
-      content="#ffffff"
-      media="(prefers-color-scheme: light)"
-    />
+         the status bar match it: dark, the default theme; useTheme changes
+         it for a light theme chosen in Settings -->
+    <meta name="theme-color" content="#1a1d26" />
     <meta
       name="description"
       content="Weather forecast visualization app with offline support"
@@ -51,18 +42,22 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>Weather</title>
-    <!-- FOUC Prevention: Set theme before React loads -->
+    <!-- FOUC Prevention: Set theme before React loads. Dark unless chosen
+         otherwise in Settings (useTheme) -->
     <script>
       (function () {
-        const getSystemTheme = () => {
-          return window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
-        };
-        const theme = localStorage.getItem('themePreference')
-          ? JSON.parse(localStorage.getItem('themePreference'))
-          : getSystemTheme();
+        let theme = 'dark';
+        try {
+          theme = JSON.parse(localStorage.getItem('themePreference')) || theme;
+        } catch (e) {
+          // No storage: dark
+        }
         document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'light') {
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', '#ffffff');
+        }
       })();
     </script>
   </head>

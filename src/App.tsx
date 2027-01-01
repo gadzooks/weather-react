@@ -15,7 +15,6 @@ import { NEAR_ME_PATH } from './utils/launch';
 import { AVALANCHE_HELP_PATH } from './components/weather/avalanche/AvalancheHelp';
 import { MEMBERS_PATH } from './components/weather/account/membersPath';
 import { PRIVACY_PATH } from './components/weather/privacy/privacyPath';
-import { WELCOME_PATH } from './components/weather/welcome/welcomePath';
 import { ErrorState } from './components/ui/ErrorState';
 import { RefreshErrorBanner } from './components/weather/forecast_summary/RefreshErrorBanner';
 import LoadingSkeleton from './components/ui/LoadingSkeleton';
@@ -76,14 +75,12 @@ export function App() {
   const { pathname } = useLocation();
   const isNearMe = pathname === NEAR_ME_PATH;
   // Pages that need no forecast: Near me, the avalanche explanation, the
-  // members list, the privacy page and the landing page (the forecast
-  // still loads behind it)
+  // members list and the privacy page
   const standsAlone =
     isNearMe ||
     pathname === AVALANCHE_HELP_PATH ||
     pathname === MEMBERS_PATH ||
-    pathname === PRIVACY_PATH ||
-    pathname === WELCOME_PATH;
+    pathname === PRIVACY_PATH;
 
   // Have an API session ready before the first request needs one
   useEffect(() => warmUpApiSession(), []);
