@@ -74,3 +74,10 @@ it('counts hours, then days, then months', () => {
   expect(ago(200)).toBe('6 months ago');
   expect(deployedAgo(null)).toBeNull();
 });
+
+it('links the landing page, which opens by itself only once', () => {
+  renderAbout();
+  expect(
+    screen.getByRole('link', { name: 'What this app does ›' }),
+  ).toHaveAttribute('href', '/welcome/');
+});

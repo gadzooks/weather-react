@@ -14,11 +14,13 @@ import LoadingSkeleton from './components/ui/LoadingSkeleton';
 import NearbyPage from './components/weather/nearby/NearbyPage';
 import AvalancheHelp from './components/weather/avalanche/AvalancheHelp';
 import { store } from './app/store';
-import { openOnNearMe } from './utils/launch';
+import { openLaunchPage } from './utils/launch';
 import { healViewportOnIos } from './utils/viewportHeal';
 import * as serviceWorkerRegistration from './utils/serviceWorkerRegistration';
 
-openOnNearMe();
+// A first visit goes to the static landing page: leave before drawing
+const leaveFor = openLaunchPage();
+if (leaveFor) window.location.replace(leaveFor);
 
 // The app opens on the grid or Near me, so only those are in the main
 // bundle. Other pages load their code when first opened (the service worker
@@ -92,14 +94,17 @@ const rootElement = document.getElementById('root');
 // iOS home-screen app: keep the bottom bar on the bottom (see viewportHeal)
 healViewportOnIos(rootElement);
 
-const root = ReactDOM.createRoot(rootElement as Element);
-root.render(
-  <React.StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={router} />
-    </Provider>
-  </React.StrictMode>,
-);
+// Nothing to draw (or fetch) on the way to the landing page
+if (!leaveFor) {
+  const root = ReactDOM.createRoot(rootElement as Element);
+  root.render(
+    <React.StrictMode>
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>
+    </React.StrictMode>,
+  );
+}
 
 // Register service worker for offline support
 serviceWorkerRegistration.register({

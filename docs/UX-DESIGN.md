@@ -300,6 +300,17 @@ it already has) names it and jumps to its full text. Offline it keeps the last
 forecast, says so and how old it is, and drops "now" after 3 h. Before opting
 in it explains itself in a few lines with one button, and asks for nothing.
 
+**Landing page** (`/welcome/`, static HTML): the first visit to `/` only, once. The
+question the app answers as the title ("Where and when to go outside this
+week"), one line under it, and two buttons: "See the forecast" (filled) and
+"Forecast where I am" (outlined). Then one section per main feature, each a
+heading, a sentence, three ✓ points and a real screenshot in a phone-shaped
+frame; beside each other from 48rem, alternating sides. Short "little things"
+in a grid of cards, the buttons again, then sources and the disclaimer. No
+members-only features. A round ✕ floats top right, always on screen (no
+bottom bar here): back to the page it was opened from, else the grid. Large type is allowed here (title up to 3.25rem);
+everything else follows the hard rules.
+
 **My location**: opt-in, never asked for before the user taps "📍 My
 location". It is a normal grid row under "Near you", at the top. It updates
 quietly; a status line shows only while finding the position or when an
@@ -484,6 +495,9 @@ themes before shipping.
 - [ ] Reduced motion turns animation off.
 - [ ] The view uses `dayCondition`, `hikeScore` and `alertDays`, not its own
       logic.
+- [ ] A major change (a feature everyone gets, or a new look for the grid,
+      Near me, webcams or alerts) updates the landing page: its words and
+      `yarn landing:shots` (docs/LANDING-PAGE.md).
 
 ## Known gaps
 

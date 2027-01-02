@@ -209,6 +209,67 @@ jobs:
       - name: Health check
         run: curl -f https://dev-weather-react.onrender.com || exit 1
 
+  # Dependabot PRs merge themselves after lint, types, tests and the build
+  # passed on this run, when every update in them is a patch, a minor
+  # (from 1.0 up) or a fix for a high or critical advisory. Anything else
+  # waits for a person. Render deploys master, so a merge here goes to
+  # production. See docs/DEPENDABOT.md.
+  dependabot-merge:
+    name: Merge Dependabot update
+    runs-on: ubuntu-latest
+    needs: [lint, test, build]
+    if: |
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'master' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Read Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # 0.x minors can break, so only minors from 1.0 up count.
+      - name: Check for a minor or patch update
+        id: minor
+        run: |
+          safe=$(jq 'length > 0 and all(.[];
+            .updateType == "version-update:semver-patch" or
+            (.updateType == "version-update:semver-minor"
+              and ((.newVersion // "") | test("^v?[1-9]"))))' <<<"$UPDATED_DEPS")
+          echo "safe=$safe" >> "$GITHUB_OUTPUT"
+          echo "Minor or patch only: $safe" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          UPDATED_DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+
+      - name: Check for a high or critical advisory fix
+        id: check
+        if: steps.minor.outputs.safe != 'true'
+        run: .github/scripts/dependabot-fixes-high-severity.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATED_DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+
+      - name: Merge the tested commit
+        if: steps.minor.outputs.safe == 'true' || steps.check.outputs.fixes == 'true'
+        # --match-head-commit: merge only the commit CI just tested.
+        # PAT_TOKEN (a Dependabot secret) lets it merge Actions bumps and
+        # start CI on master; without it GITHUB_TOKEN still merges the rest.
+        run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
   deploy-qa:
     name: Deploy to QA
     runs-on: ubuntu-latest

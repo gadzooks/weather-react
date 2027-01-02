@@ -1,411 +1,97 @@
-# Dependabot Automated Workflow
+# Dependabot
 
-This document explains how Dependabot automatically handles dependency updates from PR creation through production deployment.
+How dependency updates reach `master`. Checked on 2027-01-01.
 
-## Automated Flow
+## In short
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Monday 9 AM PT: Dependabot scans for updates               │
-└───────────────────────┬─────────────────────────────────────┘
-                        │
-                        ▼
-              ┌──────────────────┐
-              │  Dependabot PR   │
-              │  Created         │
-              └────────┬─────────┘
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  Auto-Approve    │ ← dependabot-auto-merge.yml
-              │  (Instant)       │
-              └────────┬─────────┘
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  CI Triggered    │ ← ci.yml
-              │  - Lint          │
-              │  - Unit Tests    │
-              │  - Build         │
-              └────────┬─────────┘
-                       │
-                       │ (Dev deployment skipped for Dependabot)
-                       │
-                       │
-                       │ (All checks passed)
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  Auto-Merge      │ ← dependabot-auto-merge.yml
-              │  Squash to Master│
-              └────────┬─────────┘
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  Deploy to QA    │ ← ci.yml (deploy-qa job)
-              │  (Automatic)     │
-              └────────┬─────────┘
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  Production      │ ← Manual trigger when ready
-              │  (Manual)        │
-              └──────────────────┘
-```
+- **Minor and patch updates merge themselves** once lint, types, unit tests
+  and the build pass: the weekly npm group and GitHub Actions bumps. A
+  minor counts only from 1.0 up (a 0.x minor can break).
+- **High and critical security fixes merge themselves** the same way,
+  whatever the version jump.
+- Render deploys `master`, so both go live without a person.
+- **Everything else waits for a person**: 0.x minors, and security fixes
+  rated low or medium that need a major.
+- Major version bumps are never offered as version updates
+  (`ignore: version-update:semver-major`); a security fix that needs one
+  still comes, since that rule doesn't apply to security updates.
 
-## What Gets Auto-Merged
+## How it works
 
-**✅ Automatically merged (no human intervention):**
+| Piece                                                | Role                                                                                     |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `.github/dependabot.yml`                             | Weekly (Mon 9am PT) npm and Actions updates; minor/patch grouped; majors ignored          |
+| Settings → Dependabot security updates               | On: opens a PR per vulnerable package, as soon as an alert appears                        |
+| `ci.yml` job `dependabot-merge`                      | Runs on Dependabot PRs into `master`, after `lint`, `test` and `build` pass               |
+| `.github/scripts/dependabot-fixes-high-severity.sh`  | Says whether the PR fixes a high or critical advisory                                     |
+| Dependabot secret `PAT_TOKEN`                        | Optional: a fine-grained token (Contents, Pull requests, Workflows: write) to merge with   |
 
-- Minor version updates (e.g., `1.2.0` → `1.3.0`)
-- Patch updates (e.g., `1.2.0` → `1.2.1`)
-- GitHub Actions version updates (requires `PAT_TOKEN` secret - see setup below)
-- All updates are grouped together to reduce PR noise
+The merge job:
 
-**❌ Requires manual review:**
+1. Reads the PR's updated packages with `dependabot/fetch-metadata`.
+2. If **every** update is a patch, or a minor to a version of 1.0 or more,
+   the PR can merge.
+3. Otherwise, for each package, it asks the GitHub Advisory Database
+   (public API, so the default `GITHUB_TOKEN` is enough) which high and
+   critical advisories affect the old version and which affect the new one.
+   If **every** updated package leaves at least one behind, the PR can
+   merge. A group that also bumps unrelated packages is left for a person.
+4. It squash-merges the PR with `--match-head-commit`, so only the commit
+   CI just tested can merge.
 
-- Major version updates (e.g., `1.x.x` → `2.0.0`)
-  - These may contain breaking changes
-  - Dependabot will create the PR but it won't auto-merge
-  - You must review and merge manually
+It needs no branch protection and no "Allow auto-merge": the job merges
+directly, after the jobs it `needs` passed.
 
-**⚠️ Special Case: GitHub Actions Updates**
+It merges with the `PAT_TOKEN` Dependabot secret when set, else with
+`GITHUB_TOKEN`. A merge made with the PAT counts as yours, so CI runs on
+`master`, and it can merge Actions bumps (changes to `.github/workflows/`).
+With `GITHUB_TOKEN` the merge starts no other workflow run (GitHub's rule)
+and can't touch workflows; Render still deploys it, since it watches the
+branch itself. Set it with `gh secret set PAT_TOKEN --app dependabot`
+(Dependabot runs can read Dependabot secrets only).
 
-- GitHub Actions updates modify workflow files (`.github/workflows/`)
-- GitHub's `GITHUB_TOKEN` cannot merge PRs that modify workflows (security restriction)
-- **Solution:** Set up a `PAT_TOKEN` secret (instructions below)
-- **Without PAT:** npm packages auto-merge, but GitHub Actions updates require manual merge
-
-## Configuration Files
-
-### 1. `.github/dependabot.yml`
-
-Configures Dependabot behavior:
-
-- **Schedule:** Weekly on Mondays at 9 AM PT
-- **Grouping:** Minor/patch updates grouped into single PRs
-- **Limits:** Max 10 open PRs at a time
-- **Ignores:** Major version updates (manual review required)
-- **Labels:** Adds `dependencies` and `automated` labels
-
-### 2. `.github/workflows/dependabot-auto-merge.yml`
-
-Handles automatic approval and merging:
-
-- **Triggers:** On Dependabot PR creation/update
-- **Auto-approve:** Immediately approves the PR
-- **Auto-merge:** Enables auto-merge (squash commit)
-- **Comments:** Adds status comment explaining next steps
-
-## GitHub Settings Required
-
-### 1. Branch Protection Rules
-
-Ensure branch protection is enabled for `master`:
-
-**Go to:** Settings → Branches → Edit rule for `master`
-
-**Required settings:**
-
-- ✅ **Require a pull request before merging**
-- ✅ **Require status checks to pass before merging**
-  - Select: `test` (required)
-  - Select: `security` (required)
-  - Select: `deploy-dev` (required)
-- ✅ **Require branches to be up to date before merging**
-- ✅ **Allow auto-merge** (CRITICAL for auto-merge to work)
-
-**Optional settings:**
-
-- ❌ Uncheck "Require approvals" (Dependabot already auto-approves)
-  - OR set to 1 approval (auto-approve workflow provides this)
-
-### 2. GitHub Actions Permissions
-
-**Go to:** Settings → Actions → General → Workflow permissions
-
-**Required settings:**
-
-- ✅ **Read and write permissions**
-- ✅ **Allow GitHub Actions to create and approve pull requests**
-
-Without these permissions, the auto-approve and auto-merge steps will fail.
-
-### 3. Personal Access Token (PAT) for GitHub Actions Updates
-
-**Why needed:** GitHub's `GITHUB_TOKEN` cannot merge PRs that modify workflow files (security restriction). Dependabot updates to GitHub Actions require a PAT.
-
-**Create a PAT:**
-
-1. Go to **GitHub Settings** (your profile, not repository) → Developer settings → Personal access tokens → Tokens (classic)
-2. Click **Generate new token (classic)**
-3. Name: `Dependabot Auto-Merge`
-4. Expiration: `No expiration` (or set reminder to rotate)
-5. Select scopes:
-   - ✅ **repo** (Full control of private repositories)
-   - ✅ **workflow** (Update GitHub Action workflows)
-6. Click **Generate token**
-7. Copy the token (you won't see it again!)
-
-**Add PAT to repository:**
-
-1. Go to repository **Settings → Secrets and variables → Actions**
-2. Click **New repository secret**
-3. Name: `PAT_TOKEN`
-4. Value: Paste the token you copied
-5. Click **Add secret**
-
-**Result:** Dependabot can now auto-merge ALL updates, including GitHub Actions.
-
-**Without PAT:** npm package updates will auto-merge, but GitHub Actions updates will require manual merge (workflow will leave a comment explaining this).
-
-### 3. Enable Dependabot Alerts (Optional)
-
-**Go to:** Settings → Security & analysis
-
-Enable:
-
-- ✅ **Dependabot alerts**
-- ✅ **Dependabot security updates** (auto-creates PRs for security vulnerabilities)
-
-## How It Works
-
-### 1. Dependabot Creates PR
-
-- Runs every Monday at 9 AM PT
-- Groups minor/patch updates together
-- Creates PR with detailed changelog
-- Adds `dependencies` label
-
-### 2. Auto-Approve Workflow Runs
-
-- Detects PR is from `dependabot[bot]`
-- Automatically approves the PR using GitHub token
-- Leaves comment explaining next steps
-
-### 3. CI Workflow Runs
-
-- Tests must pass
-- Security scan must complete
-- Dev deployment must succeed
-- If ANY check fails, auto-merge will NOT happen
-
-### 4. Auto-Merge Triggers
-
-- Only runs after CI completes successfully
-- Uses GitHub's native auto-merge feature
-- Squashes commits into single commit
-- Merges to master
-
-### 5. QA Deployment Triggers
-
-- Automatically runs on merge to master
-- The `deploy-qa` job in `ci.yml` merges master into `qa`
-- No manual intervention needed
-
-### 6. Production Deployment
-
-- Automatic: production (`prod-weather-react-static` on Render) deploys
-  every push to `master`, so a merged Dependabot PR goes live without a
-  manual step. See [DEPLOYMENT.md](../DEPLOYMENT.md).
-
-## Monitoring Dependabot
-
-### View Dependabot PRs
+To see the decision for a PR, open the job's summary ("Minor or patch
+only") or its "Check for a high or critical advisory fix" step, where each
+package gets a ✓ with the advisories it fixes, or a ✗.
+To try the script locally:
 
 ```bash
-# List all open Dependabot PRs
-gh pr list --author "dependabot[bot]"
-
-# View specific PR
-gh pr view <PR_NUMBER>
+UPDATED_DEPS='[{"dependencyName":"vite","prevVersion":"8.0.2",
+  "newVersion":"8.1.7","packageEcosystem":"npm_and_yarn"}]' \
+  .github/scripts/dependabot-fixes-high-severity.sh
 ```
 
-### Check Auto-Merge Status
+## Limits
+
+- Without `PAT_TOKEN`, an update that changes `.github/workflows/` (an
+  Action) can't be merged; merge it by hand.
+- Dependabot can't fix a transitive package when the parent's range
+  excludes the patched version (e.g. `tar@^7` for a fix in 8.0.0). The alert
+  stays open until the parent updates; nothing merges.
+- Severity is the advisory's, not ours: a "high" in a dev-only tool still
+  merges and deploys.
+- A minor or patch release can still break things. CI is the only check
+  before production, so a bad release goes live until it is reverted.
+
+## Merging the rest by hand
 
 ```bash
-# Check if auto-merge is enabled on a PR
-gh pr view <PR_NUMBER> --json autoMergeRequest
-
-# Disable auto-merge if needed
-gh pr merge --disable-auto <PR_NUMBER>
+gh pr list --author 'app/dependabot'
+gh pr checks <number>
+gh pr merge <number> --squash
 ```
 
-### View Dependabot Alerts
+Before merging a group, read the changelogs of anything that touches the
+build (Vite, plugins, TypeScript), then check QA after it lands.
 
-**Go to:** Security → Dependabot alerts
+## Turning it off
 
-Shows:
+Add `if: false` to the `dependabot-merge` job in `ci.yml`. Update PRs
+keep coming; they just wait for a person. To merge only security fixes
+again, delete its "Check for a minor or patch update" step.
 
-- Vulnerable dependencies
-- Severity level
-- Suggested updates
-- Auto-created PRs
+## References
 
-## Manual Intervention Scenarios
-
-### When to Manually Review
-
-**1. Major version updates:**
-
-- Check changelog for breaking changes
-- Update code if API changes
-- Run tests locally before merging
-
-**2. Failed CI checks:**
-
-- Review test failures
-- Check if update introduced regression
-- May need code changes to fix compatibility
-
-**3. Security vulnerabilities:**
-
-- Review severity and impact
-- Test thoroughly in dev environment
-- May want faster merge path for critical fixes
-
-**4. GitHub Actions updates without PAT_TOKEN:**
-
-- If `PAT_TOKEN` secret is not configured
-- Auto-approve will work, but auto-merge will fail
-- Workflow will leave a comment explaining the limitation
-- Simply merge manually after CI passes
-
-### How to Manually Merge
-
-```bash
-# Approve and merge from command line
-gh pr review --approve <PR_NUMBER>
-gh pr merge --squash <PR_NUMBER>
-
-# Or use GitHub UI
-# Go to PR → Review changes → Approve → Squash and merge
-```
-
-## Disabling Auto-Merge
-
-If you want to disable auto-merge for specific updates:
-
-### Option 1: Close Dependabot PR
-
-```bash
-# Close PR (Dependabot will stop creating updates for this dependency)
-gh pr close <PR_NUMBER>
-
-# Add comment to explain why
-gh pr comment <PR_NUMBER> --body "Skipping this update due to [reason]"
-```
-
-### Option 2: Ignore Dependency Updates
-
-Edit `.github/dependabot.yml`:
-
-```yaml
-ignore:
-  - dependency-name: 'package-name'
-    versions: ['>=2.0.0'] # Ignore all 2.x versions
-```
-
-### Option 3: Disable Auto-Merge Workflow
-
-Temporarily disable by adding to workflow file:
-
-```yaml
-# Add to dependabot-auto-merge.yml
-if: false # Disables the entire workflow
-```
-
-## Troubleshooting
-
-### Auto-merge not working
-
-**Check:**
-
-1. Branch protection has "Allow auto-merge" enabled
-2. All required checks are passing
-3. GitHub Actions has write permissions
-4. Workflow logs for errors
-5. If PR touches workflows, check if `PAT_TOKEN` secret is configured
-
-**Common causes:**
-
-- **"refusing to allow a GitHub App to create or update workflow"** - This PR modifies workflow files and needs `PAT_TOKEN` secret. See "Personal Access Token" setup above.
-- **Branch protection not configured** - Enable "Allow auto-merge" in branch protection rules
-- **CI checks failing** - Auto-merge waits for all required checks to pass
-
-**Fix:**
-
-```bash
-# Re-enable auto-merge manually
-gh pr merge --auto --squash <PR_NUMBER>
-
-# Or if PAT issue, merge directly after CI passes
-gh pr merge --squash <PR_NUMBER>
-```
-
-### Dependabot PRs not being created
-
-**Check:**
-
-1. Dependabot is enabled in repository settings
-2. `.github/dependabot.yml` syntax is valid
-3. Check Dependabot logs: Settings → Insights → Dependency graph → Dependabot
-
-### CI failing on Dependabot PRs
-
-**Common causes:**
-
-- Breaking changes in dependency
-- TypeScript type incompatibilities
-- Test expectations need updating
-
-**Fix:**
-
-1. Review the dependency changelog
-2. Update code to handle changes
-3. Push fixes to Dependabot branch:
-   ```bash
-   gh pr checkout <PR_NUMBER>
-   # Make changes
-   git commit -am "Fix compatibility with updated dependency"
-   git push
-   ```
-
-### Too many Dependabot PRs
-
-**Reduce PR volume:**
-Edit `.github/dependabot.yml`:
-
-```yaml
-open-pull-requests-limit: 5 # Reduce from 10
-schedule:
-  interval: 'monthly' # Change from weekly
-```
-
-## Best Practices
-
-1. **Monitor Slack notifications** - Get notified of all deployments
-2. **Review QA after Dependabot merges** - Ensure updates didn't break functionality
-3. **Keep major updates manual** - Breaking changes need human review
-4. **Check Dependabot alerts weekly** - Even if PRs auto-merge, review what changed
-5. **Test production after dependency updates** - Extra verification for critical apps
-
-## Cost Impact
-
-**Render static sites:**
-
-- Dev deployments happen on every PR (including Dependabot)
-- QA deployments happen on merge to master
-
-**GitHub Actions minutes:**
-
-- Free tier: 2,000 minutes/month
-- Each Dependabot PR: ~5-10 minutes (CI + deploy-dev)
-- Expected weekly usage: ~10-20 minutes
-- Well within free tier limits
-
-## Related Documentation
-
-- [CI/CD Pipeline](CI-CD.md) - Complete CI/CD workflow
-- [GitHub Dependabot Docs](https://docs.github.com/en/code-security/dependabot)
-- [GitHub Auto-Merge Docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request)
+- [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
+- [Dependabot security updates](https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates)
+- [dependabot/fetch-metadata](https://github.com/dependabot/fetch-metadata)

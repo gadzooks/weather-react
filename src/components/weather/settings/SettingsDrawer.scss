@@ -441,6 +441,19 @@
 }
 
 // About: app and forecast service versions with their latest changes
+.about__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-primary, #6b9bd1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+[data-theme='light'] .about__link {
+  color: #1976d2;
+}
+
 .about__disclaimer {
   margin: var(--spacing-sm, 8px) 0 0;
   font-size: 0.9rem;

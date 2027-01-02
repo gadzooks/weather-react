@@ -13,6 +13,7 @@ import type { BuildInfo } from '../../../interfaces/BuildInfo';
 import { fetchServiceHealth } from '../../../api/health';
 import { useAppSelector } from '../../../app/hooks';
 import { getCacheAge } from '../../../utils/forecastCache';
+import { WELCOME_PATH } from '../../../welcome/welcomePath';
 
 const shortDate = (iso: string | null | undefined) => {
   const date = iso ? new Date(iso) : null;
@@ -131,6 +132,11 @@ export function AboutSection({ isOpen }: { isOpen: boolean }) {
         )}
         <DataAge />
       </div>
+      {/* The landing page, which opens by itself only once: a static page,
+          not a route, so a plain link */}
+      <a href={WELCOME_PATH} className='about__link'>
+        What this app does ›
+      </a>
       <p className='about__disclaimer'>{DISCLAIMER}</p>
     </div>
   );

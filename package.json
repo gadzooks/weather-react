@@ -7,11 +7,11 @@
   },
   "packageManager": "yarn@4.12.0",
   "dependencies": {
-    "@reduxjs/toolkit": "^2.16.0",
+    "@reduxjs/toolkit": "^2.17.0",
     "fecha": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-redux": "^9.3.1",
+    "react-redux": "^9.3.3",
     "react-router-dom": "^7.18.8"
   },
   "scripts": {
@@ -25,6 +25,7 @@
     "test:watch": "vitest watch",
     "test:iphone": "playwright test -c playwright.iphone.config.ts",
     "test:coverage": "vitest run --coverage",
+    "landing:shots": "node scripts/landingScreenshots.mjs",
     "heroku-prebuild": "npm config set ignore-scripts true",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ./src --fix",
@@ -66,8 +67,8 @@
     "@types/node": "^25.9.13",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
-    "@typescript-eslint/parser": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.39.5",
