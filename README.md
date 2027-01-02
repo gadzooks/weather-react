@@ -176,9 +176,10 @@ troubleshooting.
 
 ## Dependency updates
 
-Dependabot opens weekly update pull requests and security fixes. A fix for a
-**high or critical** advisory merges itself once lint, types, tests and the
-build pass. Every other update waits for review. See
+Dependabot opens weekly update pull requests and security fixes. Minor and
+patch updates, and fixes for a **high or critical** advisory, merge
+themselves once lint, types, tests and the build pass. Every other update
+waits for review. See
 [docs/DEPENDABOT.md](docs/DEPENDABOT.md).
 
 ## Documentation
@@ -190,7 +191,7 @@ build pass. Every other update waits for review. See
 | [docs/TRIPWIRES.md](docs/TRIPWIRES.md)       | Known pitfalls and what to do instead               |
 | [docs/LANDING-PAGE.md](docs/LANDING-PAGE.md) | The first-visit landing page and keeping it current |
 | [DEPLOYMENT.md](DEPLOYMENT.md)               | Environments, CI/CD, releasing and rollback         |
-| [docs/DEPENDABOT.md](docs/DEPENDABOT.md)     | Dependency updates and security auto-merge          |
+| [docs/DEPENDABOT.md](docs/DEPENDABOT.md)     | Dependency updates and auto-merge                   |
 
 ## Data sources
 
