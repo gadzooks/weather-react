@@ -16,6 +16,15 @@ import LocationDetail, { type LocationDetailProps } from './LocationDetail';
 import { accountOf, type Account } from '../../../utils/useAccount';
 import type { AccountUser } from '../../../api/session';
 
+// No network: the Trip Reports tab fetches reports and avalanche zones. A
+// request that never settles can't log after the file ends; a real one
+// fails later, and under load that log outlives the test worker and fails
+// the run ("Closing rpc while onUserConsoleLog was pending").
+vi.mock('../../../api/retry', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../api/retry')>()),
+  default: vi.fn(() => new Promise<Response>(() => {})),
+}));
+
 // Signed out unless a test signs in
 const signedIn = vi.hoisted(() => ({ user: null as AccountUser | null }));
 vi.mock('../../../utils/useAccount', async (importOriginal) => {
