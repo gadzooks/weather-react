@@ -234,22 +234,28 @@ jobs:
 
       - name: Read Dependabot metadata
         id: meta
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # 0.x minors can break, so only minors from 1.0 up count.
+      # Each update's type and new version come from the front matter
+      # Dependabot puts in its commit message: fetch-metadata leaves the
+      # versions out of grouped PRs ("... across 1 directory with 18
+      # updates"). 0.x minors can break, so only minors from 1.0 up count.
       - name: Check for a minor or patch update
         id: minor
         run: |
+          deps=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.message |
+            sed -n '/^---$/,/^\.\.\.$/p' | yq -o=json '.["updated-dependencies"] // []')
           safe=$(jq 'length > 0 and all(.[];
-            .updateType == "version-update:semver-patch" or
-            (.updateType == "version-update:semver-minor"
-              and ((.newVersion // "") | test("^v?[1-9]"))))' <<<"$UPDATED_DEPS")
+            ."update-type" == "version-update:semver-patch" or
+            (."update-type" == "version-update:semver-minor"
+              and (((."dependency-version" // "") | tostring) | test("^v?[1-9]"))))' <<<"$deps")
           echo "safe=$safe" >> "$GITHUB_OUTPUT"
           echo "Minor or patch only: $safe" >> "$GITHUB_STEP_SUMMARY"
         env:
-          UPDATED_DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
       - name: Check for a high or critical advisory fix
         id: check
