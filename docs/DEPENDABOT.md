@@ -29,8 +29,11 @@ How dependency updates reach `master`. Checked on 2027-01-01.
 The merge job:
 
 1. Reads the PR's updated packages with `dependabot/fetch-metadata`.
-2. If **every** update is a patch, or a minor to a version of 1.0 or more,
-   the PR can merge.
+2. Reads each update's type and new version from the front matter in
+   Dependabot's commit message (`updated-dependencies:`), since
+   fetch-metadata leaves the versions out of grouped PRs. If **every**
+   update is a patch, or a minor to a version of 1.0 or more, the PR can
+   merge.
 3. Otherwise, for each package, it asks the GitHub Advisory Database
    (public API, so the default `GITHUB_TOKEN` is enough) which high and
    critical advisories affect the old version and which affect the new one.
