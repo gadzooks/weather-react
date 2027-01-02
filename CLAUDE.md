@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **[Places detail plan](docs/PLACES-DETAIL-PLAN.md)** - Phase 2 of Near me: today in detail for every place
 - **[Avalanche on trip reports](docs/AVALANCHE-TRIP-REPORTS-PLAN.md)** - Plan: NWAC danger for each WTA report's hike, with milestones
 - **[Avalanche terrain per hike](docs/AVALANCHE-TERRAIN-PLAN.md)** - Plan: slope direction from OSM trails and elevation data, nightly job; matching check done
-- **[Dependabot](docs/DEPENDABOT.md)** - Dependency updates; high/critical security fixes merge themselves after CI
+- **[Dependabot](docs/DEPENDABOT.md)** - Dependency updates; minor/patch updates and high/critical security fixes merge themselves after CI
 
 ## Trip wires
 

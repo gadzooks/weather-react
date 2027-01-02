@@ -17,8 +17,8 @@ updates:
         update-types:
           - "minor"
           - "patch"
-    # Minor/patch updates need a person to merge; only high/critical
-    # security fixes merge themselves (ci.yml, docs/DEPENDABOT.md)
+    # Minor/patch groups and high/critical security fixes merge themselves
+    # once CI passes (ci.yml job dependabot-merge, docs/DEPENDABOT.md)
     labels:
       - "dependencies"
       - "automated"

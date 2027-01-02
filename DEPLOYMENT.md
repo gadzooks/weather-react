@@ -75,12 +75,14 @@ Manual (`workflow_dispatch`, type `deploy`). It force-pushes `master` to a
 deploy anything; production already follows `master`. The `prod` branch is a
 leftover and may lag behind `master`.
 
-### Dependabot (`ci.yml` job `dependabot-security-merge`)
+### Dependabot (`ci.yml` job `dependabot-merge`)
 
-Squash-merges a Dependabot PR into `master` only when it fixes a high or
-critical advisory and lint, tests and the build passed; that deploys
-production like any other push. Other Dependabot PRs wait for a person. The
-merge doesn't start CI on `master`, so `qa` picks it up on the next push.
+Squash-merges a Dependabot PR into `master` when lint, tests and the build
+passed and every update in it is a minor or patch (from 1.0 up) or fixes a
+high or critical advisory; that deploys production like any other push.
+Other Dependabot PRs wait for a person. With the `PAT_TOKEN` Dependabot
+secret the merge starts CI on `master` (and so `qa`); without it, `qa` picks
+it up on the next push.
 See [docs/DEPENDABOT.md](docs/DEPENDABOT.md).
 
 ### Repository variables
